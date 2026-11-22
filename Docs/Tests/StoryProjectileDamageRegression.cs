@@ -21,8 +21,11 @@ public static class StoryProjectileDamageRegression
     private static readonly Dictionary<string, float> teams = new Dictionary<string, float>();
     private static readonly List<string> destroyed = new List<string>();
     private static readonly List<string> rotated = new List<string>();
+    private static readonly List<float> spikeWarningHeights = new List<float>();
+    private static readonly List<float> generatedHeights = new List<float>();
     private static int checks, generated, effects, audio, stuns, hpWrites;
     private static float attack = 12, defense = 3, hp = 100;
+    private static float positionHeight;
     private static bool shooterExists = true, collidable = true;
 
     public static void Run()
@@ -66,14 +69,17 @@ public static class StoryProjectileDamageRegression
         Probe("SetCharacterParameter", p => { Check(p[1].str == "Hp", "Damage only changes HP"); hp = p[2].num; hpWrites++; return null; });
         Probe("GenerateObject", p =>
         {
+            if (p[1].dic.TryGetValue("height", out var height))
+                generatedHeights.Add(height.num);
             string id = "$so$" + (++generated + 900000) + "$so$";
             objects[id] = new Dictionary<string, BoxDataForm.Data>();
             return Text(id);
         });
         Probe("SetSceneObjectParameter", p => { objects[p[0].str][p[1].str] = p[2].DeepCopy(); return null; });
         Probe("GetSceneObjectParameter", p => objects[p[0].str][p[1].str].DeepCopy());
-        foreach (string name in new[] { "GetCharacterPosition", "GetObjectPosition" })
-            Probe(name, p => Vector(0, 0, 0), "GetPosition");
+        Probe("GetCurrentCharacter", p => Text(Shooter));
+        foreach (string name in new[] { "GetPosition", "GetCharacterPosition", "GetObjectPosition" })
+            Probe(name, p => Vector(0, 0, positionHeight), "GetPosition");
         foreach (string name in new[] { "GetCharacterForwardVector", "GetCharacterRightVector", "GetObjectForwardVector" })
             Probe(name, p => Vector(1, 0, 0));
         Probe("GetCharacterRotation", p => Num(0));
@@ -87,7 +93,13 @@ public static class StoryProjectileDamageRegression
         });
         Probe("Len", p => Num(p[0].dic.Count));
         Probe("IsObjectEnableCollision", p => Num(collidable ? 1 : 0));
-        Probe("ShowEffect", p => { effects++; return null; });
+        Probe("ShowEffect", p =>
+        {
+            effects++;
+            if (p[0].str == "$ef$13$ef$" && p[1].dic.TryGetValue("height", out var height))
+                spikeWarningHeights.Add(height.num);
+            return null;
+        });
         Probe("PlayAudio", p => { audio++; return null; });
         Probe("CharacterStun", p => { stuns++; return null; });
         Probe("DestroyObject", p => { destroyed.Add(p[0].str); return null; }, "Destroy");
@@ -114,8 +126,14 @@ public static class StoryProjectileDamageRegression
         foreach (var program in changed.Where(program => program.code.Contains("SetSceneObjectParameter(newObject")))
         {
             Reset();
+            bool hasSpikeWarning = program.code.Contains("$ef$13$ef$");
+            if (hasSpikeWarning) positionHeight = 1;
             Execute(program, Shooter);
             Check(objects.Count > 0, program.name + " still generates projectiles");
+            if (hasSpikeWarning)
+                Check(spikeWarningHeights.Count == generated && generatedHeights.Count == generated
+                    && spikeWarningHeights.All(height => height == 1) && generatedHeights.All(height => height == 1),
+                    "Spike warning and generated spikes preserve the target's height above the coordinate origin");
             foreach (var bullet in objects.Values)
                 Check(!bullet.ContainsKey("所属人物") && bullet["所属Team"].str == null
                     && bullet["所属Team"].num == 1 && bullet["伤害"].num == 12,
@@ -159,6 +177,7 @@ public static class StoryProjectileDamageRegression
     private static void Reset()
     {
         objects.Clear(); destroyed.Clear(); rotated.Clear(); teams.Clear();
+        spikeWarningHeights.Clear(); generatedHeights.Clear(); positionHeight = 0;
         teams[Shooter] = teams[Ally] = 1; teams[Enemy] = 0; teams[Neutral] = 2;
         attack = 12; defense = 3; hp = 100; generated = effects = audio = stuns = hpWrites = 0;
         shooterExists = collidable = true;

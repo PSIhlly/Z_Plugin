@@ -88,6 +88,13 @@ namespace Ui.ModSceneMain
             this.Register<CameraMoveEvent>();
             view.btn_undo.onClick.AddListener(() => ModManager.instance.sceneCtrl.Undo());
             view.btn_redo.onClick.AddListener(() => ModManager.instance.sceneCtrl.Redo());
+            view.btn_copy.onClick.AddListener(() =>
+            {
+                var scene = ModManager.instance.sceneCtrl;
+                bool enabled = !scene.copyMode;
+                if (enabled) view.page_ModTool.SetToolOpen(false);
+                scene.SetCopyMode(enabled);
+            });
             view.btn_menu.onClick.AddListener(() =>
             {
                 UiManager.instance.ShowUi<UiModSceneMenuCtrl>();
@@ -148,6 +155,24 @@ namespace Ui.ModSceneMain
         {
             model.designType = DesignType.MapObject;
             Refresh();
+            RefreshCopy();
+        }
+
+        public void RefreshCopy()
+        {
+            var scene = ModManager.instance.sceneCtrl;
+            var source = scene.copySource;
+            view.sta_copy.ChangeState(scene.copyMode ? 1 : 0);
+            if (source == null)
+                view.txt_copy.oriText = "copy";
+            else if (source is Z_Map.Form.TileUnitForm.Data)
+                view.txt_copy.oriText = "tile";
+            else
+                view.txt_copy.text = source.name;
+
+            view.txt_copyTips.gameObject.SetActive(scene.copyMode);
+            if (scene.copyMode)
+                view.txt_copyTips.oriText = source == null ? "modSceneCopySelect" : "modSceneCopyPaste";
         }
 
         public void OnEvent(CameraMoveEvent evt)

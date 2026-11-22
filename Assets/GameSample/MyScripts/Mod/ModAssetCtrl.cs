@@ -140,12 +140,17 @@ public class ModAssetCtrl : Z_Controller<ModManager>
         foreach (var scene in SceneForm.DataByUid.Values)
             scene.events?.Remove($"onGlobalVarChangeEvent${uid}");
         var key = $"onGlobalVarChangeEvent${uid}";
-        foreach (var data in CharacterProductForm.DataByUid?.Values.AsEnumerable() ?? Enumerable.Empty<CharacterProductForm.Data>()) data?.events?.Remove(key);
-        foreach (var data in ObjectProductForm.DataByUid?.Values.AsEnumerable() ?? Enumerable.Empty<ObjectProductForm.Data>()) data?.events?.Remove(key);
-        foreach (var data in ItemProductForm.DataByUid?.Values.AsEnumerable() ?? Enumerable.Empty<ItemProductForm.Data>()) data?.events?.Remove(key);
-        foreach (var data in MapTextureForm.DataById?.Values.AsEnumerable() ?? Enumerable.Empty<MapTextureForm.Data>()) data?.events?.Remove(key);
+        void RemoveBinding(Dictionary<string, EventTriggerForm.Data> events, ShowConditionForm.Data condition)
+        {
+            events?.Remove(key);
+            if (condition?.globalVarUid == uid) condition.globalVarUid = 0;
+        }
+        foreach (var data in CharacterProductForm.DataByUid?.Values.AsEnumerable() ?? Enumerable.Empty<CharacterProductForm.Data>()) RemoveBinding(data?.events, data?.showCondition);
+        foreach (var data in ObjectProductForm.DataByUid?.Values.AsEnumerable() ?? Enumerable.Empty<ObjectProductForm.Data>()) RemoveBinding(data?.events, data?.showCondition);
+        foreach (var data in ItemProductForm.DataByUid?.Values.AsEnumerable() ?? Enumerable.Empty<ItemProductForm.Data>()) RemoveBinding(data?.events, data?.showCondition);
+        foreach (var data in MapTextureForm.DataById?.Values.AsEnumerable() ?? Enumerable.Empty<MapTextureForm.Data>()) RemoveBinding(data?.events, data?.showCondition);
         foreach (var data in UnitForm.DataByUid?.Values.AsEnumerable() ?? Enumerable.Empty<UnitForm.Data>())
-            if (data?.unit is MapUnit && GlobalVariableTriggerBindings.RemoveFromJson(data.extra, key, out var extra)) data.extra = extra;
+            if (data?.unit is MapUnit && GlobalVariableTriggerBindings.RemoveFromJson(data.extra, key, out var extra, uid)) data.extra = extra;
         // Scene instance additions can belong to an unloaded authored map too.
         if (_super != null && GameManager.instance.curStory != null)
         {
@@ -154,7 +159,7 @@ public class ModAssetCtrl : Z_Controller<ModManager>
             {
                 var path = folder + Main2StoryManager.GetSceneFileNameById(scene.uid);
                 if (SaveAndLoad.Exist(path) && GlobalVariableTriggerBindings.RemoveFromJson(
-                    SaveAndLoad.Load<string>(path), key, out var json)) SaveAndLoad.Save(path, json);
+                    SaveAndLoad.Load<string>(path), key, out var json, uid)) SaveAndLoad.Save(path, json);
             }
         }
         EventGlobalVariableForm.RemoveData(uid);
@@ -1304,6 +1309,54 @@ public class ModAssetCtrl : Z_Controller<ModManager>
     #endregion
 
     #region scene placement
+    public bool PasteSceneUnit(UnitForm.Data source, int productUid, Vector3Int cell, Vector3 offset)
+    {
+        var map = MapManager.instance;
+        if (map.data == null || !map.utilCtrl.InLimit(cell))
+            return false;
+
+        var position = map.utilCtrl.MapPos2RealPos(cell) + offset;
+        using (_super.sceneCtrl?.BeginOperation())
+        {
+            if (source is TileUnitForm.Data sourceTile)
+            {
+                var target = map.utilCtrl.GetTileData(cell.x, cell.y, cell.z) ?? AddTile(cell);
+                if (target == null)
+                    return false;
+                _super.sceneCtrl?.Track(target);
+                target.name = sourceTile.name;
+                target.prefabName = sourceTile.prefabName;
+                target.texDic = new Dictionary<int, int>(sourceTile.texDic);
+                target.extra = sourceTile.extra;
+                target.pos = position;
+                target.euler = sourceTile.euler;
+                target.scale = sourceTile.scale;
+                GameMapData.ApplyTilePassTypes(target);
+                map.updateCtrl.UpdateSingleOne(target.unit);
+                return true;
+            }
+
+            MapUnit placed = null;
+            switch (source)
+            {
+                case ObjectUnitForm.Data _ when ObjectProductForm.DataByUid.TryGetValue(productUid, out var obj):
+                    placed = AddObject(obj, position, source.euler.y)?.unit;
+                    break;
+                case CharacterUnitForm.Data _ when CharacterProductForm.DataByUid.TryGetValue(productUid, out var character):
+                    placed = AddCharacter(character, position, source.euler.y)?.unit;
+                    break;
+                case ItemUnitForm.Data _ when ItemProductForm.DataByUid.TryGetValue(productUid, out var item):
+                    placed = AddItem(item, position, source.euler.y)?.unit;
+                    break;
+            }
+            if (placed == null) return false;
+            placed.data.name = source.name;
+            placed.data.extra = source.extra;
+            map.updateCtrl.ApplyMove(placed, position, source.euler, teleport: true);
+            return true;
+        }
+    }
+
     public TileUnitForm.Data AddTile(int x, int y, int height)
     {
         Vector3 worldPos = GameManager.PlayerPosToMapPos(new Vector3(x, height, y));

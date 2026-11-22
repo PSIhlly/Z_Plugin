@@ -58,6 +58,9 @@ public interface ExternalModSceneController
     public void CommitPendingOperation();
     public void Undo();
     public void Redo();
+    public bool copyMode { get; }
+    public UnitForm.Data copySource { get; }
+    public void SetCopyMode(bool enabled);
 }
 public class ModSceneController : Z_Controller<ModManager>, InternalModSceneController, ExternalModSceneController, IZ_Listener<InputKeyEvent>, IZ_Listener<InputMouseEvent>, IZ_Listener<InputMouseDownEvent>, IZ_Listener<InputMouseUpEvent>, IZ_Listener<InputMouseScrollEvent>, IZ_Listener<InputPointEvent>, IZ_Listener<InputPointDownEvent>, IZ_Listener<InputPointUpEvent>, IZ_Listener<TileEvent>, IZ_Listener<ObjectEvent>
 {
@@ -86,6 +89,10 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
     private IDisposable brushOperation;
     private int brushRevision;
     bool eventLayerBrushTipShown;
+    public bool copyMode { get; private set; }
+    public UnitForm.Data copySource { get; private set; }
+    private Vector3 copyOffset;
+    private int copyProductUid;
     #region internal Var
     private string _fileName;
     public string fileName { get => _fileName; }
@@ -166,6 +173,7 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
 
     public void Begin(int id)
     {
+        SetCopyMode(false);
         selectedUnit = null;
         CommitPendingOperation();
         history?.Clear();
@@ -208,6 +216,7 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
     }
     public void End()
     {
+        SetCopyMode(false);
         CommitPendingOperation();
         history?.Clear();
         history = null;
@@ -260,12 +269,74 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
     {
         if (waitForActive || !enable)
             return;
-        using (curData != null ? BeginOperation() : null)
+        using (!copyMode && curData != null ? BeginOperation() : null)
             ApplyMouse(click, pos, dir);
+    }
+
+    public void SetCopyMode(bool enabled)
+    {
+        if (copyMode == enabled) return;
+        FinishTouchGesture();
+        copyMode = enabled;
+        copySource = null;
+        copyOffset = Vector3.zero;
+        copyProductUid = 0;
+        if (enabled) curData = null;
+        UiManager.instance.GetUi<UiModSceneMainCtrl>()?.RefreshCopy();
+    }
+
+    private void CopyClick(Ray ray, List<RaycastHit> hits)
+    {
+        if (copySource == null)
+        {
+            foreach (var hit in hits)
+            {
+                var unit = hit.transform.GetComponentInParent<MapInstance>()?.unit as MapUnit;
+                if (unit == null || !UnitForm.DataByUid.TryGetValue(unit.data.uid, out var current)
+                    || !ReferenceEquals(unit.data, current))
+                    continue;
+
+                switch (current)
+                {
+                    case TileUnitForm.Data tile: copySource = tile.Copy(); break;
+                    case ObjectUnitForm.Data obj: copySource = obj.Copy(); break;
+                    case CharacterUnitForm.Data character: copySource = character.Copy(); break;
+                    case ItemUnitForm.Data item: copySource = item.Copy(); break;
+                    default: continue;
+                }
+
+                var util = mapMgr.utilCtrl;
+                var cell = current is TileUnitForm.Data sourceTile ? sourceTile.mapPos
+                    : util.GetPlacementTile(current.pos)?.data.mapPos ?? util.RealPos2MapPosInt(current.pos);
+                copyOffset = current.pos - util.MapPos2RealPos(cell);
+                if (!(current is TileUnitForm.Data)) copyProductUid = unit.productInfo.Item1;
+                UiManager.instance.GetUi<UiModSceneMainCtrl>()?.RefreshCopy();
+                return;
+            }
+            return;
+        }
+
+        var plane = new Plane(Vector3.up, -CameraInstance.instance.tarTrs.position.y);
+        if (!plane.Raycast(ray, out float enter)) return;
+        var targetCell = mapMgr.utilCtrl.RealPos2MapPosInt(ray.GetPoint(enter));
+        if (_super.assetCtrl.PasteSceneUnit(copySource, copyProductUid, targetCell, copyOffset))
+            ForceUpdate();
+    }
+
+    private static void PanCamera(Vector3 dir)
+    {
+        var move = -new Vector2(Mathf.Clamp(dir.x, -50f, 50f), Mathf.Clamp(dir.y, -50f, 50f)) * 0.04f;
+        CameraInstance.instance.tarTrs.position += new Vector3(move.x, 0, move.y);
+        Z_EventHelper.Invoke(new CameraMoveEvent());
     }
 
     private void ApplyMouse(bool click, Vector3 pos, Vector3 dir)
     {
+        if (copyMode && !click)
+        {
+            PanCamera(dir);
+            return;
+        }
         // 通过射线与地平面求交，确保不同相机视角下位置计算正确
         Ray ray = CameraInstance.instance.cam.ScreenPointToRay(pos);
         // 只检测trigger的collider，避免非trigger的物理碰撞体干扰射线检测
@@ -285,6 +356,11 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
             int distance = a.distance.CompareTo(b.distance);
             return distance != 0 ? distance : a.collider.GetInstanceID().CompareTo(b.collider.GetInstanceID());
         });
+        if (copyMode)
+        {
+            CopyClick(ray, hits);
+            return;
+        }
         Vector3 worldPosition;
         if (curData != null)
         {
@@ -549,12 +625,7 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
 
                     }//move
                     else
-                    {
-                        var clampedDir = new Vector2(Mathf.Clamp(dir.x, -50f, 50f), Mathf.Clamp(dir.y, -50f, 50f));
-                        Vector2 moveDir = -clampedDir * 0.04f;
-                        CameraInstance.instance.tarTrs.position += new Vector3(moveDir.x, 0, moveDir.y);
-                        Z_EventHelper.Invoke(new CameraMoveEvent());
-                    }
+                        PanCamera(dir);
 
                 }
                 break;
@@ -572,12 +643,7 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
                     }
                 }//move
                 else
-                {
-                    var clampedDir = new Vector2(Mathf.Clamp(dir.x, -50f, 50f), Mathf.Clamp(dir.y, -50f, 50f));
-                    Vector2 moveDir = -clampedDir * 0.04f;
-                    CameraInstance.instance.tarTrs.position += new Vector3(moveDir.x, 0, moveDir.y);
-                    Z_EventHelper.Invoke(new CameraMoveEvent());
-                }
+                    PanCamera(dir);
                 break;
 
         }
@@ -875,7 +941,7 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
         pointerId = id;
         downPos = pos;
         eventLayerBrushTipShown = false;
-        if (curData != null)
+        if (!copyMode && curData != null)
         {
             int revision = brushRevision;
             brushOperation = history?.BeginOperation(() => brushRevision != revision);

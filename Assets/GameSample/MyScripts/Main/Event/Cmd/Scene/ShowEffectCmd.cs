@@ -13,7 +13,6 @@ namespace Z_Code
 {
     public class ShowEffectCmd : CmdBase
     {
-        public static Vector3 Delta = (Vector3.up+Vector3.back)* 0.0011f;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         static void Init()
         {
@@ -24,13 +23,8 @@ namespace Z_Code
         protected override bool ExecuteInternal(BoxDataForm.Data[] prm, InterpretAsyncTask asyncTask)
         {
             var components1 = prm[1].GetOrCreateDictionary();
-            PlayManager.instance.effectCtrl.CreatEffect(GlobalEventHelper.GetId(prm[0].str, GlobalEventHelper.EFFECT), GameManager.PlayerPosToMapPos(new Vector3(components1["x"].num, components1["height"].num, components1["y"].num)) + Delta, prm[2].num);
-            Nxt();
+            PlayManager.instance.effectCtrl.CreatEffect(GlobalEventHelper.GetId(prm[0].str, GlobalEventHelper.EFFECT), GameManager.PlayerPosToMapPos(new Vector3(components1["x"].num, components1["height"].num, components1["y"].num)), prm[2].num);
             return true;
-        }
-        public static void Nxt()
-        {
-            Delta.y = (Delta.y + 0.0011f) % 0.73f;
         }
     }
 }

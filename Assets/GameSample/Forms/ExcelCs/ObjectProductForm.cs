@@ -98,6 +98,8 @@ namespace Form
                 
         public static Action<Data,Dictionary<AnimDirecton,Vector3>,Dictionary<AnimDirecton,Vector3>> changeModelpositionsAction;
                 
+        public static Action<Data,ShowConditionForm.Data,ShowConditionForm.Data> changeShowconditionAction;
+                
 
 
         public partial class Data : ProductForm.Data
@@ -337,11 +339,29 @@ namespace Form
                  
                      }
                     
+                    private ShowConditionForm.Data  _showCondition;
+                    /// <summary>
+                    ///场景单位出现条件
+                    ///</summary>
+                    public ShowConditionForm.Data  showCondition{
+                                get{return _showCondition;}
+ set{
+
+                    if(_DataByUid!=null&&_DatasHashSet.Contains(this))
+                    {
+                       ChangeShowcondition(this,_showCondition,value); 
+                    }
+        
+                _showCondition = value;
+                }
+                 
+                     }
+                    
             public Data(ProductForm.Data data):base(data.uid,data.name,data.labId,data.protoUid)
             {
             }
             
-            public Data(int uid,string name,int labId,int protoUid,int icon,MapModelForm.Data model,bool collision,Dictionary<string,EventTriggerForm.Data> events,Dictionary<string,MapObjectParamForm.Data> paramDic,int minimapIcon,FaceType faceType,Dictionary<AnimDirecton,List<int>> animClip,bool isWangTile,bool boundsCollision,bool centerCollider,Dictionary<AnimDirecton,Vector3> modelSizes,Dictionary<AnimDirecton,Vector3> modelPositions):base(uid,name,labId,protoUid)
+            public Data(int uid,string name,int labId,int protoUid,int icon,MapModelForm.Data model,bool collision,Dictionary<string,EventTriggerForm.Data> events,Dictionary<string,MapObjectParamForm.Data> paramDic,int minimapIcon,FaceType faceType,Dictionary<AnimDirecton,List<int>> animClip,bool isWangTile,bool boundsCollision,bool centerCollider,Dictionary<AnimDirecton,Vector3> modelSizes,Dictionary<AnimDirecton,Vector3> modelPositions,ShowConditionForm.Data showCondition = default):base(uid,name,labId,protoUid)
             {
 
              this.uid = uid;
@@ -361,6 +381,7 @@ namespace Form
              this.centerCollider = centerCollider;
              this.modelSizes = modelSizes;
              this.modelPositions = modelPositions;
+             this.showCondition = showCondition;
 
             }
             public void Reset(Data data)
@@ -383,13 +404,14 @@ namespace Form
              this.centerCollider = data.centerCollider;
              this.modelSizes = data.modelSizes;
              this.modelPositions = data.modelPositions;
+             this.showCondition = data.showCondition;
             }
 
                 public Data Copy(bool sameId = true)
                 {
                     using (DataCopyGuard.Enter(this))
                     {
-        var copy = new Data(sameId? uid:uidChain.GetId(),name,labId,protoUid,icon,model?.Copy(),collision,events==null?new Dictionary<string,EventTriggerForm.Data>():CopyCollection0(events),paramDic==null?new Dictionary<string,MapObjectParamForm.Data>():CopyCollection1(paramDic),minimapIcon,faceType,animClip==null?new Dictionary<AnimDirecton,List<int>>():CopyCollection2(animClip),isWangTile,boundsCollision,centerCollider,modelSizes==null?new Dictionary<AnimDirecton,Vector3>():new Dictionary<AnimDirecton,Vector3>(modelSizes),modelPositions==null?new Dictionary<AnimDirecton,Vector3>():new Dictionary<AnimDirecton,Vector3>(modelPositions));
+        var copy = new Data(sameId? uid:uidChain.GetId(),name,labId,protoUid,icon,model?.Copy(),collision,events==null?new Dictionary<string,EventTriggerForm.Data>():CopyCollection0(events),paramDic==null?new Dictionary<string,MapObjectParamForm.Data>():CopyCollection1(paramDic),minimapIcon,faceType,animClip==null?new Dictionary<AnimDirecton,List<int>>():CopyCollection2(animClip),isWangTile,boundsCollision,centerCollider,modelSizes==null?new Dictionary<AnimDirecton,Vector3>():new Dictionary<AnimDirecton,Vector3>(modelSizes),modelPositions==null?new Dictionary<AnimDirecton,Vector3>():new Dictionary<AnimDirecton,Vector3>(modelPositions),showCondition?.Copy());
                         CopyRuntimeStateTo(copy);
                         return copy;
                     }
@@ -431,7 +453,7 @@ namespace Form
             }
         }
 
-                   private static Data _defaultData=new Data(0,"",0,0,0,MapModelForm.defaultData,true,new Dictionary<string,EventTriggerForm.Data>(){},new Dictionary<string,MapObjectParamForm.Data>(){},0,FaceType.Fixed,new Dictionary<AnimDirecton,List<int>>(){},false,false,true,new Dictionary<AnimDirecton,Vector3>(){},new Dictionary<AnimDirecton,Vector3>(){});
+                   private static Data _defaultData=new Data(0,"",0,0,0,MapModelForm.defaultData,true,new Dictionary<string,EventTriggerForm.Data>(){},new Dictionary<string,MapObjectParamForm.Data>(){},0,FaceType.Fixed,new Dictionary<AnimDirecton,List<int>>(){},false,false,true,new Dictionary<AnimDirecton,Vector3>(){},new Dictionary<AnimDirecton,Vector3>(){},null);
                    public static Data defaultData=>_defaultData.Copy();
 
 
@@ -592,7 +614,9 @@ namespace Form
 
                 jo.SelectToken("modelSizes")==null?defaultData.modelSizes:jo.Get<Dictionary<AnimDirecton,Vector3>>("modelSizes"),
 
-                jo.SelectToken("modelPositions")==null?defaultData.modelPositions:jo.Get<Dictionary<AnimDirecton,Vector3>>("modelPositions")
+                jo.SelectToken("modelPositions")==null?defaultData.modelPositions:jo.Get<Dictionary<AnimDirecton,Vector3>>("modelPositions"),
+
+                jo.SelectToken("showCondition")==null?defaultData.showCondition:jo.Get<ShowConditionForm.Data>("showCondition")
                     );
 
             return data;
@@ -638,6 +662,8 @@ namespace Form
             jo.Set<Dictionary<AnimDirecton,Vector3>>("modelSizes",data.modelSizes);
 
             jo.Set<Dictionary<AnimDirecton,Vector3>>("modelPositions",data.modelPositions);
+
+            jo.Set<ShowConditionForm.Data>("showCondition",data.showCondition);
 
             return jo;
         }
@@ -937,6 +963,16 @@ ProductForm.RemoveData(uid);
                 {
 
                 changeModelpositionsAction?.Invoke(data,oldV,newV);
+                }
+                    
+            }
+            
+            public static void ChangeShowcondition(Data superData,ShowConditionForm.Data oldV,ShowConditionForm.Data newV)
+            {
+                if(superData is Data data)
+                {
+
+                changeShowconditionAction?.Invoke(data,oldV,newV);
                 }
                     
             }

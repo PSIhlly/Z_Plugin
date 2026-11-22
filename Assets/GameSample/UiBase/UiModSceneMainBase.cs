@@ -293,9 +293,9 @@ namespace ModTool
     public partial class UiModSceneMainView:UiView
     {
 
+            public ModTool.UiModToolCtrl page_ModTool;
             public Btn btn_menu;
             public GameObject go_toolPos;
-            public ModTool.UiModToolCtrl page_ModTool;
             public Btn btn_view;
             public Btn btn_modCmd;
             public Btn btn_redo;
@@ -308,15 +308,19 @@ namespace ModTool
             public Sta sta_layer1;
             public Btn btn_layer2;
             public Sta sta_layer2;
+            public Btn btn_copy;
+            public Sta sta_copy;
             public Ipt ipt_viewPosSetX;
             public Ipt ipt_viewPosSetZ;
             public Ipt ipt_viewPosSetY;
+            public Txt txt_copy;
+            public Txt txt_copyTips;
         public UiModSceneMainView(UiHolder uiHolder):base(uiHolder)
         {
 
-            btn_menu = uiHolder.elementTrsLst[0].GetComponent<Btn>();
-            go_toolPos = uiHolder.elementTrsLst[1].gameObject;
-            page_ModTool = (ModTool.UiModToolCtrl) uiHolder.elementTrsLst[2].GetComponent<UiHolder>().ctrl;
+            page_ModTool = (ModTool.UiModToolCtrl) uiHolder.elementTrsLst[0].GetComponent<UiHolder>().ctrl;
+            btn_menu = uiHolder.elementTrsLst[1].GetComponent<Btn>();
+            go_toolPos = uiHolder.elementTrsLst[2].gameObject;
             btn_view = uiHolder.elementTrsLst[3].GetComponent<Btn>();
             btn_modCmd = uiHolder.elementTrsLst[4].GetComponent<Btn>();
             btn_redo = uiHolder.elementTrsLst[5].GetComponent<Btn>();
@@ -329,9 +333,13 @@ namespace ModTool
             sta_layer1 = uiHolder.elementTrsLst[12].GetComponent<Sta>();
             btn_layer2 = uiHolder.elementTrsLst[13].GetComponent<Btn>();
             sta_layer2 = uiHolder.elementTrsLst[14].GetComponent<Sta>();
-            ipt_viewPosSetX = uiHolder.elementTrsLst[15].GetComponent<Ipt>();
-            ipt_viewPosSetZ = uiHolder.elementTrsLst[16].GetComponent<Ipt>();
-            ipt_viewPosSetY = uiHolder.elementTrsLst[17].GetComponent<Ipt>();
+            btn_copy = uiHolder.elementTrsLst[15].GetComponent<Btn>();
+            sta_copy = uiHolder.elementTrsLst[16].GetComponent<Sta>();
+            ipt_viewPosSetX = uiHolder.elementTrsLst[17].GetComponent<Ipt>();
+            ipt_viewPosSetZ = uiHolder.elementTrsLst[18].GetComponent<Ipt>();
+            ipt_viewPosSetY = uiHolder.elementTrsLst[19].GetComponent<Ipt>();
+            txt_copy = uiHolder.elementTrsLst[20].GetComponent<Txt>();
+            txt_copyTips = uiHolder.elementTrsLst[21].GetComponent<Txt>();
         }
 
     }

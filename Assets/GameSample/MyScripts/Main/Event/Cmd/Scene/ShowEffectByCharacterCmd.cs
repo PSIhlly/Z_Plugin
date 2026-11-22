@@ -21,12 +21,11 @@ namespace Z_Code
             {
                 if (!(unit is CharacterUnit) || !SceneUnitCommand.IsLive(unit)) continue;
                 var data = unit.data;
-                var delta = ShowEffectCmd.Delta;
-                PlayManager.instance.effectCtrl.CreatEffect(GlobalEventHelper.GetId(prm[0].str, GlobalEventHelper.EFFECT), data.pos + delta, ignoreRot ? 0 : data.euler.y, (img) =>
+                PlayManager.instance.effectCtrl.CreatEffect(GlobalEventHelper.GetId(prm[0].str, GlobalEventHelper.EFFECT), data.pos, ignoreRot ? 0 : data.euler.y, (img) =>
                 {
                     if(SceneUnitCommand.IsLive(unit, data) && unit.ins != null)
                     {
-                        img.oriPos = unit.ins.transform.position + delta;
+                        img.oriPos = unit.ins.transform.position;
                         if (!ignoreRot)
                         {
                             img.oriRot = data.euler.y;
@@ -34,7 +33,6 @@ namespace Z_Code
                     }
 
                 });
-                ShowEffectCmd.Nxt();
             }
 
             return true;

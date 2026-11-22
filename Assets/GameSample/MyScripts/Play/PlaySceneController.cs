@@ -42,6 +42,7 @@ public interface ExternalPlaySceneController
     public void AddMessage(string content);
     public void ForceUpdate();
     public void RefreshCurrentCharacter();
+    public void OnCharacterAppeared(CharacterUnitForm.Data row);
     public SkillType? GetCurOptSkill();
     public void SetCurOptSkill(SkillType? type);
 
@@ -79,6 +80,7 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
     Vector2 downPos;
     private CharacterUnitForm.Data _playerM;
     private CharacterProductForm.Data _playerG;
+    private int waitingPlayerUid;
     private Dictionary<CharacterProductForm.Data, CharacterUnitForm.Data> _characterDic;
     private readonly Dictionary<CharacterProductForm.Data, List<CharacterUnitForm.Data>> characterUnitGroups =
         new Dictionary<CharacterProductForm.Data, List<CharacterUnitForm.Data>>();
@@ -129,6 +131,7 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
 
     public void Begin(int id)
     {
+        waitingPlayerUid = 0;
         updateNavFrame = 0;
         curOptSkill = null;
         setPlayerRot = null;
@@ -177,6 +180,8 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
         foreach (var data in CharacterUnitForm.DataByUid.Values)
         {
             var ch = CharacterProductForm.DataByUid[data.unit.productInfo.Item1];
+            if (ch.unique && ch.showCondition?.enabled == true)
+                ch.CheckSkillProduct();
 
             if (ch.protoUid == 0 && !ch.unique)
             {
@@ -184,7 +189,6 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
                 newCharacter.ToProduct(ch.uid);
 
                 Debug.Log(Time.frameCount + ":" + newCharacter.uid + " replaced " + ch.uid);
-                data.name = newCharacter.name;
                 data.unit.productInfo = (newCharacter.uid, -1);
                 if (GameMapData.ApplyCharacterProductSize(data, newCharacter))
                     MapManager.instance.updateCtrl.RefreshCharacterOverlap(data.unit);
@@ -197,7 +201,6 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
             }
             else
             {
-                data.name = ch.name;
                 data.unit.productInfo = (ch.uid, -1);
                 if (GameMapData.ApplyCharacterProductSize(data, ch))
                     MapManager.instance.updateCtrl.RefreshCharacterOverlap(data.unit);
@@ -250,6 +253,11 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
         if (!enable || _characterDic == null || progress == null)
             return;
         var next = CharacterProductForm.DataByUid.GetDv(progress.characterUid, null);
+        if (waitingPlayerUid != 0 && waitingPlayerUid != (next?.uid ?? 0))
+        {
+            (MapManager.instance.data as GameMapData)?.CancelPendingPlayer(waitingPlayerUid);
+            waitingPlayerUid = 0;
+        }
         if (next != null && ReferenceEquals(_playerG, next) && _playerM != null
             && CharacterUnitForm.DataByUid.TryGetValue(_playerM.uid, out var registered)
             && ReferenceEquals(registered, _playerM) && _playerM.unit != null
@@ -273,6 +281,15 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
             return;
         }
         _playerM = GetOrNewCharacter(_playerG);
+        if (_playerM == null)
+        {
+            waitingPlayerUid = _playerG.uid;
+            _playerG = null;
+            lastPlayerPos = progress.pos;
+            SetCamera(lastPlayerPos.x, lastPlayerPos.y, lastPlayerPos.z);
+            return;
+        }
+        waitingPlayerUid = 0;
         // A unique character may already exist: inherit the outgoing player's pose,
         // not the incoming NPC's old facing or queued rotation.
         if (previousEuler.HasValue)
@@ -536,12 +553,22 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
         var unitData = GetCachedCharacter(data);
         if (unitData == null)
         {
-            unitData = MapManager.instance.AddCharacter(data.name, GameManager.instance.curProgress.pos, GlobalDefaultHelper.GetRuntimePrefabName("character"), true, MapUnit.GetProductInfoString(new Newtonsoft.Json.Linq.JObject(), (data.uid, -1)), GameMapData.GetCharacterProductSize(data));
+            var map = MapManager.instance.data as GameMapData;
+            if (map != null && map.HasPendingCharacter(data.uid, playerOnly: !data.unique)) return null;
+            unitData = Z_Code.GenerateCharacterCmd.CreateRow(data, GameManager.instance.curProgress.pos, true);
+            if (map != null && map.TryDeferDynamic(unitData, data.uid)) return null;
+            if (!Z_Code.GenerateCharacterCmd.Activate(unitData, data, false)) return null;
         }
         if (GameMapData.ApplyCharacterProductSize(unitData, data))
             MapManager.instance.updateCtrl.RefreshCharacterOverlap(unitData.unit);
         _characterDic[data] = unitData;
         return unitData;
+    }
+
+    public void OnCharacterAppeared(CharacterUnitForm.Data row)
+    {
+        if (enable && _playerM == null && waitingPlayerUid != 0 && row.unit.productInfo.Item1 == waitingPlayerUid)
+            RefreshCurrentCharacter();
     }
 
     public Vector3 GetPlayerPos()

@@ -32,11 +32,15 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectTexture.ModStoryMapObje
 
         private EventChoose.UiSceneEventChooseList eventChooseList;
         private TriggerEventChoose.GlobalVariableTriggerList globalTriggers;
+        private ShowConditionControls conditionControls;
 
         public override void OnCreate()
         {
             eventChooseList = new EventChoose.UiSceneEventChooseList(this, view.go_eventChoose);
             globalTriggers = new TriggerEventChoose.GlobalVariableTriggerList(this, view.go_triggerEventChoose);
+            conditionControls = new ShowConditionControls(view.btn_showCondition, view.sta_showCondition,
+                view.btn_showConditionGlobalVar, view.btn_showConditionJudge, view.btn_showConditionValue,
+                view.txt_showConditionGlobalVar, view.txt_showConditionJudge, view.txt_showConditionValue);
             view.btn_isWangTile.onClick.AddListener(() =>
             {
                 model.data.isWangTile = !model.data.isWangTile;
@@ -76,6 +80,7 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectTexture.ModStoryMapObje
         {
             eventChooseList?.Clear();
             globalTriggers?.Clear();
+            conditionControls?.Bind(null);
         }
 
         public void Refresh()
@@ -94,6 +99,10 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectTexture.ModStoryMapObje
             }
             eventChooseList.Render(model.data.events, GameManager.instance.curProgress.enableMinimap);
             var data = model.data;
+            conditionControls.Bind(new ShowConditionEditor(data.showCondition,
+                () => ReferenceEquals(model.data, data)
+                    && MapTextureForm.DataById.TryGetValue(data.id, out var row) && ReferenceEquals(row, data),
+                changed => { data.showCondition = changed; Refresh(); }));
             var events = data.events;
             globalTriggers.Render(events, () => ReferenceEquals(model.data, data) && ReferenceEquals(data.events, events)
                 && MapTextureForm.DataById.TryGetValue(data.id, out var current) && ReferenceEquals(current, data));

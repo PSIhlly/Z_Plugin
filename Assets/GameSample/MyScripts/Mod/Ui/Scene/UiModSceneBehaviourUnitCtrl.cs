@@ -37,6 +37,9 @@ namespace Ui.ModSceneBehaviourUnit
     {
         public string key;
         public GameParamForm.Data data;
+        internal System.Action choose;
+        internal string displayValue;
+        internal bool translateValue;
     }
     public partial class UiParamModel
     {
@@ -51,6 +54,7 @@ namespace Ui.ModSceneBehaviourUnit
         private Ui.TriggerEventChoose.GlobalVariableTriggerList globalTriggers;
         private UiModStoryEventTriggerWindowCtrl eventWindow;
         private UiModStoryEventTriggerWindowParam openedWindow;
+        private ShowConditionEditor conditionEditor;
 
         public override void OnCreate()
         {
@@ -197,7 +201,36 @@ namespace Ui.ModSceneBehaviourUnit
         private void RefreshParams()
         {
             ClearParams();
-            var info = (model.data?.unit as MapUnit)?.paramInfo;
+            var data = model.data;
+            var unit = (MapUnit)data.unit;
+            var map = MapManager.instance.data;
+            conditionEditor = new ShowConditionEditor(unit.GetShowCondition(),
+                () => ReferenceEquals(model.data, data) && ReferenceEquals(MapManager.instance.data, map)
+                    && UnitForm.DataByUid.TryGetValue(data.uid, out var row) && ReferenceEquals(row, data),
+                changed =>
+                {
+                    var scene = ModManager.instance.sceneCtrl;
+                    using (scene.BeginOperation())
+                    {
+                        scene.Track(data);
+                        unit.SetShowConditionOverride(changed);
+                    }
+                    Refresh();
+                });
+            var editor = conditionEditor;
+            bool local = unit.GetShowConditionOverride() != null;
+            void Add(string label, string value, bool translate, System.Action choose) =>
+                parameters.Add(new UiParamParam { key = label, displayValue = value, translateValue = translate, choose = choose });
+            Add("showConditionSource", local ? "custom" : "showConditionPrototype", true, () => editor.ChangeSource(local));
+            Add("showCondition", editor.condition.enabled ? "showConditionOn" : "showConditionOff", true, editor.Toggle);
+            if (editor.condition.enabled)
+            {
+                var name = editor.VariableName;
+                Add("globalVar", name ?? "empty", name == null, editor.ChooseVariable);
+                Add("showConditionJudge", editor.condition.judge.ToString(), true, editor.ChooseJudge);
+                Add("value", editor.condition.value?.GetBoxContent() ?? "0", false, editor.ChooseValue);
+            }
+            var info = unit.paramInfo;
             if (info != null)
                 foreach (var pair in info.OrderBy(pair => pair.Value?.uid ?? 0).ThenBy(pair => pair.Key))
                     parameters.Add(new UiParamParam { key = pair.Key, data = pair.Value });
@@ -205,6 +238,8 @@ namespace Ui.ModSceneBehaviourUnit
         }
         private void ClearParams()
         {
+            conditionEditor?.Close();
+            conditionEditor = null;
             foreach (var binding in parameters.paramLst)
                 ((UiParamCtrl)parameters.Get(binding).ctrl).Set(null);
             parameters.Clear();
@@ -235,6 +270,11 @@ namespace Ui.ModSceneBehaviourUnit
         {
             view.btn_value.onClick.AddListener(() =>
             {
+                if (param?.choose != null)
+                {
+                    param.choose();
+                    return;
+                }
                 var data = model.data;
                 if (data == null)
                     return;
@@ -252,7 +292,18 @@ namespace Ui.ModSceneBehaviourUnit
             param = binding;
             model.key = binding?.key;
             model.data = binding?.data;
-            if (model.data != null)
+            if (binding?.choose != null)
+            {
+                view.txt_.languageTranslatable = true;
+                view.txt_.oriText = binding.key;
+                if (binding.translateValue)
+                {
+                    view.txt_value.languageTranslatable = true;
+                    view.txt_value.oriText = binding.displayValue;
+                }
+                else view.txt_value.text = binding.displayValue;
+            }
+            else if (model.data != null)
                 Refresh();
         }
         private void Refresh()

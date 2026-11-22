@@ -29,12 +29,15 @@ public class PlaySceneEffectController : Z_Controller<PlayManager>, IZ_Listener<
     // 高/深对角线（公式与 PerspectiveKeeper 的立方体一致），只有高和深都为 0
     // 时才用它；此时 45° 也正好是正对相机。
     private const float IsometricVerticalEffectPitch = 45f;
+    private const float EffectLiftStep = 0.0011f;
+    private const float EffectLiftLimit = 0.073f;
     private GameObject effectPrefab => InstancePoolManager.instance.GetPrefab(MapInfo.GetPrefabName("img"));
     private GameObject canvasPrefab => InstancePoolManager.instance.GetPrefab(MapInfo.GetPrefabName("canvas"));
     private Dictionary<int, CanvasHolder> canvasDic = new Dictionary<int, CanvasHolder>();
     private readonly Dictionary<CanvasHolder, int> floatingCanvases = new Dictionary<CanvasHolder, int>();
     private int updateFrame;
     private int lifecycleVersion;
+    private float nextEffectLift;
     private bool active;
     private List<string> needShowParamName = new List<string>();
     private List<string> needShowParamNameWithoutPlayer = new List<string>();
@@ -47,6 +50,7 @@ public class PlaySceneEffectController : Z_Controller<PlayManager>, IZ_Listener<
     {
         ReleaseAllCanvases();
         lifecycleVersion++;
+        nextEffectLift = EffectLiftStep;
         active = true;
         needShowParamName.Clear();
         needShowParamNameWithoutPlayer.Clear();
@@ -104,6 +108,8 @@ public class PlaySceneEffectController : Z_Controller<PlayManager>, IZ_Listener<
     {
         var data = EffectForm.DataByUid[uid];
         var clips = data.clips;
+        var renderLift = Vector3.up * nextEffectLift;
+        nextEffectLift = (nextEffectLift + EffectLiftStep) % EffectLiftLimit;
         foreach (var eft in clips)
         {
             var img = InstancePoolManager.instance.CreateInstance(effectPrefab).GetComponentInChildren<ImageHolder>();
@@ -157,7 +163,7 @@ public class PlaySceneEffectController : Z_Controller<PlayManager>, IZ_Listener<
 
 
                     beforeUpdate?.Invoke(img);
-                    img.trs.position = img.oriPos + clip.pos;
+                    img.trs.position = img.oriPos + clip.pos + renderLift;
 
                     if (isIsometric)
                         img.trs.rotation = GetIsometricRotation(
@@ -176,7 +182,7 @@ public class PlaySceneEffectController : Z_Controller<PlayManager>, IZ_Listener<
                     DisFadeRenderRouting.Apply(img.render, propBlock, GetEffectRoute(propBlock.GetFloat("_Alpha")));
 
                     beforeUpdate?.Invoke(img);
-                    img.trs.position = img.oriPos + Vector3.Lerp(clip.pos, clipNxt.pos, rate);
+                    img.trs.position = img.oriPos + Vector3.Lerp(clip.pos, clipNxt.pos, rate) + renderLift;
 
                     var lerpScale = Vector3.Lerp(clip.scale, clipNxt.scale, rate);
                     if (isIsometric)

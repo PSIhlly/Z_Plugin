@@ -10,6 +10,9 @@ using UnityEngine;
 using Z_Code;
 using Z_Code.Form;
 using Z_UnitSystem;
+using Z_Map.Form;
+using Z_Map;
+using Z_UnitSystem.Form;
 
 // Isolated project only. No real scene or save is loaded or changed.
 public static class GlobalVariableRegression
@@ -33,6 +36,9 @@ public static class GlobalVariableRegression
             initialized = true;
             MetadataAndRegistration();
             ScalarValuesAndNames();
+            AppearanceConditions();
+            AppearanceOverrides();
+            WaitingMapPersistence();
             DictionaryCopyIsolation();
             InterpreterAndProgramSharing();
             OmittedAndInvalidArguments();
@@ -66,7 +72,7 @@ public static class GlobalVariableRegression
 
     private static void SetUp()
     {
-        foreach (Type type in new[] { typeof(BoxDataForm), typeof(EventGlobalVariableForm),
+        foreach (Type type in new[] { typeof(BoxDataForm), typeof(EventGlobalVariableForm), typeof(ShowConditionForm),
             typeof(ProgramDataForm), typeof(GameCmdDataForm), typeof(GameCmdTypeDataForm), typeof(CmdLabForm) })
             type.GetMethod("Register", BindingFlags.Static | BindingFlags.NonPublic)?.Invoke(null, null);
         BoxDataForm.Init(); EventGlobalVariableForm.Init(); ProgramDataForm.Init();
@@ -148,6 +154,151 @@ public static class GlobalVariableRegression
         Set("中文变量", CodeHelper.CreateBoxByNum(4));
         Check(Get("Name").num == 1 && Get("name").num == 2 && Get(" name ").num == 3
             && Get("中文变量").num == 4, "Names are exact, case-sensitive and support Unicode");
+    }
+
+    public static void AppearanceConditions()
+    {
+        var variable = new EventGlobalVariableForm.Data(-1, "appearance-condition", CodeHelper.CreateBoxByNum(10));
+        EventGlobalVariableForm.AddData(variable);
+        try
+        {
+            var condition = ShowConditionForm.CreateDefault();
+            Check(ShowConditionForm.IsSatisfied(null) && ShowConditionForm.IsSatisfied(condition), "Legacy and disabled conditions pass");
+            condition.enabled = true;
+            Check(!ShowConditionForm.IsSatisfied(condition), "Enabled condition without a selected variable waits");
+            condition.globalVarUid = variable.uid;
+            condition.value = CodeHelper.CreateBoxByNum(10);
+            void Expect(ShowConditionJudge judge, bool expected)
+            {
+                condition.judge = judge;
+                Check(ShowConditionForm.IsSatisfied(condition) == expected, "Appearance comparison " + judge);
+            }
+            Expect(ShowConditionJudge.Equal, true);
+            Expect(ShowConditionJudge.Greater, false);
+            Expect(ShowConditionJudge.Less, false);
+            Expect(ShowConditionJudge.NotGreater, true);
+            Expect(ShowConditionJudge.NotLess, true);
+            variable.data.num = 11;
+            Expect(ShowConditionJudge.Greater, true);
+            Expect(ShowConditionJudge.NotGreater, false);
+            variable.data.num = -5;
+            Expect(ShowConditionJudge.Less, true);
+            Expect(ShowConditionJudge.NotLess, false);
+            variable.data = CodeHelper.CreateBoxByStr("10");
+            Expect(ShowConditionJudge.Equal, false);
+            condition.value = CodeHelper.CreateBoxByStr("10");
+            variable.name = "renamed-appearance-condition";
+            Expect(ShowConditionJudge.Equal, true);
+            variable.data.str = "11";
+            Expect(ShowConditionJudge.Greater, true);
+            var row = ShowConditionForm.GetDataByJo(ShowConditionForm.GetJoByData(condition));
+            Check(row.enabled && row.value.str == "10" && row.globalVarUid == variable.uid && ShowConditionForm.IsSatisfied(row),
+                "A saved condition retains the variable identity, text Box and comparison");
+            var copy = row.Copy();
+            copy.value.str = "different";
+            Check(row.value.str == "10", "Editing a copied condition does not change its source");
+        }
+        finally { EventGlobalVariableForm.RemoveData(variable.uid); }
+    }
+
+    public static void AppearanceOverrides()
+    {
+        foreach (var type in new[] { typeof(MapTextureForm), typeof(TileUnitForm) })
+        {
+            type.GetMethod("Register", BindingFlags.Static | BindingFlags.NonPublic)?.Invoke(null, null);
+            type.GetMethod("InitInternal", BindingFlags.Static | BindingFlags.Public)?.Invoke(null, null);
+        }
+        var prototype = MapTextureForm.GetDataByJo(new JObject());
+        Check(prototype.showCondition == null, "Old prototype has no appearance condition");
+        prototype.id = 87013;
+        prototype.showCondition = ShowConditionForm.CreateDefault();
+        prototype.showCondition.enabled = true;
+        prototype.showCondition.globalVarUid = 21;
+        MapTextureForm.AddData(prototype);
+        try
+        {
+            var tile = TileUnitForm.defaultData;
+            tile.texDic = new Dictionary<int, int> { [0] = prototype.id };
+            tile.extra = "{'other':42}";
+            Check(ReferenceEquals(tile.unit.GetShowCondition(), prototype.showCondition), "A fresh Tile inherits its base texture condition");
+            var local = tile.unit.GetShowCondition().Copy();
+            local.enabled = false;
+            tile.unit.SetShowConditionOverride(local);
+            var saved = TileUnitForm.GetJoByData(tile);
+            var restored = TileUnitForm.GetDataByJo(saved);
+            Check(ShowConditionForm.IsSatisfied(restored.unit.GetShowCondition()) && prototype.showCondition.enabled
+                && (int)JObject.Parse(restored.extra)["other"] == 42, "A disabled placement override survives saving independently");
+            string authored = new JObject { ["mapJa"] = new JArray(saved).ToString() }.ToString();
+            Check(GlobalVariableTriggerBindings.RemoveFromJson(authored, "onGlobalVarChangeEvent$21", out var cleaned, 21),
+                "Removing a global reaches unopened map placements");
+            var cleanedTile = TileUnitForm.GetDataByJo((JObject)JArray.Parse((string)JObject.Parse(cleaned)["mapJa"])[0]);
+            Check(cleanedTile.unit.GetShowConditionOverride().globalVarUid == 0, "A reused UID cannot revive the deleted binding");
+            restored.unit.SetShowConditionOverride(null);
+            Check(ReferenceEquals(restored.unit.GetShowCondition(), prototype.showCondition), "Resetting the placement restores live inheritance");
+        }
+        finally { MapTextureForm.RemoveData(prototype.id); }
+    }
+
+    public static void WaitingMapPersistence()
+    {
+        foreach (var form in new[] { typeof(UnitForm), typeof(MapMainForm), typeof(TileUnitForm),
+            typeof(ItemUnitForm), typeof(ObjectUnitForm), typeof(CharacterUnitForm) })
+        {
+            if (!Z_ByteSerialize.Z_Json.extra.ContainsKey(form.GetNestedType("Data")))
+                form.GetMethod("Register", BindingFlags.Static | BindingFlags.NonPublic)?.Invoke(null, null);
+            form.GetMethod("InitInternal", BindingFlags.Static | BindingFlags.Public)?.Invoke(null, null);
+        }
+        bool playing = DynamicGlobalSettings.playing;
+        var map = new GameMapData();
+        var variable = new EventGlobalVariableForm.Data(-1, "all-four-placements", CodeHelper.CreateBoxByNum(0));
+        EventGlobalVariableForm.AddData(variable);
+        try
+        {
+            DynamicGlobalSettings.playing = true;
+            var condition = new ShowConditionForm.Data(0, true, variable.uid, ShowConditionJudge.Greater, CodeHelper.CreateBoxByNum(0));
+            var tile = TileUnitForm.defaultData;
+            var item = ItemUnitForm.defaultData;
+            var obj = ObjectUnitForm.defaultData;
+            var ch = CharacterUnitForm.defaultData;
+            UnitForm.Data[] rows = { tile, item, obj, ch };
+            for (int i = 0; i < rows.Length; i++)
+            {
+                rows[i].uid = 96011 + i;
+                rows[i].name = "placement" + i;
+                ((MapUnit)rows[i].unit).SetShowConditionOverride(condition);
+            }
+            var main = MapMainForm.defaultData;
+            main.mapJa = new JArray(TileUnitForm.GetJoByData(tile)).ToString();
+            main.itemJa = new JArray(ItemUnitForm.GetJoByData(item)).ToString();
+            main.objectJa = new JArray(ObjectUnitForm.GetJoByData(obj)).ToString();
+            main.characterJa = new JArray(CharacterUnitForm.GetJoByData(ch)).ToString();
+            map.Init(MapMainForm.GetJoByData(main).ToString());
+            map.OnMapStarting();
+            Check(UnitForm.DataByUid.Count == 0 && map.maps.Count == 0, "All four waiting placement types stay outside the scene");
+            Z_EventHelper.Invoke(new GlobalVariableChangedEvent { uid = variable.uid + 1, newValue = CodeHelper.CreateBoxByNum(1) });
+            Check(((JArray)map.GetJsonData()["pendingUnits"]).All(entry => !(bool)entry["ready"]), "Unrelated writes leave the queue untouched");
+            foreach (int number in new[] { 1, 0 })
+            {
+                variable.data = CodeHelper.CreateBoxByNum(number);
+                Z_EventHelper.Invoke(new GlobalVariableChangedEvent { uid = variable.uid, newValue = variable.data });
+            }
+            var saved = map.GetJsonData();
+            var waiting = (JArray)saved["pendingUnits"];
+            Check(waiting.Count == 4 && waiting.All(entry => (bool)entry["ready"]) &&
+                waiting.Select(entry => (int)entry["unit"]["uid"]).OrderBy(id => id).SequenceEqual(rows.Select(row => row.uid)),
+                "Even a brief match during map initialization latches every original placement ID");
+            map.Unload();
+            map = new GameMapData();
+            map.Init(saved.ToString());
+            Check(JToken.DeepEquals(saved["pendingUnits"], map.GetJsonData()["pendingUnits"]) && UnitForm.DataByUid.Count == 0,
+                "Waiting rows, conditions and readiness round-trip without entering live registries");
+        }
+        finally
+        {
+            map.Unload();
+            DynamicGlobalSettings.playing = playing;
+            EventGlobalVariableForm.RemoveData(variable.uid);
+        }
     }
 
     private static BoxDataForm.Data NestedValue()

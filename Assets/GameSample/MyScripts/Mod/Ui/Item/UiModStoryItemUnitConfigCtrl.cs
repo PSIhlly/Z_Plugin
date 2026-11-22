@@ -30,11 +30,15 @@ namespace Ui.ModStory.ModStoryItem.ModStoryItemUnit.ModStoryItemUnitConfig
 
         private EventChoose.UiSceneEventChooseList eventChooseList;
         private TriggerEventChoose.GlobalVariableTriggerList globalTriggers;
+        private ShowConditionControls conditionControls;
 
         public override void OnCreate()
         {
             eventChooseList = new EventChoose.UiSceneEventChooseList(this, view.go_eventChoose);
             globalTriggers = new TriggerEventChoose.GlobalVariableTriggerList(this, view.go_triggerEventChoose);
+            conditionControls = new ShowConditionControls(view.btn_showCondition, view.sta_showCondition,
+                view.btn_showConditionGlobalVar, view.btn_showConditionJudge, view.btn_showConditionValue,
+                view.txt_showConditionGlobalVar, view.txt_showConditionJudge, view.txt_showConditionValue);
 
 
 
@@ -78,6 +82,7 @@ namespace Ui.ModStory.ModStoryItem.ModStoryItemUnit.ModStoryItemUnitConfig
         {
             eventChooseList?.Clear();
             globalTriggers?.Clear();
+            conditionControls?.Bind(null);
         }
 
         public void Refresh()
@@ -96,6 +101,10 @@ namespace Ui.ModStory.ModStoryItem.ModStoryItemUnit.ModStoryItemUnitConfig
 
             eventChooseList.Render(model.data.events, GameManager.instance.curProgress.enableMinimap);
             var data = model.data;
+            conditionControls.Bind(new ShowConditionEditor(data.showCondition,
+                () => ReferenceEquals(model.data, data)
+                    && ItemProductForm.DataByUid.TryGetValue(data.uid, out var row) && ReferenceEquals(row, data),
+                changed => { data.showCondition = changed; Refresh(); }));
             var events = data.events;
             globalTriggers.Render(events, () => ReferenceEquals(model.data, data) && ReferenceEquals(data.events, events)
                 && ItemProductForm.DataByUid.TryGetValue(data.uid, out var current) && ReferenceEquals(current, data));

@@ -36,6 +36,25 @@ namespace Z_Code
                 || map.utilCtrl.GetPlacementTile(position) == null || !HasModelPrefabs(source))
                 return true;
 
+            var row = map.data.GetNewItem();
+            row.name = source.name;
+            row.pos = position;
+            row.minimapIcon = source.minimapIcon;
+            row.unit.productInfo = (source.uid, -1);
+            if (map.data is GameMapData gameMap && gameMap.TryDeferDynamic(row, source.uid))
+            {
+                if (source.protoUid != 0) GameMapController.StoreSpawnSource(row, ItemProductForm.GetJoByData(source));
+                return true;
+            }
+            if (Activate(row, source, false))
+                asyncTask.res = new[] { CodeHelper.CreateBoxByStr(GlobalEventHelper.GetSceneObjectReference(row.unit)) };
+            return true;
+        }
+
+        internal static bool Activate(ItemUnitForm.Data row, ItemProductForm.Data source, bool delayed)
+        {
+            var map = MapManager.instance;
+            var pools = InstancePoolManager.instance;
             // The pickup path consumes this Product. Never bind a source template
             // or a caller's backpack Product, nor share its nested model/parameters.
             var product = ItemProductForm.GetDataByJo(ItemProductForm.GetJoByData(source));
@@ -43,11 +62,10 @@ namespace Z_Code
             product.ToProduct(source.protoUid > 0 ? source.protoUid : source.uid);
             if (!ItemProductForm.DataByUid.TryGetValue(product.uid, out var registered)
                 || !ReferenceEquals(product, registered))
-                return true;
+                return false;
 
             GameObject prefab = null;
             InstancePool pool = null;
-            ItemUnitForm.Data placed = null;
             bool committed = false;
             try
             {
@@ -58,31 +76,22 @@ namespace Z_Code
                 {
                     foreach (var item in ItemUnitForm.DataByUid.Values)
                         if (item.prefabName == prefabName)
-                            return true;
+                            return false;
                     if (previous.prefab == null || !previous.prefab.transform.IsChildOf(pools.defaultRoot))
-                        return true;
+                        return false;
                     pools.Unregister(previous);
                     previous.Destroy();
                     UnityEngine.Object.Destroy(previous.prefab);
                 }
 
-                prefab = game.utilCtrl.CombineNewObjectByPrefabs(prefabName, product.model, true, true);
+                prefab = GameManager.instance.utilCtrl.CombineNewObjectByPrefabs(prefabName, product.model, true, true);
                 prefab.transform.SetParent(pools.defaultRoot, false);
                 pool = new InstancePool(prefab, pools.defaultRoot);
                 pools.Register(pool);
-                placed = map.AddItem(product.name, position, prefabName);
-                if (placed == null)
-                    return true;
-
-                placed.unit.productInfo = (product.uid, -1);
-                placed.extra = MapUnit.GetProductInfoString(new JObject(), placed.unit.productInfo);
-                placed.minimapIcon = product.minimapIcon;
-                // AddItem may already have shown the instance before binding.
-                // This refreshes its appearance, without repeating Create/onShow.
-                if (placed.unit.ins != null)
-                    Z_EventHelper.Invoke(new ItemEvent { type = MapEventType.Show, unit = placed.unit });
-
-                asyncTask.res = new[] { CodeHelper.CreateBoxByStr(GlobalEventHelper.GetSceneObjectReference(placed.unit)) };
+                row.prefabName = prefabName;
+                row.unit.productInfo = (product.uid, -1);
+                if (map.PlaceItem(row, delayed) == null)
+                    return false;
                 committed = true;
                 return true;
             }
@@ -90,9 +99,9 @@ namespace Z_Code
             {
                 if (!committed)
                 {
-                    if (placed != null && ItemUnitForm.DataByUid.TryGetValue(placed.uid, out var currentItem)
-                        && ReferenceEquals(currentItem, placed))
-                        map.RemoveItem(placed);
+                    if (ItemUnitForm.DataByUid.TryGetValue(row.uid, out var currentItem)
+                        && ReferenceEquals(currentItem, row))
+                        map.RemoveItem(row);
                     if (pool != null && pools.pools.TryGetValue(pool.prefab.name, out var currentPool)
                         && ReferenceEquals(currentPool, pool))
                     {

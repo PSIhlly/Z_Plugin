@@ -42,20 +42,28 @@ public static class GlobalVariableTriggerBindings
     // MapMain stores the Unit arrays as JSON strings, and each Unit stores extra
     // as another JSON string. Remove only this dictionary key, preserving all
     // unrelated fields and Any bindings before the global UID can be reused.
-    public static bool RemoveFromJson(string json, string key, out string result)
+    public static bool RemoveFromJson(string json, string key, out string result, int conditionVariableUid = 0)
     {
         result = json;
-        if (string.IsNullOrEmpty(json) || !json.Contains(key)) return false;
+        if (string.IsNullOrEmpty(json) || (!json.Contains(key)
+            && (conditionVariableUid <= 0 || !json.Contains("showCondition")))) return false;
         var token = JToken.Parse(json);
-        if (!Remove(token, key)) return false;
+        if (!Remove(token, key, conditionVariableUid)) return false;
         result = token.ToString(Newtonsoft.Json.Formatting.None);
         return true;
     }
-    private static bool Remove(JToken token, string key)
+    private static bool Remove(JToken token, string key, int conditionVariableUid)
     {
         bool changed = false;
         if (token is JObject obj)
         {
+            if (conditionVariableUid > 0 && obj["showCondition"] is JObject condition
+                && condition["globalVarUid"]?.Type == JTokenType.Integer
+                && (int)condition["globalVarUid"] == conditionVariableUid)
+            {
+                condition["globalVarUid"] = 0;
+                changed = true;
+            }
             if (obj["events"] is JArray entries)
                 foreach (var entry in entries.OfType<JObject>().Where(entry => (string)entry["k"] == key).ToArray())
                 { entry.Remove(); changed = true; }
@@ -64,14 +72,14 @@ public static class GlobalVariableTriggerBindings
                 if (property.Value.Type == JTokenType.String && (property.Name == "extra" || property.Name == "mapJa"
                     || property.Name == "characterJa" || property.Name == "objectJa" || property.Name == "itemJa"))
                 {
-                    if (RemoveFromJson((string)property.Value, key, out var nested))
+                    if (RemoveFromJson((string)property.Value, key, out var nested, conditionVariableUid))
                     { property.Value = nested; changed = true; }
                 }
-                else changed |= Remove(property.Value, key);
+                else changed |= Remove(property.Value, key, conditionVariableUid);
             }
         }
         else if (token is JArray array)
-            foreach (var child in array) changed |= Remove(child, key);
+            foreach (var child in array) changed |= Remove(child, key, conditionVariableUid);
         return changed;
     }
 }

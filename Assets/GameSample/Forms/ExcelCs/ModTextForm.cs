@@ -936,6 +936,32 @@ namespace Form
 
                 {1000396,new Data(1000396,"GenerateCharacter","Generate character","生成角色")},
 
+                {1000397,new Data(1000397,"copy","Copy","复制")},
+
+                {1000398,new Data(1000398,"tile","Tile","地块")},
+
+                {1000399,new Data(1000399,"modSceneCopySelect","Select an element to copy. Click the button to cancel.","选择想复制的元素，点击按钮取消")},
+
+                {1000400,new Data(1000400,"modSceneCopyPaste","Select where to paste. Click the button to cancel.","选择想粘贴的地方，点击按钮取消")},
+
+                {1000401,new Data(1000401,"showCondition","Appearance condition","出现条件")},
+
+                {1000402,new Data(1000402,"globalVar","Global variable","公共变量")},
+
+                {1000403,new Data(1000403,"showConditionJudge","Comparison","比较关系")},
+
+                {1000404,new Data(1000404,"NotGreater","Not greater than","不大于")},
+
+                {1000405,new Data(1000405,"NotLess","Not less than","不小于")},
+
+                {1000406,new Data(1000406,"showConditionSource","Condition source","条件来源")},
+
+                {1000407,new Data(1000407,"showConditionPrototype","Prototype","原型")},
+
+                {1000408,new Data(1000408,"showConditionOn","On","开启")},
+
+                {1000409,new Data(1000409,"showConditionOff","Off","关闭")},
+
                 };
                 _DatasHashSet=new HashSet<Data>();
                 
@@ -1710,6 +1736,32 @@ namespace Form
                         {"ShowText",_DataById[1000395]},
     
                         {"GenerateCharacter",_DataById[1000396]},
+    
+                        {"copy",_DataById[1000397]},
+    
+                        {"tile",_DataById[1000398]},
+    
+                        {"modSceneCopySelect",_DataById[1000399]},
+    
+                        {"modSceneCopyPaste",_DataById[1000400]},
+    
+                        {"showCondition",_DataById[1000401]},
+    
+                        {"globalVar",_DataById[1000402]},
+    
+                        {"showConditionJudge",_DataById[1000403]},
+    
+                        {"NotGreater",_DataById[1000404]},
+    
+                        {"NotLess",_DataById[1000405]},
+    
+                        {"showConditionSource",_DataById[1000406]},
+    
+                        {"showConditionPrototype",_DataById[1000407]},
+    
+                        {"showConditionOn",_DataById[1000408]},
+    
+                        {"showConditionOff",_DataById[1000409]},
     
                     
                     };

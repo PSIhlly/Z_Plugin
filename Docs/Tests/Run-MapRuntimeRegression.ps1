@@ -33,6 +33,9 @@ $bindingRelative = 'Assets/Z_Level0/Z_Shader/Func/DisDark/DisFadeMaterialBinding
 $includedSources = @($runtimeProject.SelectNodes("//*[local-name()='Compile']") |
     ForEach-Object { $_.Include.Replace('\', '/') })
 $missingSources = @(@($bindingRelative,
+    'Assets/GameSample/Forms/ExcelCs/ShowConditionForm.cs',
+    'Assets/GameSample/MyScripts/Main/SceneShowCondition.cs',
+    'Assets/GameSample/MyScripts/Mod/Ui/Scene/ShowConditionEditor.cs',
     'Assets/GameSample/MyScripts/Main/Event/GameEventUnitSubscriptions.cs',
     'Assets/Z_Level3/Z_UI/Core/Basic/Frame/UiTreeContainer.cs',
     'Assets/Z_Level3/Z_UI/Core/Basic/Frame/UiTreeLayout.cs',

@@ -161,32 +161,7 @@ namespace Ui.ModSceneMain.ModTool
             var groups = new List<ActionGroup>() { showGroup, hideGroup };
             aniCon = new Controller(groups);
 
-            view.btn_showTool.onClick.AddListener(() =>
-            {
-                if (model.show)
-                {
-                    aniCon.Stop(0);
-                    if (aniCon.GetState(1) != GroupState.Playing)
-                    {
-                        aniCon.Play(1, () =>
-                        {
-                            model.show = false;
-                            SetCurData(null);
-                        });
-                    }
-                }
-                else
-                {
-                    aniCon.Stop(1);
-                    if (aniCon.GetState(0) != GroupState.Playing)
-                    {
-                        aniCon.Play(0, () =>
-                        {
-                            model.show = true;
-                        });
-                    }
-                }
-            });
+            view.btn_showTool.onClick.AddListener(() => SetToolOpen(!model.show));
 
             view.btn_resetCount.onClick.AddListener(() =>
             {
@@ -251,6 +226,18 @@ namespace Ui.ModSceneMain.ModTool
               });
 
         }
+        public void SetToolOpen(bool open)
+        {
+            if (model.show == open) return;
+            model.show = open;
+            if (open)
+                ModManager.instance.sceneCtrl.SetCopyMode(false);
+            else
+                SetCurData(null);
+            aniCon.Stop(open ? 1 : 0);
+            aniCon.Play(open ? 0 : 1);
+        }
+
         public override void OnShow()
         {
             model.curType = MapTypeForm.DataById[1];

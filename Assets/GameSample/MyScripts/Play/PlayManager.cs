@@ -313,7 +313,7 @@ public class PlayManager : Z_MonoManager<PlayManager>
         {
             // Unique Products are their own runtime identity. Leave non-unique
             // templates' skills intact so each copied character owns its skills.
-            if (ch.unique)
+            if (ch.unique && (ch.showCondition?.enabled != true || progress.team.Contains(ch.uid)))
                 ch.CheckSkillProduct();
         }
 

@@ -1,5 +1,7 @@
 # UI and runtime workflows
 
+ModSceneMain's Copy button closes ModTool and enters a click-only selection/paste flow. Select the first eligible Tile, Object, Character or Item from near-to-far Trigger hits and capture its data and world offset from its grid cell. Paste one unit per click, using the editing-plane cell's world center plus that offset. Object, Character and Item paste use the ordinary Mod placement APIs and copy the authored name, rotation and local extra data. Tile paste writes the source appearance and extra data into the destination grid row, creating it if absent. Each paste uses one scene history operation. Dragging pans the camera. Cancel, reopening ModTool and leaving the scene clear the clipboard.
+
 Use this reference for Managers, Controllers, product modes, UiHolder-generated UI, global events, and game commands.
 
 ## Contents
@@ -110,6 +112,8 @@ Play Q/E share `UiPlaySceneMainCtrl`'s skill callbacks but must pass their own S
 Under `UNITY_ANDROID`, PlayerTouchOpt's nonzero move direction also calls the existing `SetPlayerRotation` when no attack pointer is captured, no Skill is selected, and at least `0.1` real seconds have elapsed since attack-stick activity. Store transient `lastAttackStickTime` in its Model using `Time.unscaledTime`; held callbacks (including neutral holds), ordinary release and cancellation/Hide refresh it. The pointer-capture check protects the frame before the attack callback runs. Show resets the timestamp to negative infinity so an unused/reopened attack stick does not delay initial movement facing. Idle/zero motion must not invoke LookRotation; Q/E aiming and desktop mouse/keyboard facing keep priority/behavior. Do not change movement delta, map collision/navigation or save data for this input-only rule. `Run-MobileInputRegression.ps1` checks before/at/after the `0.1`-second boundary, long holds, neutral reinteraction, cancellation, skill priority, UI reuse and desktop exclusion.
 
 ## UiHolder generation model
+
+Character, Object, Item and MapTexture Config share the appearance-condition controls on the `mapObjectEvents` prefab. Bind their toggle and three selectors to the selected prototype. The comparison uses translated operator names, and the value uses the numeric/text Box editor. In `ModSceneBehaviourUnit`, the same condition appears in the existing parameter rows. Rendering reads the effective condition, editing creates a placement override inside one tracked scene-history operation, and choosing Prototype removes the override. Close or rebind invalidates an outstanding selector.
 
 Core files:
 

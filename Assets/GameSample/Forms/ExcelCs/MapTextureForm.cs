@@ -92,6 +92,8 @@ namespace Form
                 
         public static Action<Data,Dictionary<int,int>,Dictionary<int,int>> changeFrontwangtiledicAction;
                 
+        public static Action<Data,ShowConditionForm.Data,ShowConditionForm.Data> changeShowconditionAction;
+                
 
 
         public partial class Data : MapBaseForm.Data
@@ -277,11 +279,29 @@ namespace Form
                  
                      }
                     
+                    private ShowConditionForm.Data  _showCondition;
+                    /// <summary>
+                    ///场景单位出现条件
+                    ///</summary>
+                    public ShowConditionForm.Data  showCondition{
+                                get{return _showCondition;}
+ set{
+
+                    if(_DataById!=null&&_DatasHashSet.Contains(this))
+                    {
+                       ChangeShowcondition(this,_showCondition,value); 
+                    }
+        
+                _showCondition = value;
+                }
+                 
+                     }
+                    
             public Data(MapBaseForm.Data data):base(data.id,data.name,data.icon,data.labId)
             {
             }
             
-            public Data(int id,string name,int icon,float animTimeInterval,List<int> texs,int labId,Dictionary<string,EventTriggerForm.Data> events,bool isWangTile,Dictionary<int,int> WangTileDic,int passType,bool enableFrontPart,List<int> frontPartTexs,bool frontIsWangTile,Dictionary<int,int> FrontWangTileDic):base(id,name,icon,labId)
+            public Data(int id,string name,int icon,float animTimeInterval,List<int> texs,int labId,Dictionary<string,EventTriggerForm.Data> events,bool isWangTile,Dictionary<int,int> WangTileDic,int passType,bool enableFrontPart,List<int> frontPartTexs,bool frontIsWangTile,Dictionary<int,int> FrontWangTileDic,ShowConditionForm.Data showCondition = default):base(id,name,icon,labId)
             {
 
              this.id = id;
@@ -298,6 +318,7 @@ namespace Form
              this.frontPartTexs = frontPartTexs;
              this.frontIsWangTile = frontIsWangTile;
              this.FrontWangTileDic = FrontWangTileDic;
+             this.showCondition = showCondition;
 
             }
             public void Reset(Data data)
@@ -317,13 +338,14 @@ namespace Form
              this.frontPartTexs = data.frontPartTexs;
              this.frontIsWangTile = data.frontIsWangTile;
              this.FrontWangTileDic = data.FrontWangTileDic;
+             this.showCondition = data.showCondition;
             }
 
                 public Data Copy(bool sameId = true)
                 {
                     using (DataCopyGuard.Enter(this))
                     {
-        var copy = new Data(sameId? id:idChain.GetId(),name,icon,animTimeInterval,texs==null?new List<int>():new List<int>(texs),labId,events==null?new Dictionary<string,EventTriggerForm.Data>():CopyCollection0(events),isWangTile,WangTileDic==null?new Dictionary<int,int>():new Dictionary<int,int>(WangTileDic),passType,enableFrontPart,frontPartTexs==null?new List<int>():new List<int>(frontPartTexs),frontIsWangTile,FrontWangTileDic==null?new Dictionary<int,int>():new Dictionary<int,int>(FrontWangTileDic));
+        var copy = new Data(sameId? id:idChain.GetId(),name,icon,animTimeInterval,texs==null?new List<int>():new List<int>(texs),labId,events==null?new Dictionary<string,EventTriggerForm.Data>():CopyCollection0(events),isWangTile,WangTileDic==null?new Dictionary<int,int>():new Dictionary<int,int>(WangTileDic),passType,enableFrontPart,frontPartTexs==null?new List<int>():new List<int>(frontPartTexs),frontIsWangTile,FrontWangTileDic==null?new Dictionary<int,int>():new Dictionary<int,int>(FrontWangTileDic),showCondition?.Copy());
                         CopyRuntimeStateTo(copy);
                         return copy;
                     }
@@ -351,7 +373,7 @@ namespace Form
             }
         }
 
-                   private static Data _defaultData=new Data(0,"",0,0f,null,0,new Dictionary<string,EventTriggerForm.Data>(){},false,new Dictionary<int,int>(){},0,false,null,false,new Dictionary<int,int>(){});
+                   private static Data _defaultData=new Data(0,"",0,0f,null,0,new Dictionary<string,EventTriggerForm.Data>(){},false,new Dictionary<int,int>(){},0,false,null,false,new Dictionary<int,int>(){},null);
                    public static Data defaultData=>_defaultData.Copy();
 
 
@@ -487,7 +509,9 @@ namespace Form
 
                 jo.SelectToken("frontIsWangTile")==null?defaultData.frontIsWangTile:jo.Get<bool>("frontIsWangTile"),
 
-                    _defaultData.FrontWangTileDic
+                    _defaultData.FrontWangTileDic,
+
+                jo.SelectToken("showCondition")==null?defaultData.showCondition:jo.Get<ShowConditionForm.Data>("showCondition")
                     );
 
             return data;
@@ -523,6 +547,8 @@ namespace Form
             jo.Set<List<int>>("frontPartTexs",data.frontPartTexs);
 
             jo.Set<bool>("frontIsWangTile",data.frontIsWangTile);
+
+            jo.Set<ShowConditionForm.Data>("showCondition",data.showCondition);
 
             return jo;
         }
@@ -782,6 +808,16 @@ MapBaseForm.RemoveData(id);
                 {
 
                 changeFrontwangtiledicAction?.Invoke(data,oldV,newV);
+                }
+                    
+            }
+            
+            public static void ChangeShowcondition(Data superData,ShowConditionForm.Data oldV,ShowConditionForm.Data newV)
+            {
+                if(superData is Data data)
+                {
+
+                changeShowconditionAction?.Invoke(data,oldV,newV);
                 }
                     
             }

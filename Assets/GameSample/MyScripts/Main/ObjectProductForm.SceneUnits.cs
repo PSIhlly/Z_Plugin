@@ -41,7 +41,8 @@ namespace Form
 
         internal static void NotifySceneUnitBindingChanged(ObjectUnitForm.Data unit)
         {
-            if (!sceneUnitIndexReady) return;
+            if (!sceneUnitIndexReady || !ObjectUnitForm.DataByUid.TryGetValue(unit.uid, out var active)
+                || !ReferenceEquals(unit, active)) return;
             pendingSceneUnits[unit] = unit.extra;
             indexedSceneRowCount = ObjectUnitForm.DataByUid.Count;
         }

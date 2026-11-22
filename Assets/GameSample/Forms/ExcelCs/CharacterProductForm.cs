@@ -108,6 +108,8 @@ namespace Form
                 
         public static Action<Data,List<int>,List<int>> changePasstypeAction;
                 
+        public static Action<Data,ShowConditionForm.Data,ShowConditionForm.Data> changeShowconditionAction;
+                
 
 
         public partial class Data : ProductForm.Data
@@ -437,11 +439,29 @@ namespace Form
                  
                      }
                     
+                    private ShowConditionForm.Data  _showCondition;
+                    /// <summary>
+                    ///场景单位出现条件
+                    ///</summary>
+                    public ShowConditionForm.Data  showCondition{
+                                get{return _showCondition;}
+ set{
+
+                    if(_DataByUid!=null&&_DatasHashSet.Contains(this))
+                    {
+                       ChangeShowcondition(this,_showCondition,value); 
+                    }
+        
+                _showCondition = value;
+                }
+                 
+                     }
+                    
             public Data(ProductForm.Data data):base(data.uid,data.name,data.labId,data.protoUid)
             {
             }
             
-            public Data(int uid,string name,int labId,int avatarTex,Dictionary<string,CharacterParamForm.Data> paramDic,int protoUid,Dictionary<string,CharacterAnimForm.Data> animDic,Dictionary<string,string> defaultAnimName,FaceType faceType,string speedParamName,string hpParamName,Dictionary<string,EventTriggerForm.Data> events,Dictionary<EquipPartType,int> equips,string desc,int illustration,bool unique,Dictionary<SkillType,int> skill,float recoveryTime,bool enableNav,int minimapIcon,int size,List<int> passType):base(uid,name,labId,protoUid)
+            public Data(int uid,string name,int labId,int avatarTex,Dictionary<string,CharacterParamForm.Data> paramDic,int protoUid,Dictionary<string,CharacterAnimForm.Data> animDic,Dictionary<string,string> defaultAnimName,FaceType faceType,string speedParamName,string hpParamName,Dictionary<string,EventTriggerForm.Data> events,Dictionary<EquipPartType,int> equips,string desc,int illustration,bool unique,Dictionary<SkillType,int> skill,float recoveryTime,bool enableNav,int minimapIcon,int size,List<int> passType,ShowConditionForm.Data showCondition = default):base(uid,name,labId,protoUid)
             {
 
              this.uid = uid;
@@ -466,6 +486,7 @@ namespace Form
              this.minimapIcon = minimapIcon;
              this.size = size;
              this.passType = passType;
+             this.showCondition = showCondition;
 
             }
             public void Reset(Data data)
@@ -493,13 +514,14 @@ namespace Form
              this.minimapIcon = data.minimapIcon;
              this.size = data.size;
              this.passType = data.passType;
+             this.showCondition = data.showCondition;
             }
 
                 public Data Copy(bool sameId = true)
                 {
                     using (DataCopyGuard.Enter(this))
                     {
-        var copy = new Data(sameId? uid:uidChain.GetId(),name,labId,avatarTex,paramDic==null?new Dictionary<string,CharacterParamForm.Data>():CopyCollection0(paramDic),protoUid,animDic==null?new Dictionary<string,CharacterAnimForm.Data>():CopyCollection1(animDic),defaultAnimName==null?new Dictionary<string,string>():new Dictionary<string,string>(defaultAnimName),faceType,speedParamName,hpParamName,events==null?new Dictionary<string,EventTriggerForm.Data>():CopyCollection2(events),equips==null?new Dictionary<EquipPartType,int>():new Dictionary<EquipPartType,int>(equips),desc,illustration,unique,skill==null?new Dictionary<SkillType,int>():new Dictionary<SkillType,int>(skill),recoveryTime,enableNav,minimapIcon,size,passType==null?new List<int>():new List<int>(passType));
+        var copy = new Data(sameId? uid:uidChain.GetId(),name,labId,avatarTex,paramDic==null?new Dictionary<string,CharacterParamForm.Data>():CopyCollection0(paramDic),protoUid,animDic==null?new Dictionary<string,CharacterAnimForm.Data>():CopyCollection1(animDic),defaultAnimName==null?new Dictionary<string,string>():new Dictionary<string,string>(defaultAnimName),faceType,speedParamName,hpParamName,events==null?new Dictionary<string,EventTriggerForm.Data>():CopyCollection2(events),equips==null?new Dictionary<EquipPartType,int>():new Dictionary<EquipPartType,int>(equips),desc,illustration,unique,skill==null?new Dictionary<SkillType,int>():new Dictionary<SkillType,int>(skill),recoveryTime,enableNav,minimapIcon,size,passType==null?new List<int>():new List<int>(passType),showCondition?.Copy());
                         CopyRuntimeStateTo(copy);
                         return copy;
                     }
@@ -541,7 +563,7 @@ namespace Form
             }
         }
 
-                   private static Data _defaultData=new Data(0,"",0,0,new Dictionary<string,CharacterParamForm.Data>(){},0,new Dictionary<string,CharacterAnimForm.Data>(){},new Dictionary<string,string>(){},FaceType.Fixed,"","",new Dictionary<string,EventTriggerForm.Data>(){},new Dictionary<EquipPartType,int>(){},"",0,false,new Dictionary<SkillType,int>(){},0f,false,0,1,null);
+                   private static Data _defaultData=new Data(0,"",0,0,new Dictionary<string,CharacterParamForm.Data>(){},0,new Dictionary<string,CharacterAnimForm.Data>(){},new Dictionary<string,string>(){},FaceType.Fixed,"","",new Dictionary<string,EventTriggerForm.Data>(){},new Dictionary<EquipPartType,int>(){},"",0,false,new Dictionary<SkillType,int>(){},0f,false,0,1,null,null);
                    public static Data defaultData=>_defaultData.Copy();
 
 
@@ -726,7 +748,9 @@ namespace Form
 
                 jo.SelectToken("size")==null?defaultData.size:jo.Get<int>("size"),
 
-                jo.SelectToken("passType")==null?defaultData.passType:jo.Get<List<int>>("passType")
+                jo.SelectToken("passType")==null?defaultData.passType:jo.Get<List<int>>("passType"),
+
+                jo.SelectToken("showCondition")==null?defaultData.showCondition:jo.Get<ShowConditionForm.Data>("showCondition")
                     );
 
             return data;
@@ -782,6 +806,8 @@ namespace Form
             jo.Set<int>("size",data.size);
 
             jo.Set<List<int>>("passType",data.passType);
+
+            jo.Set<ShowConditionForm.Data>("showCondition",data.showCondition);
 
             return jo;
         }
@@ -1157,6 +1183,16 @@ ProductForm.RemoveData(uid);
                 {
 
                 changePasstypeAction?.Invoke(data,oldV,newV);
+                }
+                    
+            }
+            
+            public static void ChangeShowcondition(Data superData,ShowConditionForm.Data oldV,ShowConditionForm.Data newV)
+            {
+                if(superData is Data data)
+                {
+
+                changeShowconditionAction?.Invoke(data,oldV,newV);
                 }
                     
             }

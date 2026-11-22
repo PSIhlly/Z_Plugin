@@ -1654,6 +1654,20 @@ public static class MapTextureRuntimeRegression
         {
             template = util.CombineNewCharacterByPrefabs("runtime$character", new List<int> {
                 GlobalDefaultHelper.DefaultTexId, GlobalDefaultHelper.DefaultTexId }, true);
+            var mapUtil = new MapUtilController(null);
+            var anchor = new Vector3(452f, 501f, 670f);
+            foreach (int size in new[] { 1, 2, 3 })
+            {
+                var scale = Vector3.one * size;
+                var body = mapUtil.GetCollidersMesh(template, anchor, Vector3.zero, scale, CollideType.CollideOnly).First();
+                var trigger = mapUtil.GetCollidersMesh(template, anchor, Vector3.zero, scale, CollideType.TriggerOnly).First();
+                Check(Mathf.Abs(body.positions.Min(point => point.y) - anchor.y) < 0.0001f
+                    && Mathf.Abs(body.positions.Max(point => point.x) - body.center.x - 0.3f * size) < 0.0001f,
+                    "physical character sphere has the expected radius and touches the feet for size " + size);
+                Check(Vector3.Distance(trigger.center, body.center) < 0.0001f
+                    && Mathf.Abs(trigger.positions.Max(point => point.x) - trigger.center.x - 0.35f * size) < 0.0001f,
+                    "character trigger shares the physical center and uses the expected radius for size " + size);
+            }
             // Non-ExecuteAlways production callbacks do not run in this EditMode fixture.
             foreach (var render in template.GetComponentsInChildren<Renderer>(true))
                 InvokeBindingCallback(render, "OnDisable");

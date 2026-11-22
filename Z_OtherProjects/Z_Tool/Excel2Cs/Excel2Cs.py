@@ -239,7 +239,9 @@ def create_data_handle():
             if 'override' in formInfo.var_config_dic[key]:
                 con_extend_str+=key+','
                 con_extend_replace_str+='data.'+key+","
-            con_arg_str+=val + ' ' + key + ','
+            # New trailing schema fields can preserve existing constructor calls.
+            default_arg = ' = default' if 'optional' in formInfo.var_config_dic[key] else ''
+            con_arg_str+=val + ' ' + key + default_arg + ','
             con_set_str+=f'''
              this.{key} = {key};'''
             con_reset_str+=f'''

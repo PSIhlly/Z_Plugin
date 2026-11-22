@@ -48,6 +48,8 @@ public static class SceneBehaviourTriggerRegression
                 typeof(CmdTypeDataForm), typeof(CharacterProductForm), typeof(ItemProductForm), typeof(LabForm) })
                 Register(form);
             Register(typeof(EventGlobalVariableForm));
+            Register(typeof(BoxDataForm));
+            Register(typeof(ShowConditionForm));
             EventGlobalVariableForm.AddData(new EventGlobalVariableForm.Data(776, "watched variable", Z_Code.CodeHelper.CreateBoxByNum(0)));
             EventGlobalVariableForm.AddData(new EventGlobalVariableForm.Data(777, "another variable", Z_Code.CodeHelper.CreateBoxByNum(0)));
             var ui = Manager<UiManager>();
@@ -236,6 +238,29 @@ public static class SceneBehaviourTriggerRegression
             variableChoice.func(variableChoice.items.subs.Values.Single(item => item.id == 776));
             Check(data.extra == beforeStaleChoice && !window.gameObject.activeSelf,
                 "hiding releases global bindings, closes its window, and rejects an outstanding variable choice");
+            prototype.showCondition = new ShowConditionForm.Data(0, true, 776, ShowConditionJudge.NotLess,
+                Z_Code.CodeHelper.CreateBoxByNum(3));
+            panel.SetParam(new UiModSceneBehaviourUnitParam { data = data }); panel.OnShow(); DriveRows(panel.uiHolder);
+            UiParamCtrl ConditionRow(string key) => panel.uiHolder.subUiHolderLst
+                .Where(holder => holder.gameObject.activeSelf).Select(holder => holder.ctrl).OfType<UiParamCtrl>()
+                .Single(row => row.model.key == key);
+            Check(ConditionRow("globalVar").view.txt_value.text == "watched variable"
+                && unit.GetShowConditionOverride() == null, "viewing an inherited condition leaves the placement unmodified");
+            ConditionRow("showConditionJudge").view.btn_value.onClick.Invoke();
+            var judges = notify.param.chooseInfo;
+            Check(judges.items.subs.Count == 5, "all five comparisons are selectable");
+            judges.func(judges.items.subs.Values.Single(item => item.id == (int)ShowConditionJudge.Less));
+            DriveRows(panel.uiHolder);
+            Check(unit.GetShowConditionOverride().judge == ShowConditionJudge.Less
+                && prototype.showCondition.judge == ShowConditionJudge.NotLess, "editing a condition creates an independent placement override");
+            ConditionRow("showConditionSource").view.btn_value.onClick.Invoke(); DriveRows(panel.uiHolder);
+            Check(unit.GetShowConditionOverride() == null && unit.GetShowCondition().judge == ShowConditionJudge.NotLess,
+                "switching source back to prototype removes the override");
+            ConditionRow("globalVar").view.btn_value.onClick.Invoke();
+            var pendingVariable = notify.param.chooseInfo;
+            panel.OnHide();
+            pendingVariable.func(pendingVariable.items.subs.Values.Single(item => item.id == 777));
+            Check(unit.GetShowConditionOverride() == null, "closing the panel invalidates an open condition picker");
             ProductGlobalModel(ui, notify, window);
             TouchPassUiFiltering();
             Debug.Log("SCENE_BEHAVIOUR_TRIGGER_REGRESSION_PASS checks=" + checks);
@@ -248,14 +273,17 @@ public static class SceneBehaviourTriggerRegression
     {
         var root = Holder("scene-behaviour");
         var global = GlobalModel(root);
+        var paramRow = Holder("go_param", root); paramRow.uiType = UiType.Sub;
+        paramRow.elementTrsLst.AddRange(new[] { paramRow.transform, Text(paramRow.gameObject, "txt_").transform,
+            Button(paramRow.gameObject, "btn_value").transform, Text(paramRow.gameObject, "txt_value").transform });
         var row = Holder("go_trigger", root); row.uiType = UiType.Sub;
         var label = Text(row.gameObject, "txt_");
         row.elementTrsLst.AddRange(new[] { row.transform, Button(row.gameObject, "btn_").transform, label.transform });
-        root.subUiHolderLst.AddRange(new[] { global, row });
+        root.subUiHolderLst.AddRange(new[] { global, paramRow, row });
         root.elementTrsLst.AddRange(new[] { Button(root.gameObject, "bbg").transform,
             Component<Img>(root.gameObject, "image").transform, Text(root.gameObject, "name").transform,
             Button(root.gameObject, "close").transform, Button(root.gameObject, "delete").transform,
-            global.transform, global.transform, row.transform, row.transform });
+            global.transform, global.transform, paramRow.transform, paramRow.transform, row.transform, row.transform });
         var ctrl = new UiModSceneBehaviourUnitCtrl(); ctrl.BindHolderRecursively(root); return ctrl;
     }
 

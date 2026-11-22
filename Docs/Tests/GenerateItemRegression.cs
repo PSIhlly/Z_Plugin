@@ -58,6 +58,9 @@ public static class GenerateItemRegression
             ForeignPoolRollback();
             GenerateAppearanceAndCopies();
             InterpreterAndMapRoundTrip();
+            DeferredRuntimeSource();
+            DeferredAppearance();
+            PreplacedAppearance();
             Check(ItemProductForm.GetJoByData(source).ToString() == sourceJson,
                 "all generation, inventory and save operations preserve the original authored Item Product");
             Debug.Log("GENERATE_ITEM_REGRESSION_PASS checks=" + checks);
@@ -129,7 +132,7 @@ public static class GenerateItemRegression
             typeof(MapModelForm), typeof(EventTriggerForm), typeof(ProgressForm), typeof(SceneForm),
             typeof(MapMainForm), typeof(TileUnitForm), typeof(ItemUnitForm), typeof(ObjectUnitForm), typeof(CharacterUnitForm),
             typeof(GameCmdDataForm), typeof(GameCmdTypeDataForm), typeof(CmdLabForm), typeof(ProgramDataForm),
-            typeof(EventProgramDataForm), typeof(EventInterpretDataForm), typeof(BoxDataForm),
+            typeof(EventProgramDataForm), typeof(EventInterpretDataForm), typeof(BoxDataForm), typeof(ShowConditionForm), typeof(EventGlobalVariableForm),
             typeof(GameObjectAssetForm), typeof(TexAssetForm), typeof(MapTextureForm), typeof(ModTextForm) })
             RegisterForm(form);
         GameParamForm.RegisterGet();
@@ -411,6 +414,36 @@ public static class GenerateItemRegression
             && progress.bag.Count == 1, "map reload retains runtime quantity, nonuniform cells and independent backpack state");
     }
 
+    private static void DeferredRuntimeSource()
+    {
+        var variable = new EventGlobalVariableForm.Data(-1, "spawnPotion", CodeHelper.CreateBoxByNum(0));
+        EventGlobalVariableForm.AddData(variable);
+        var runtimeSource = source.Copy(false);
+        runtimeSource.ToProduct(source.uid);
+        runtimeSource.amount = 11;
+        runtimeSource.showCondition = new ShowConditionForm.Data(-1, true, variable.uid, ShowConditionJudge.Equal, Text("yes"));
+        var gameMap = (GameMapData)map.data;
+        gameMap.OnMapStarting();
+        gameMap.OnMapStarted();
+        ExpectFailure(Text(Handle(runtimeSource.uid)), Vector(authorPosition), "deferred runtime drop");
+        var pending = (JArray)gameMap.GetJsonData()["pendingUnits"];
+        Check(pending.Count == 1, "a deferred command persists one waiting row");
+        var uid = (int)pending[0]["unit"]["uid"];
+        Check(!UnitForm.DataByUid.ContainsKey(uid) && !ItemUnitForm.DataByUid.ContainsKey(uid),
+            "a waiting drop is absent from both registries");
+        ItemProductForm.RemoveData(runtimeSource.uid);
+        Execute(new SetGlobalVarCmd(), Text(variable.name), Text("yes"));
+        var appeared = ItemUnitForm.DataByUid[uid];
+        Check(appeared.pos == WorldPosition && appeared.unit.belongTile == owner && probe.Created(uid) == 1
+            && ItemProductForm.DataByUid[appeared.unit.productInfo.Item1].amount == 11,
+            "consuming the source before admission preserves its quantity, final position, identity and single Create");
+        Execute(new SetGlobalVarCmd(), Text(variable.name), Text("no"));
+        Execute(new SetGlobalVarCmd(), Text(variable.name), Text("yes"));
+        Check(ReferenceEquals(appeared, ItemUnitForm.DataByUid[uid]) && probe.Created(uid) == 1
+            && ((JArray)gameMap.GetJsonData()["pendingUnits"]).Count == 0, "subsequent changes do not recreate the drop");
+        EventGlobalVariableForm.RemoveData(variable.uid);
+    }
+
     private static ItemUnitForm.Data Generate(ItemProductForm.Data item)
     {
         var result = Execute(new GenerateItemCmd(), Text(Handle(item.uid)), Vector(authorPosition)).res[0];
@@ -419,6 +452,135 @@ public static class GenerateItemRegression
             && kind == GlobalEventHelper.ObjectReferenceKind.Unit
             && ItemUnitForm.DataByUid.ContainsKey(uid), "returned reference resolves to the registered scene Item");
         return ItemUnitForm.DataByUid[uid];
+    }
+
+    private static void DeferredAppearance()
+    {
+        RegisterForm(typeof(ShowConditionForm));
+        RegisterForm(typeof(EventGlobalVariableForm));
+        var global = new EventGlobalVariableForm.Data(-1, "drops-visible", Number(0));
+        EventGlobalVariableForm.AddData(global);
+        source.showCondition = new ShowConditionForm.Data(0, true, global.uid, ShowConditionJudge.Equal, Number(1));
+        try
+        {
+            int products = ItemProductForm.DataByUid.Count, drops = ItemUnitForm.DataByUid.Count;
+            int poolCount = pools.pools.Count;
+            var scene = (GameMapData)map.data;
+            scene.OnMapStarting();
+            scene.OnMapStarted();
+            for (int i = 0; i < 2; i++)
+                Execute(new GenerateItemCmd(), Text(Handle(source.uid)), Vector(authorPosition));
+            var saved = scene.GetJsonData();
+            var waiting = (JArray)saved["pendingUnits"];
+            var ids = waiting.Select(entry => (int)entry["unit"]["uid"]).ToArray();
+            Check(ids.Length == 2 && ids.Distinct().Count() == 2 && ids.All(id => !UnitForm.DataByUid.ContainsKey(id))
+                && ItemUnitForm.DataByUid.Count == drops && ItemProductForm.DataByUid.Count == products
+                && pools.pools.Count == poolCount, "Waiting drops reserve separate IDs without registering Units, Products or pools");
+            map.End();
+            var loaded = new GameMapData();
+            loaded.Init(saved.ToString());
+            map.data = loaded;
+            map.Init();
+            map.enable = true;
+            map.updateCtrl.Begin();
+            loaded.OnMapStarting();
+            loaded.OnMapStarted();
+            Execute(new SetGlobalVarCmd(), Text("unrelated-variable"), Number(1));
+            Check(ids.All(id => !UnitForm.DataByUid.ContainsKey(id)), "An unrelated variable leaves restored drops pending");
+            Execute(new SetGlobalVarCmd(), Text(global.name), Number(1));
+            Check(ids.All(id => ItemUnitForm.DataByUid.ContainsKey(id) && probe.Created(id) == 1)
+                && ItemProductForm.DataByUid.Count == products + 2, "One variable change admits both saved IDs and creates one Product per drop");
+            Execute(new SetGlobalVarCmd(), Text(global.name), Number(0));
+            var admitted = loaded.GetJsonData();
+            Check(((JArray)admitted["pendingUnits"]).Count == 0 && ids.All(id => ItemUnitForm.DataByUid.ContainsKey(id)),
+                "Falling below the condition leaves admitted drops active");
+            map.End();
+            var reloaded = new GameMapData();
+            reloaded.Init(admitted.ToString());
+            map.data = reloaded;
+            Check(ids.All(id => ItemUnitForm.DataByUid.ContainsKey(id)) && ItemProductForm.DataByUid.Count == products + 2,
+                "A reload below threshold preserves admitted drops without recreating their Products");
+        }
+        finally
+        {
+            source.showCondition = null;
+            EventGlobalVariableForm.RemoveData(global.uid);
+        }
+    }
+
+    private static void PreplacedAppearance()
+    {
+        RegisterForm(typeof(CharacterProductForm));
+        RegisterForm(typeof(ObjectProductForm));
+        var gate = new EventGlobalVariableForm.Data(-1, "placements-visible", Number(0));
+        EventGlobalVariableForm.AddData(gate);
+        var condition = new ShowConditionForm.Data(0, true, gate.uid, ShowConditionJudge.NotLess, Number(2));
+        var charProto = CharacterProductForm.defaultData;
+        charProto.uid = 710301;
+        charProto.name = "actor prototype";
+        charProto.showCondition = condition;
+        CharacterProductForm.AddData(charProto);
+        var objProto = ObjectProductForm.defaultData;
+        objProto.uid = 710302;
+        objProto.name = "object prototype";
+        objProto.model = source.model.Copy();
+        objProto.showCondition = condition;
+        ObjectProductForm.AddData(objProto);
+        var objPrefab = game.utilCtrl.CombineNewObjectByPrefabs(GlobalDefaultHelper.GetRuntimeMapObjectPrefabName(objProto.uid), objProto, true);
+        pools.AddPool(objPrefab);
+        var chPrefab = Go(GlobalDefaultHelper.GetRuntimePrefabName("character"));
+        chPrefab.AddComponent<CharacterInstance>();
+        chPrefab.AddComponent<SphereCollider>();
+        pools.AddPool(chPrefab);
+
+        map.End();
+        var tile = TileUnitForm.defaultData;
+        tile.uid = 710401;
+        tile.mapPos = new Vector3Int(500, 500, 500);
+        tile.pos = tile.mapPos;
+        tile.scale = Vector3.one;
+        tile.prefabName = MapInfo.GetPrefabName("mapfloor");
+        tile.unit.SetShowConditionOverride(condition);
+        var character = CharacterUnitForm.defaultData;
+        character.uid = 710402;
+        character.name = "placed actor";
+        character.pos = tile.pos;
+        character.prefabName = chPrefab.name;
+        character.unit.productInfo = (charProto.uid, -1);
+        var obj = ObjectUnitForm.defaultData;
+        obj.uid = 710403;
+        obj.name = "placed object";
+        obj.pos = tile.pos;
+        obj.scale = Vector3.one;
+        obj.prefabName = objPrefab.name;
+        obj.unit.productInfo = (objProto.uid, -1);
+        var main = new MapMainForm.Data(1, Vector3.one, Vector3Int.one * 1000, Vector3Int.one * 4,
+            "", "", "", "");
+        main.mapJa = new JArray(TileUnitForm.GetJoByData(tile)).ToString();
+        main.characterJa = new JArray(CharacterUnitForm.GetJoByData(character)).ToString();
+        main.objectJa = new JArray(ObjectUnitForm.GetJoByData(obj)).ToString();
+        main.itemJa = "[]";
+        var scene = new GameMapData();
+        int products = ProductForm.DataByUid.Count;
+        scene.Init(MapMainForm.GetJoByData(main).ToString());
+        map.data = scene;
+        map.Init();
+        map.enable = true;
+        scene.OnMapStarting();
+        map.updateCtrl.Begin();
+        scene.OnMapStarted();
+        Check(scene.maps.Count == 0 && UnitForm.DataByUid.Count == 0 && ProductForm.DataByUid.Count == products,
+            "Reading conditional terrain, objects and characters creates neither live Units nor Products");
+        Execute(new SetGlobalVarCmd(), Text(gate.name), Number(2));
+        Check(scene.maps[(500, 500, 500)].uid == tile.uid && ObjectUnitForm.DataByUid[obj.uid].unit.product.protoUid == objProto.uid
+            && CharacterProductForm.DataByUid[CharacterUnitForm.DataByUid[character.uid].unit.productInfo.Item1].protoUid == charProto.uid,
+            "The same variable admits the original terrain and places both units with their own concrete Products");
+        Check(CharacterUnitForm.DataByUid[character.uid].unit.belongTile.data.uid == tile.uid
+            && ObjectUnitForm.DataByUid[obj.uid].name == obj.name && CharacterUnitForm.DataByUid[character.uid].name == character.name,
+            "Terrain activates first and custom placement names survive activation");
+        Execute(new SetGlobalVarCmd(), Text(gate.name), Number(0));
+        Check(UnitForm.DataByUid.Count == 3 && ProductForm.DataByUid.Count == products + 2, "The three placed units remain after the variable falls");
+        EventGlobalVariableForm.RemoveData(gate.uid);
     }
 
     private static void ExpectFailure(BoxDataForm.Data item, BoxDataForm.Data position, string reason)

@@ -1276,12 +1276,37 @@ public static class ModSceneHistoryRuntimeRegression
             "ModAsset Item placement refreshes only the new item's appearance after product metadata assignment");
         Check(asset.AddItem(product, position, 35) == null && history.undoCount == 1,
             "duplicate ModAsset Item placement is a no-op");
+        var itemCopyCell = new Vector3Int(11, 0, 10);
+        var offset = new Vector3(.2f, .35f, -.1f);
+        var itemCopyPosition = map.utilCtrl.MapPos2RealPos(itemCopyCell) + offset;
+        Check(asset.PasteSceneUnit(addedItem.Copy(), product.uid, itemCopyCell, offset),
+            "copy brush pastes an Item through shared Mod placement");
+        var pastedItem = ItemUnitForm.DataByUid.Values.Single(row => row.pos == itemCopyPosition);
+        int pastedUid = pastedItem.uid;
+        Check(pastedUid != addedItem.uid && pastedItem.euler == addedItem.euler
+            && pastedItem.unit.productInfo.Item1 == product.uid && history.undoCount == 2,
+            "paste preserves offset, rotation and product in a separate operation");
+        Check(history.TryUndo() && !ItemUnitForm.DataByUid.ContainsKey(pastedUid)
+            && ItemUnitForm.DataByUid.ContainsKey(addedItem.uid),
+            "pasting an Item is undoable without touching the source");
         int itemUid = addedItem.uid;
         Check(history.TryUndo() && !ItemUnitForm.DataByUid.ContainsKey(itemUid), "real Item placement undo removes its row");
         Check(history.TryRedo() && ItemUnitForm.DataByUid[itemUid].euler.y == 35
             && ShownTexture(ItemUnitForm.DataByUid[itemUid].unit.ins) == itemTexture,
             "real Item placement redo restores its original UID, angle and texture in the same operation");
         Check(history.TryUndo(), "Item placement fixture cleans up through history");
+        history.Clear();
+        var tileSnapshot = Tile(10, 10).Copy();
+        tileSnapshot.name = "copied tile";
+        var targetTile = Tile(11, 10);
+        int targetUid = targetTile.uid;
+        string previousTileName = targetTile.name;
+        Check(asset.PasteSceneUnit(tileSnapshot, 0, targetTile.mapPos, Vector3.zero)
+            && targetTile.uid == targetUid && targetTile.name == tileSnapshot.name
+            && !ReferenceEquals(targetTile.texDic, tileSnapshot.texDic) && history.undoCount == 1,
+            "pasting a Tile replaces content while keeping the target cell and independent texture data");
+        Check(history.TryUndo() && Tile(11, 10).uid == targetUid && Tile(11, 10).name == previousTileName,
+            "pasting a Tile can be undone");
         history.Clear();
         var characterProduct = CharacterProductForm.DataByUid[characterProductUid];
         var addedCharacter = asset.AddCharacter(characterProduct, position, 137);

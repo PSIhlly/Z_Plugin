@@ -1019,6 +1019,10 @@ public class GameSaveController : Z_Controller<GameManager>
                 var extra = string.IsNullOrEmpty((string)row["extra"]) ? new JObject() : JObject.Parse((string)row["extra"]);
                 if (!(extra[MapUnit.productKey] is JArray tuple) || tuple.Count < 2
                     || !ObjectProductForm.DataByUid.TryGetValue((int)tuple[0], out var source) || source.protoUid != 0) continue;
+                // Conditional placements retain the prototype until this map actually admits them.
+                bool conditional = extra["showCondition"] is JObject local
+                    ? (bool?)local["enabled"] == true : source.showCondition?.enabled == true;
+                if (conditional) continue;
                 var product = ObjectUnit.CreateProductForPlacement(source, extra);
                 extra[MapUnit.productKey] = new JArray(product.uid, -1);
                 row["extra"] = extra.ToString();

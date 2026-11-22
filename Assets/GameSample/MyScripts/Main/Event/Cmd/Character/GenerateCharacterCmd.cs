@@ -28,16 +28,54 @@ namespace Z_Code
             if (map.data == null || map.utilCtrl == null || map.updateCtrl == null
                 || map.utilCtrl.GetPlacementTile(position) == null) return true;
             if (source.unique)
+            {
+                if (map.data is GameMapData scene && scene.HasPendingCharacter(source.uid))
+                    return true;
                 foreach (var unit in CharacterUnitForm.DataByUid.Values)
                     if (unit?.unit != null && unit.unit.productInfo.Item1 == source.uid)
                         return true;
+            }
+            var row = CreateRow(source, position, false);
+            if (map.data is GameMapData gameMap && gameMap.TryDeferDynamic(row, source.uid))
+            {
+                if (!source.unique && source.protoUid != 0)
+                {
+                    var skills = new JObject();
+                    if (source.skill != null)
+                        foreach (var id in source.skill.Values)
+                            if (SkillProductForm.DataByUid.TryGetValue(id, out var skill))
+                                skills[id.ToString()] = SkillProductForm.GetJoByData(skill);
+                    GameMapController.StoreSpawnSource(row, CharacterProductForm.GetJoByData(source), skills);
+                }
+                return true;
+            }
+            if (Activate(row, source, false))
+                asyncTask.res = new[] { CodeHelper.CreateBoxByStr(GlobalEventHelper.GetName(
+                    GlobalEventHelper.CHARACTER, row.unit.productInfo.Item1.ToString())) };
+            return true;
+        }
 
+        internal static CharacterUnitForm.Data CreateRow(CharacterProductForm.Data source, Vector3 position, bool isMine)
+        {
+            var extra = MapUnit.GetProductInfoString(new JObject(), (source.uid, -1));
+            var row = MapManager.instance.data.GetNewCharacter(GlobalDefaultHelper.GetRuntimePrefabName("character"), isMine, extra);
+            row.name = source.name;
+            row.pos = position;
+            row.minimapIcon = source.minimapIcon;
+            GameMapData.ApplyCharacterProductSize(row, source);
+            return row;
+        }
+
+        internal static bool Activate(CharacterUnitForm.Data row, CharacterProductForm.Data source, bool delayed, JObject savedSkills = null)
+        {
             CharacterProductForm.Data product = source;
             var createdSkills = new List<int>();
             bool committed = false;
             try
             {
-                if (!source.unique)
+                if (source.unique && source.showCondition?.enabled == true)
+                    source.CheckSkillProduct();
+                if (!source.unique && !row.isMine)
                 {
                     product = source.Copy(false);
                     product.skill = new Dictionary<SkillType, int>();
@@ -45,8 +83,13 @@ namespace Z_Code
                     if (source.skill != null)
                         foreach (var pair in source.skill)
                         {
-                            if (!SkillProductForm.DataByUid.TryGetValue(pair.Value, out var skill) || skill == null)
-                                continue;
+                            SkillProductForm.Data skill;
+                            if (savedSkills != null)
+                            {
+                                if (!(savedSkills[pair.Value.ToString()] is JObject saved)) continue;
+                                skill = SkillProductForm.GetDataByJo(saved);
+                            }
+                            else if (!SkillProductForm.DataByUid.TryGetValue(pair.Value, out skill) || skill == null) continue;
                             var copy = skill.Copy(false);
                             copy.ToProduct(skill.protoUid > 0 ? skill.protoUid : skill.uid);
                             createdSkills.Add(copy.uid);
@@ -54,12 +97,9 @@ namespace Z_Code
                             product.skill[pair.Key] = copy.uid;
                         }
                 }
-                var extra = MapUnit.GetProductInfoString(new JObject(), (product.uid, -1));
-                var placed = map.AddCharacter(product.name, position, GlobalDefaultHelper.GetRuntimePrefabName("character"),
-                    false, extra, GameMapData.GetCharacterProductSize(product));
-                if (placed == null) return true;
-                placed.minimapIcon = product.minimapIcon;
-                asyncTask.res = new[] { CodeHelper.CreateBoxByStr(GlobalEventHelper.GetName(GlobalEventHelper.CHARACTER, product.uid.ToString())) };
+                row.unit.productInfo = (product.uid, -1);
+                GameMapData.ApplyCharacterProductPassTypes(row, product);
+                if (MapManager.instance.PlaceCharacter(row, delayed) == null) return false;
                 committed = true;
                 return true;
             }

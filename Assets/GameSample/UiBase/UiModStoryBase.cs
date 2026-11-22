@@ -1970,10 +1970,6 @@ namespace ModStoryCharacterUnitConfig
             public GameObject go_minimap;
             public UiAnimChooseCtrl model_IdleAnimChoose;
             public UiAnimChooseCtrl model_MoveAnimChoose;
-            public GameObject go_triggerEventChoose;
-            public UiTriggerEventChooseCtrl model_triggerEventChoose;
-            public GameObject go_eventChoose;
-            public UiEventChooseCtrl model_eventChoose;
             public GameObject go_passType;
             public UiPassTypeCtrl sub_passType;
             public Btn btn_moveSpeedParameter;
@@ -1991,12 +1987,24 @@ namespace ModStoryCharacterUnitConfig
             public Img img_minimapIcon;
             public Txt txt_moveSpeedParameter;
             public Txt txt_faceType;
+            public Btn btn_showCondition;
+            public Sta sta_showCondition;
+            public GameObject go_triggerEventChoose;
+            public UiTriggerEventChooseCtrl model_triggerEventChoose;
+            public GameObject go_eventChoose;
+            public UiEventChooseCtrl model_eventChoose;
             public Txt txt_lightAttack;
             public Txt txt_heavyAttack;
             public Txt txt_e;
             public Txt txt_q;
             public Txt txt_passive1;
             public Txt txt_passive2;
+            public Btn btn_showConditionGlobalVar;
+            public Btn btn_showConditionJudge;
+            public Btn btn_showConditionValue;
+            public Txt txt_showConditionGlobalVar;
+            public Txt txt_showConditionJudge;
+            public Txt txt_showConditionValue;
         public UiModStoryCharacterUnitConfigView(UiHolder uiHolder):base(uiHolder)
         {
 
@@ -2005,33 +2013,41 @@ namespace ModStoryCharacterUnitConfig
             go_minimap = uiHolder.elementTrsLst[2].gameObject;
             model_IdleAnimChoose = (UiAnimChooseCtrl) uiHolder.elementTrsLst[3].GetComponent<UiHolder>().ctrl;
             model_MoveAnimChoose = (UiAnimChooseCtrl) uiHolder.elementTrsLst[4].GetComponent<UiHolder>().ctrl;
-            go_triggerEventChoose = uiHolder.elementTrsLst[5].gameObject;
-            model_triggerEventChoose = (UiTriggerEventChooseCtrl) uiHolder.elementTrsLst[6].GetComponent<UiHolder>().ctrl;
-            go_eventChoose = uiHolder.elementTrsLst[7].gameObject;
-            model_eventChoose = (UiEventChooseCtrl) uiHolder.elementTrsLst[8].GetComponent<UiHolder>().ctrl;
-            go_passType = uiHolder.elementTrsLst[9].gameObject;
-            sub_passType = (UiPassTypeCtrl) uiHolder.elementTrsLst[10].GetComponent<UiHolder>().ctrl;
-            btn_moveSpeedParameter = uiHolder.elementTrsLst[11].GetComponent<Btn>();
-            btn_faceType = uiHolder.elementTrsLst[12].GetComponent<Btn>();
-            btn_unique = uiHolder.elementTrsLst[13].GetComponent<Btn>();
-            sta_unique = uiHolder.elementTrsLst[14].GetComponent<Sta>();
-            ipt_size = uiHolder.elementTrsLst[15].GetComponent<Ipt>();
-            btn_lightAttack = uiHolder.elementTrsLst[16].GetComponent<Btn>();
-            btn_heavyAttack = uiHolder.elementTrsLst[17].GetComponent<Btn>();
-            btn_e = uiHolder.elementTrsLst[18].GetComponent<Btn>();
-            btn_q = uiHolder.elementTrsLst[19].GetComponent<Btn>();
-            btn_passive1 = uiHolder.elementTrsLst[20].GetComponent<Btn>();
-            btn_passive2 = uiHolder.elementTrsLst[21].GetComponent<Btn>();
-            btn_minimapIcon = uiHolder.elementTrsLst[22].GetComponent<Btn>();
-            img_minimapIcon = uiHolder.elementTrsLst[23].GetComponent<Img>();
-            txt_moveSpeedParameter = uiHolder.elementTrsLst[24].GetComponent<Txt>();
-            txt_faceType = uiHolder.elementTrsLst[25].GetComponent<Txt>();
-            txt_lightAttack = uiHolder.elementTrsLst[26].GetComponent<Txt>();
-            txt_heavyAttack = uiHolder.elementTrsLst[27].GetComponent<Txt>();
-            txt_e = uiHolder.elementTrsLst[28].GetComponent<Txt>();
-            txt_q = uiHolder.elementTrsLst[29].GetComponent<Txt>();
-            txt_passive1 = uiHolder.elementTrsLst[30].GetComponent<Txt>();
-            txt_passive2 = uiHolder.elementTrsLst[31].GetComponent<Txt>();
+            go_passType = uiHolder.elementTrsLst[5].gameObject;
+            sub_passType = (UiPassTypeCtrl) uiHolder.elementTrsLst[6].GetComponent<UiHolder>().ctrl;
+            btn_moveSpeedParameter = uiHolder.elementTrsLst[7].GetComponent<Btn>();
+            btn_faceType = uiHolder.elementTrsLst[8].GetComponent<Btn>();
+            btn_unique = uiHolder.elementTrsLst[9].GetComponent<Btn>();
+            sta_unique = uiHolder.elementTrsLst[10].GetComponent<Sta>();
+            ipt_size = uiHolder.elementTrsLst[11].GetComponent<Ipt>();
+            btn_lightAttack = uiHolder.elementTrsLst[12].GetComponent<Btn>();
+            btn_heavyAttack = uiHolder.elementTrsLst[13].GetComponent<Btn>();
+            btn_e = uiHolder.elementTrsLst[14].GetComponent<Btn>();
+            btn_q = uiHolder.elementTrsLst[15].GetComponent<Btn>();
+            btn_passive1 = uiHolder.elementTrsLst[16].GetComponent<Btn>();
+            btn_passive2 = uiHolder.elementTrsLst[17].GetComponent<Btn>();
+            btn_minimapIcon = uiHolder.elementTrsLst[18].GetComponent<Btn>();
+            img_minimapIcon = uiHolder.elementTrsLst[19].GetComponent<Img>();
+            txt_moveSpeedParameter = uiHolder.elementTrsLst[20].GetComponent<Txt>();
+            txt_faceType = uiHolder.elementTrsLst[21].GetComponent<Txt>();
+            btn_showCondition = uiHolder.elementTrsLst[22].GetComponent<Btn>();
+            sta_showCondition = uiHolder.elementTrsLst[23].GetComponent<Sta>();
+            go_triggerEventChoose = uiHolder.elementTrsLst[24].gameObject;
+            model_triggerEventChoose = (UiTriggerEventChooseCtrl) uiHolder.elementTrsLst[25].GetComponent<UiHolder>().ctrl;
+            go_eventChoose = uiHolder.elementTrsLst[26].gameObject;
+            model_eventChoose = (UiEventChooseCtrl) uiHolder.elementTrsLst[27].GetComponent<UiHolder>().ctrl;
+            txt_lightAttack = uiHolder.elementTrsLst[28].GetComponent<Txt>();
+            txt_heavyAttack = uiHolder.elementTrsLst[29].GetComponent<Txt>();
+            txt_e = uiHolder.elementTrsLst[30].GetComponent<Txt>();
+            txt_q = uiHolder.elementTrsLst[31].GetComponent<Txt>();
+            txt_passive1 = uiHolder.elementTrsLst[32].GetComponent<Txt>();
+            txt_passive2 = uiHolder.elementTrsLst[33].GetComponent<Txt>();
+            btn_showConditionGlobalVar = uiHolder.elementTrsLst[34].GetComponent<Btn>();
+            btn_showConditionJudge = uiHolder.elementTrsLst[35].GetComponent<Btn>();
+            btn_showConditionValue = uiHolder.elementTrsLst[36].GetComponent<Btn>();
+            txt_showConditionGlobalVar = uiHolder.elementTrsLst[37].GetComponent<Txt>();
+            txt_showConditionJudge = uiHolder.elementTrsLst[38].GetComponent<Txt>();
+            txt_showConditionValue = uiHolder.elementTrsLst[39].GetComponent<Txt>();
         }
 
     }
@@ -2060,12 +2076,12 @@ namespace ModStoryCharacterUnitConfig
             view.model_IdleAnimChoose.BindHolderRecursively(uiHolder.subUiHolderLst[0]);
             view.model_MoveAnimChoose = new UiAnimChooseCtrl();
             view.model_MoveAnimChoose.BindHolderRecursively(uiHolder.subUiHolderLst[1]);
-            view.model_triggerEventChoose = new UiTriggerEventChooseCtrl();
-            view.model_triggerEventChoose.BindHolderRecursively(uiHolder.subUiHolderLst[2]);
-            view.model_eventChoose = new UiEventChooseCtrl();
-            view.model_eventChoose.BindHolderRecursively(uiHolder.subUiHolderLst[3]);
             view.sub_passType = new UiPassTypeCtrl();
-            view.sub_passType.BindHolderRecursively(uiHolder.subUiHolderLst[4]);
+            view.sub_passType.BindHolderRecursively(uiHolder.subUiHolderLst[2]);
+            view.model_triggerEventChoose = new UiTriggerEventChooseCtrl();
+            view.model_triggerEventChoose.BindHolderRecursively(uiHolder.subUiHolderLst[3]);
+            view.model_eventChoose = new UiEventChooseCtrl();
+            view.model_eventChoose.BindHolderRecursively(uiHolder.subUiHolderLst[4]);
         }
 
     }
@@ -3336,10 +3352,6 @@ namespace ModStoryItemUnitConfig
             public GameObject go_minimap;
             public GameObject go_equipToggle;
             public Sta sta_equip;
-            public GameObject go_triggerEventChoose;
-            public UiTriggerEventChooseCtrl model_triggerEventChoose;
-            public GameObject go_eventChoose;
-            public UiEventChooseCtrl model_eventChoose;
             public Btn btn_canEquipped;
             public Sta sta_canEquipped;
             public Btn btn_minimapIcon;
@@ -3347,31 +3359,51 @@ namespace ModStoryItemUnitConfig
             public UiEventChooseCtrl model_EventChooseUse;
             public UiEventChooseCtrl model_EventChooseEquip;
             public UiEventChooseCtrl model_EventChooseDisequip;
+            public Btn btn_showCondition;
+            public Sta sta_showCondition;
+            public GameObject go_triggerEventChoose;
+            public UiTriggerEventChooseCtrl model_triggerEventChoose;
+            public GameObject go_eventChoose;
+            public UiEventChooseCtrl model_eventChoose;
             public Btn btn_isConsume;
             public Sta sta_isConsume;
             public Btn btn_part;
             public Txt txt_part;
+            public Btn btn_showConditionGlobalVar;
+            public Btn btn_showConditionJudge;
+            public Btn btn_showConditionValue;
+            public Txt txt_showConditionGlobalVar;
+            public Txt txt_showConditionJudge;
+            public Txt txt_showConditionValue;
         public UiModStoryItemUnitConfigView(UiHolder uiHolder):base(uiHolder)
         {
 
             go_minimap = uiHolder.elementTrsLst[0].gameObject;
             go_equipToggle = uiHolder.elementTrsLst[1].gameObject;
             sta_equip = uiHolder.elementTrsLst[2].GetComponent<Sta>();
-            go_triggerEventChoose = uiHolder.elementTrsLst[3].gameObject;
-            model_triggerEventChoose = (UiTriggerEventChooseCtrl) uiHolder.elementTrsLst[4].GetComponent<UiHolder>().ctrl;
-            go_eventChoose = uiHolder.elementTrsLst[5].gameObject;
-            model_eventChoose = (UiEventChooseCtrl) uiHolder.elementTrsLst[6].GetComponent<UiHolder>().ctrl;
-            btn_canEquipped = uiHolder.elementTrsLst[7].GetComponent<Btn>();
-            sta_canEquipped = uiHolder.elementTrsLst[8].GetComponent<Sta>();
-            btn_minimapIcon = uiHolder.elementTrsLst[9].GetComponent<Btn>();
-            img_minimapIcon = uiHolder.elementTrsLst[10].GetComponent<Img>();
-            model_EventChooseUse = (UiEventChooseCtrl) uiHolder.elementTrsLst[11].GetComponent<UiHolder>().ctrl;
-            model_EventChooseEquip = (UiEventChooseCtrl) uiHolder.elementTrsLst[12].GetComponent<UiHolder>().ctrl;
-            model_EventChooseDisequip = (UiEventChooseCtrl) uiHolder.elementTrsLst[13].GetComponent<UiHolder>().ctrl;
-            btn_isConsume = uiHolder.elementTrsLst[14].GetComponent<Btn>();
-            sta_isConsume = uiHolder.elementTrsLst[15].GetComponent<Sta>();
-            btn_part = uiHolder.elementTrsLst[16].GetComponent<Btn>();
-            txt_part = uiHolder.elementTrsLst[17].GetComponent<Txt>();
+            btn_canEquipped = uiHolder.elementTrsLst[3].GetComponent<Btn>();
+            sta_canEquipped = uiHolder.elementTrsLst[4].GetComponent<Sta>();
+            btn_minimapIcon = uiHolder.elementTrsLst[5].GetComponent<Btn>();
+            img_minimapIcon = uiHolder.elementTrsLst[6].GetComponent<Img>();
+            model_EventChooseUse = (UiEventChooseCtrl) uiHolder.elementTrsLst[7].GetComponent<UiHolder>().ctrl;
+            model_EventChooseEquip = (UiEventChooseCtrl) uiHolder.elementTrsLst[8].GetComponent<UiHolder>().ctrl;
+            model_EventChooseDisequip = (UiEventChooseCtrl) uiHolder.elementTrsLst[9].GetComponent<UiHolder>().ctrl;
+            btn_showCondition = uiHolder.elementTrsLst[10].GetComponent<Btn>();
+            sta_showCondition = uiHolder.elementTrsLst[11].GetComponent<Sta>();
+            go_triggerEventChoose = uiHolder.elementTrsLst[12].gameObject;
+            model_triggerEventChoose = (UiTriggerEventChooseCtrl) uiHolder.elementTrsLst[13].GetComponent<UiHolder>().ctrl;
+            go_eventChoose = uiHolder.elementTrsLst[14].gameObject;
+            model_eventChoose = (UiEventChooseCtrl) uiHolder.elementTrsLst[15].GetComponent<UiHolder>().ctrl;
+            btn_isConsume = uiHolder.elementTrsLst[16].GetComponent<Btn>();
+            sta_isConsume = uiHolder.elementTrsLst[17].GetComponent<Sta>();
+            btn_part = uiHolder.elementTrsLst[18].GetComponent<Btn>();
+            txt_part = uiHolder.elementTrsLst[19].GetComponent<Txt>();
+            btn_showConditionGlobalVar = uiHolder.elementTrsLst[20].GetComponent<Btn>();
+            btn_showConditionJudge = uiHolder.elementTrsLst[21].GetComponent<Btn>();
+            btn_showConditionValue = uiHolder.elementTrsLst[22].GetComponent<Btn>();
+            txt_showConditionGlobalVar = uiHolder.elementTrsLst[23].GetComponent<Txt>();
+            txt_showConditionJudge = uiHolder.elementTrsLst[24].GetComponent<Txt>();
+            txt_showConditionValue = uiHolder.elementTrsLst[25].GetComponent<Txt>();
         }
 
     }
@@ -3396,16 +3428,16 @@ namespace ModStoryItemUnitConfig
             model=new UiModStoryItemUnitConfigModel();
 
 
-            view.model_triggerEventChoose = new UiTriggerEventChooseCtrl();
-            view.model_triggerEventChoose.BindHolderRecursively(uiHolder.subUiHolderLst[0]);
-            view.model_eventChoose = new UiEventChooseCtrl();
-            view.model_eventChoose.BindHolderRecursively(uiHolder.subUiHolderLst[1]);
             view.model_EventChooseUse = new UiEventChooseCtrl();
-            view.model_EventChooseUse.BindHolderRecursively(uiHolder.subUiHolderLst[2]);
+            view.model_EventChooseUse.BindHolderRecursively(uiHolder.subUiHolderLst[0]);
             view.model_EventChooseEquip = new UiEventChooseCtrl();
-            view.model_EventChooseEquip.BindHolderRecursively(uiHolder.subUiHolderLst[3]);
+            view.model_EventChooseEquip.BindHolderRecursively(uiHolder.subUiHolderLst[1]);
             view.model_EventChooseDisequip = new UiEventChooseCtrl();
-            view.model_EventChooseDisequip.BindHolderRecursively(uiHolder.subUiHolderLst[4]);
+            view.model_EventChooseDisequip.BindHolderRecursively(uiHolder.subUiHolderLst[2]);
+            view.model_triggerEventChoose = new UiTriggerEventChooseCtrl();
+            view.model_triggerEventChoose.BindHolderRecursively(uiHolder.subUiHolderLst[3]);
+            view.model_eventChoose = new UiEventChooseCtrl();
+            view.model_eventChoose.BindHolderRecursively(uiHolder.subUiHolderLst[4]);
         }
 
     }
@@ -4151,33 +4183,49 @@ namespace ModStoryMapObjectTextureConfig
     public partial class UiModStoryMapObjectTextureConfigView:UiView
     {
 
-            public GameObject go_triggerEventChoose;
-            public UiTriggerEventChooseCtrl model_triggerEventChoose;
-            public GameObject go_eventChoose;
-            public UiEventChooseCtrl model_eventChoose;
             public Btn btn_isWangTile;
             public Sta sta_isWangTile;
             public Btn btn_enableFrontPart;
             public Sta sta_enableFrontPart;
             public Btn btn_passType;
             public Txt txt_onTouchEvent;
+            public Btn btn_showCondition;
+            public Sta sta_showCondition;
+            public GameObject go_triggerEventChoose;
+            public UiTriggerEventChooseCtrl model_triggerEventChoose;
+            public GameObject go_eventChoose;
+            public UiEventChooseCtrl model_eventChoose;
             public Btn btn_frontIsWangTile;
             public Sta sta_frontIsWangTile;
+            public Btn btn_showConditionGlobalVar;
+            public Btn btn_showConditionJudge;
+            public Btn btn_showConditionValue;
+            public Txt txt_showConditionGlobalVar;
+            public Txt txt_showConditionJudge;
+            public Txt txt_showConditionValue;
         public UiModStoryMapObjectTextureConfigView(UiHolder uiHolder):base(uiHolder)
         {
 
-            go_triggerEventChoose = uiHolder.elementTrsLst[0].gameObject;
-            model_triggerEventChoose = (UiTriggerEventChooseCtrl) uiHolder.elementTrsLst[1].GetComponent<UiHolder>().ctrl;
-            go_eventChoose = uiHolder.elementTrsLst[2].gameObject;
-            model_eventChoose = (UiEventChooseCtrl) uiHolder.elementTrsLst[3].GetComponent<UiHolder>().ctrl;
-            btn_isWangTile = uiHolder.elementTrsLst[4].GetComponent<Btn>();
-            sta_isWangTile = uiHolder.elementTrsLst[5].GetComponent<Sta>();
-            btn_enableFrontPart = uiHolder.elementTrsLst[6].GetComponent<Btn>();
-            sta_enableFrontPart = uiHolder.elementTrsLst[7].GetComponent<Sta>();
-            btn_passType = uiHolder.elementTrsLst[8].GetComponent<Btn>();
-            txt_onTouchEvent = uiHolder.elementTrsLst[9].GetComponent<Txt>();
-            btn_frontIsWangTile = uiHolder.elementTrsLst[10].GetComponent<Btn>();
-            sta_frontIsWangTile = uiHolder.elementTrsLst[11].GetComponent<Sta>();
+            btn_isWangTile = uiHolder.elementTrsLst[0].GetComponent<Btn>();
+            sta_isWangTile = uiHolder.elementTrsLst[1].GetComponent<Sta>();
+            btn_enableFrontPart = uiHolder.elementTrsLst[2].GetComponent<Btn>();
+            sta_enableFrontPart = uiHolder.elementTrsLst[3].GetComponent<Sta>();
+            btn_passType = uiHolder.elementTrsLst[4].GetComponent<Btn>();
+            txt_onTouchEvent = uiHolder.elementTrsLst[5].GetComponent<Txt>();
+            btn_showCondition = uiHolder.elementTrsLst[6].GetComponent<Btn>();
+            sta_showCondition = uiHolder.elementTrsLst[7].GetComponent<Sta>();
+            go_triggerEventChoose = uiHolder.elementTrsLst[8].gameObject;
+            model_triggerEventChoose = (UiTriggerEventChooseCtrl) uiHolder.elementTrsLst[9].GetComponent<UiHolder>().ctrl;
+            go_eventChoose = uiHolder.elementTrsLst[10].gameObject;
+            model_eventChoose = (UiEventChooseCtrl) uiHolder.elementTrsLst[11].GetComponent<UiHolder>().ctrl;
+            btn_frontIsWangTile = uiHolder.elementTrsLst[12].GetComponent<Btn>();
+            sta_frontIsWangTile = uiHolder.elementTrsLst[13].GetComponent<Sta>();
+            btn_showConditionGlobalVar = uiHolder.elementTrsLst[14].GetComponent<Btn>();
+            btn_showConditionJudge = uiHolder.elementTrsLst[15].GetComponent<Btn>();
+            btn_showConditionValue = uiHolder.elementTrsLst[16].GetComponent<Btn>();
+            txt_showConditionGlobalVar = uiHolder.elementTrsLst[17].GetComponent<Txt>();
+            txt_showConditionJudge = uiHolder.elementTrsLst[18].GetComponent<Txt>();
+            txt_showConditionValue = uiHolder.elementTrsLst[19].GetComponent<Txt>();
         }
 
     }
@@ -4776,10 +4824,6 @@ namespace ModStoryMapObjectObjectConfig
     {
 
             public GameObject go_minimap;
-            public GameObject go_triggerEventChoose;
-            public UiTriggerEventChooseCtrl model_triggerEventChoose;
-            public GameObject go_eventChoose;
-            public UiEventChooseCtrl model_eventChoose;
             public Btn btn_isWangTile;
             public Sta sta_isWangTile;
             public Btn btn_boundsCollision;
@@ -4793,27 +4837,47 @@ namespace ModStoryMapObjectObjectConfig
             public Btn btn_minimapIcon;
             public Img img_minimapIcon;
             public Txt txt_faceType;
+            public Btn btn_showCondition;
+            public Sta sta_showCondition;
+            public GameObject go_triggerEventChoose;
+            public UiTriggerEventChooseCtrl model_triggerEventChoose;
+            public GameObject go_eventChoose;
+            public UiEventChooseCtrl model_eventChoose;
+            public Btn btn_showConditionGlobalVar;
+            public Btn btn_showConditionJudge;
+            public Btn btn_showConditionValue;
+            public Txt txt_showConditionGlobalVar;
+            public Txt txt_showConditionJudge;
+            public Txt txt_showConditionValue;
         public UiModStoryMapObjectObjectConfigView(UiHolder uiHolder):base(uiHolder)
         {
 
             go_minimap = uiHolder.elementTrsLst[0].gameObject;
-            go_triggerEventChoose = uiHolder.elementTrsLst[1].gameObject;
-            model_triggerEventChoose = (UiTriggerEventChooseCtrl) uiHolder.elementTrsLst[2].GetComponent<UiHolder>().ctrl;
-            go_eventChoose = uiHolder.elementTrsLst[3].gameObject;
-            model_eventChoose = (UiEventChooseCtrl) uiHolder.elementTrsLst[4].GetComponent<UiHolder>().ctrl;
-            btn_isWangTile = uiHolder.elementTrsLst[5].GetComponent<Btn>();
-            sta_isWangTile = uiHolder.elementTrsLst[6].GetComponent<Sta>();
-            btn_boundsCollision = uiHolder.elementTrsLst[7].GetComponent<Btn>();
-            sta_boundsCollision = uiHolder.elementTrsLst[8].GetComponent<Sta>();
-            btn_centerCollider = uiHolder.elementTrsLst[9].GetComponent<Btn>();
-            sta_centerCollider = uiHolder.elementTrsLst[10].GetComponent<Sta>();
-            btn_collision = uiHolder.elementTrsLst[11].GetComponent<Btn>();
-            sta_collision = uiHolder.elementTrsLst[12].GetComponent<Sta>();
-            btn_faceType = uiHolder.elementTrsLst[13].GetComponent<Btn>();
-            ipt_colliderScale = uiHolder.elementTrsLst[14].GetComponent<Ipt>();
-            btn_minimapIcon = uiHolder.elementTrsLst[15].GetComponent<Btn>();
-            img_minimapIcon = uiHolder.elementTrsLst[16].GetComponent<Img>();
-            txt_faceType = uiHolder.elementTrsLst[17].GetComponent<Txt>();
+            btn_isWangTile = uiHolder.elementTrsLst[1].GetComponent<Btn>();
+            sta_isWangTile = uiHolder.elementTrsLst[2].GetComponent<Sta>();
+            btn_boundsCollision = uiHolder.elementTrsLst[3].GetComponent<Btn>();
+            sta_boundsCollision = uiHolder.elementTrsLst[4].GetComponent<Sta>();
+            btn_centerCollider = uiHolder.elementTrsLst[5].GetComponent<Btn>();
+            sta_centerCollider = uiHolder.elementTrsLst[6].GetComponent<Sta>();
+            btn_collision = uiHolder.elementTrsLst[7].GetComponent<Btn>();
+            sta_collision = uiHolder.elementTrsLst[8].GetComponent<Sta>();
+            btn_faceType = uiHolder.elementTrsLst[9].GetComponent<Btn>();
+            ipt_colliderScale = uiHolder.elementTrsLst[10].GetComponent<Ipt>();
+            btn_minimapIcon = uiHolder.elementTrsLst[11].GetComponent<Btn>();
+            img_minimapIcon = uiHolder.elementTrsLst[12].GetComponent<Img>();
+            txt_faceType = uiHolder.elementTrsLst[13].GetComponent<Txt>();
+            btn_showCondition = uiHolder.elementTrsLst[14].GetComponent<Btn>();
+            sta_showCondition = uiHolder.elementTrsLst[15].GetComponent<Sta>();
+            go_triggerEventChoose = uiHolder.elementTrsLst[16].gameObject;
+            model_triggerEventChoose = (UiTriggerEventChooseCtrl) uiHolder.elementTrsLst[17].GetComponent<UiHolder>().ctrl;
+            go_eventChoose = uiHolder.elementTrsLst[18].gameObject;
+            model_eventChoose = (UiEventChooseCtrl) uiHolder.elementTrsLst[19].GetComponent<UiHolder>().ctrl;
+            btn_showConditionGlobalVar = uiHolder.elementTrsLst[20].GetComponent<Btn>();
+            btn_showConditionJudge = uiHolder.elementTrsLst[21].GetComponent<Btn>();
+            btn_showConditionValue = uiHolder.elementTrsLst[22].GetComponent<Btn>();
+            txt_showConditionGlobalVar = uiHolder.elementTrsLst[23].GetComponent<Txt>();
+            txt_showConditionJudge = uiHolder.elementTrsLst[24].GetComponent<Txt>();
+            txt_showConditionValue = uiHolder.elementTrsLst[25].GetComponent<Txt>();
         }
 
     }

@@ -63,10 +63,16 @@ namespace Z_Map
         }
         public void Init(string formData)
         {
+            ReadMap(JObject.Parse(formData));
+        }
+
+        protected virtual void ReadMap(JObject json)
+        {
             TileUnitForm.Clear();
+            ItemUnitForm.Clear();
             ObjectUnitForm.Clear();
             CharacterUnitForm.Clear();
-            mainData = MapMainForm.GetDataByJo(JObject.Parse(formData));
+            mainData = MapMainForm.GetDataByJo(json);
             maps = new Dictionary<(int, int, int), TileUnitForm.Data>();
             mapXZ2Y = new Dictionary<(int, int), SortedSet<int>>();
             var mapDatas = GetTileDatasByJa(mainData.mapJa);
@@ -95,7 +101,10 @@ namespace Z_Map
                 RegisterNewCharacter(charactersDatas[i]);
             }
         }
-        public void Unload()
+        public virtual void OnMapStarting() { }
+        public virtual void OnMapStarted() { }
+
+        public virtual void Unload()
         {
             foreach (var data in UnitForm.DataByUid.Values)
             {

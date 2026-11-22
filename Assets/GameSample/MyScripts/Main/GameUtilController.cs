@@ -37,8 +37,15 @@ public class GameUtilController : Z_Controller<GameManager>
         renders[0].transform.GetComponent<PerspectiveKeeper>().deepth = 0.01f;
         renders[1].transform.GetComponent<PerspectiveKeeper>().deepth = 0.05f;
 
-        res.GetComponentsInChildren<SphereCollider>()[0].radius = 0.4f;
-        GameObject.Destroy(res.GetComponentsInChildren<SphereCollider>()[2].gameObject);
+        var colliders = res.GetComponentsInChildren<SphereCollider>();
+        var body = colliders[0];
+        // Keep the bottom of the smaller physical sphere at the character's feet.
+        body.radius = 0.3f;
+        body.center -= Vector3.up * 0.2f;
+        var trigger = colliders[1];
+        trigger.radius = 0.35f;
+        trigger.center = body.center;
+        GameObject.Destroy(colliders[2].gameObject);
         if (forGame)
         {
             res.AddComponent<CharacterInstance>();

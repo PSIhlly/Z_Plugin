@@ -347,7 +347,8 @@ public class GameMapController : Z_Controller<GameManager>, IZ_Listener<TileEven
 
         UnitForm.beforeGetAction += (data) =>
         {
-            if (data.unit is MapUnit mapU)
+            if (data.unit is MapUnit mapU && UnitForm.DataByUid.TryGetValue(data.uid, out var active)
+                && ReferenceEquals(data, active))
             {
                 var jo = string.IsNullOrEmpty(data.extra) ? new JObject() : JObject.Parse(data.extra);
 
@@ -708,24 +709,88 @@ public class GameMapController : Z_Controller<GameManager>, IZ_Listener<TileEven
     public ObjectUnitForm.Data GenerateObject(ObjectProductForm.Data source, Vector3 position)
     {
         var map = MapManager.instance;
+        var row = map.data.GetNewObject(GlobalDefaultHelper.GetRuntimeMapObjectPrefabName(ObjectProductForm.GetTemplateUid(source)));
+        row.name = source.uid.ToString();
+        row.pos = position;
+        row.extra = MapUnit.GetProductInfoString(new JObject(), (source.uid, -1));
+        if (map.data is GameMapData gameMap && gameMap.TryDeferDynamic(row, source.uid))
+        {
+            if (source.protoUid != 0) StoreSpawnSource(row, ObjectProductForm.GetJoByData(source));
+            return null;
+        }
+        return ActivateGeneratedObject(row, source);
+    }
+
+    // A command can use an inventory/drop/NPC Product that is later consumed.
+    // Keep its input data on the waiting row without allocating another Product ID.
+    internal static void StoreSpawnSource(UnitForm.Data row, JObject source, JObject skills = null)
+    {
+        var extra = JObject.Parse(row.extra);
+        extra["spawnSource"] = source;
+        if (skills != null) extra["spawnSkills"] = skills;
+        row.extra = extra.ToString();
+    }
+
+    public static bool ActivateDynamic(UnitForm.Data row, int sourceUid)
+    {
+        string original = row.extra;
+        var extra = JObject.Parse(original);
+        var source = extra["spawnSource"] as JObject;
+        var skills = extra["spawnSkills"] as JObject;
+        if (source != null)
+        {
+            extra.Remove("spawnSource");
+            extra.Remove("spawnSkills");
+            row.extra = extra.ToString();
+        }
+        bool placed = false;
+        try
+        {
+            if (row is ObjectUnitForm.Data obj)
+            {
+                var product = source == null ? ObjectProductForm.DataByUid.GetDv(sourceUid, null) : ObjectProductForm.GetDataByJo(source);
+                placed = product != null && GameManager.instance.mapCtrl.ActivateGeneratedObject(obj, product) != null;
+            }
+            else if (row is ItemUnitForm.Data item)
+            {
+                var product = source == null ? ItemProductForm.DataByUid.GetDv(sourceUid, null) : ItemProductForm.GetDataByJo(source);
+                placed = product != null && Z_Code.GenerateItemCmd.Activate(item, product, true);
+            }
+            else if (row is CharacterUnitForm.Data character)
+            {
+                var product = source == null ? CharacterProductForm.DataByUid.GetDv(sourceUid, null) : CharacterProductForm.GetDataByJo(source);
+                placed = product != null && Z_Code.GenerateCharacterCmd.Activate(character, product, true, skills);
+                if (placed) PlayManager.instance.sceneCtrl?.OnCharacterAppeared(character);
+            }
+            return placed;
+        }
+        finally
+        {
+            if (!placed) row.extra = original;
+        }
+    }
+
+    internal ObjectUnitForm.Data ActivateGeneratedObject(ObjectUnitForm.Data row, ObjectProductForm.Data source,
+        bool copyRuntimeProduct = true)
+    {
+        var map = MapManager.instance;
         ObjectUnit configured = null;
         try
         {
-            var row = map.AddObject(source.uid.ToString(), position,
-                GlobalDefaultHelper.GetRuntimeMapObjectPrefabName(ObjectProductForm.GetTemplateUid(source)), null, created =>
+            var placed = map.PlaceObject(row, created =>
                 {
                     configured = created.unit;
                     initializingObjects.Add(configured);
                     var product = source;
-                    if (source.protoUid != 0)
+                    if (copyRuntimeProduct && source.protoUid != 0)
                     {
                         product = source.Copy(false);
                         product.ToProduct(ObjectProductForm.GetTemplateUid(source));
                     }
                     RegisterObject(created, product);
                 });
-            if (row != null) map.updateCtrl.RefreshObjectVisibility(row.unit);
-            return row;
+            if (placed != null) map.updateCtrl.RefreshObjectVisibility(placed.unit);
+            return placed;
         }
         finally { if (configured != null) initializingObjects.Remove(configured); }
     }

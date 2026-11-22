@@ -417,6 +417,7 @@ public static class PartyHealthRegression
         public CharacterProductForm.Data playerG => CharacterProductForm.DataByUid.TryGetValue(progress.characterUid, out var value) ? value : null;
         public void Clear() => refreshes.Clear();
         public void RefreshCurrentCharacter() => refreshes.Add(progress.characterUid);
+        public void OnCharacterAppeared(CharacterUnitForm.Data row) { }
         public void SetCamera(float x, float y, float z) { }
         public Vector3 GetPlayerPos() => Vector3.zero;
         public void SetPlayerPos(Vector3 pos) { }

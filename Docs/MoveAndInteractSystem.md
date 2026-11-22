@@ -502,7 +502,7 @@ MapObject 的 `boundsCollision` 默认关闭；开启后按贴图 alpha ≥ 0.3 
 
 ### 4.2 Trigger 事件触发流程
 
-`GameUtilController.CombineNewGoByPrefabs` 为模型自动生成 Trigger：Box 的每轴完整边长增加 `0.1 / 对应lossyScale`，Sphere 的半径增加 `0.1 * max(lossyScale)`。内置 Cube/Sphere 在模型缩放为 1、未应用额外 Collider 缩放及贴图拟合时，分别得到边长 `1.1` 的 Box Trigger、半径 `0.6` 的 Sphere Trigger。Character 的本体球半径随后单独改为 `0.4`，Trigger 保持 `0.6` 并随人物 size 整体缩放。单位间事件检测比较双方的 `TriggerOnly` 几何，因此最终触发中心距离还包含另一单位的 Trigger 尺寸。
+`GameUtilController.CombineNewGoByPrefabs` 为模型自动生成 Trigger：Box 的每轴完整边长增加 `0.1 / 对应lossyScale`，Sphere 的半径增加 `0.1 * max(lossyScale)`。内置 Cube/Sphere 在模型缩放为 1、未应用额外 Collider 缩放及贴图拟合时，分别得到边长 `1.1` 的 Box Trigger、半径 `0.6` 的 Sphere Trigger。Character 组装时将本体球和 Trigger 半径分别设为 `0.3` 和 `0.35`，球心都在人物基点上方 `0.3`。两球随人物 size 整体缩放，本体球底始终与脚底齐平。单位间事件检测比较双方的 `TriggerOnly` 几何，因此最终触发中心距离还包含另一单位的 Trigger 尺寸。
 
 Object 的 `centerCollider` 默认开启，旧存档缺字段时仍居中；关闭时，最终碰撞本体在局部 -Z 方向的后边界固定贴合组合模型后边界。先完成 `colliderScale` 和可选贴图边界拟合，再统一平移所有 Collider/Trigger；X/Y、模型 Renderer、视觉 owner/WangTile 边界保持不变，Trigger 原有余量保留。池预制仍保存居中基准，MapUnit 保存逐单位开关，屏幕外 Mesh 和显示实例使用同一偏移计算；实例 Show/显式刷新先恢复基准，避免对象池复用累积偏移。零尺寸、放大、根旋转缩放也走同一流程。ModScene 既有 Collider scale=1 规则不变，重置后重新解析后边界贴合。
 

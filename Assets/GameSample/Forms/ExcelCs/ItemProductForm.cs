@@ -100,6 +100,8 @@ namespace Form
                 
         public static Action<Data,int,int> changeMinimapiconAction;
                 
+        public static Action<Data,ShowConditionForm.Data,ShowConditionForm.Data> changeShowconditionAction;
+                
 
 
         public partial class Data : ProductForm.Data
@@ -357,11 +359,29 @@ namespace Form
                  
                      }
                     
+                    private ShowConditionForm.Data  _showCondition;
+                    /// <summary>
+                    ///场景单位出现条件
+                    ///</summary>
+                    public ShowConditionForm.Data  showCondition{
+                                get{return _showCondition;}
+ set{
+
+                    if(_DataByUid!=null&&_DatasHashSet.Contains(this))
+                    {
+                       ChangeShowcondition(this,_showCondition,value); 
+                    }
+        
+                _showCondition = value;
+                }
+                 
+                     }
+                    
             public Data(ProductForm.Data data):base(data.uid,data.name,data.labId,data.protoUid)
             {
             }
             
-            public Data(int uid,string name,int labId,int iconTexName,Dictionary<string,ItemParamForm.Data> paramDic,int protoUid,MapModelForm.Data model,string desc,int amount,int maxAmountPer,EquipPartType equip,Dictionary<ItemStyle,int> styleTex,int price,bool canEquipe,Dictionary<string,EventTriggerForm.Data> events,bool isConsume,Dictionary<string,CharacterParamForm.Data> paramDicCharacter,int minimapIcon):base(uid,name,labId,protoUid)
+            public Data(int uid,string name,int labId,int iconTexName,Dictionary<string,ItemParamForm.Data> paramDic,int protoUid,MapModelForm.Data model,string desc,int amount,int maxAmountPer,EquipPartType equip,Dictionary<ItemStyle,int> styleTex,int price,bool canEquipe,Dictionary<string,EventTriggerForm.Data> events,bool isConsume,Dictionary<string,CharacterParamForm.Data> paramDicCharacter,int minimapIcon,ShowConditionForm.Data showCondition = default):base(uid,name,labId,protoUid)
             {
 
              this.uid = uid;
@@ -382,6 +402,7 @@ namespace Form
              this.isConsume = isConsume;
              this.paramDicCharacter = paramDicCharacter;
              this.minimapIcon = minimapIcon;
+             this.showCondition = showCondition;
 
             }
             public void Reset(Data data)
@@ -405,13 +426,14 @@ namespace Form
              this.isConsume = data.isConsume;
              this.paramDicCharacter = data.paramDicCharacter;
              this.minimapIcon = data.minimapIcon;
+             this.showCondition = data.showCondition;
             }
 
                 public Data Copy(bool sameId = true)
                 {
                     using (DataCopyGuard.Enter(this))
                     {
-        var copy = new Data(sameId? uid:uidChain.GetId(),name,labId,iconTexName,paramDic==null?new Dictionary<string,ItemParamForm.Data>():CopyCollection0(paramDic),protoUid,model?.Copy(),desc,amount,maxAmountPer,equip,styleTex==null?new Dictionary<ItemStyle,int>():new Dictionary<ItemStyle,int>(styleTex),price,canEquipe,events==null?new Dictionary<string,EventTriggerForm.Data>():CopyCollection1(events),isConsume,paramDicCharacter==null?new Dictionary<string,CharacterParamForm.Data>():CopyCollection2(paramDicCharacter),minimapIcon);
+        var copy = new Data(sameId? uid:uidChain.GetId(),name,labId,iconTexName,paramDic==null?new Dictionary<string,ItemParamForm.Data>():CopyCollection0(paramDic),protoUid,model?.Copy(),desc,amount,maxAmountPer,equip,styleTex==null?new Dictionary<ItemStyle,int>():new Dictionary<ItemStyle,int>(styleTex),price,canEquipe,events==null?new Dictionary<string,EventTriggerForm.Data>():CopyCollection1(events),isConsume,paramDicCharacter==null?new Dictionary<string,CharacterParamForm.Data>():CopyCollection2(paramDicCharacter),minimapIcon,showCondition?.Copy());
                         CopyRuntimeStateTo(copy);
                         return copy;
                     }
@@ -453,7 +475,7 @@ namespace Form
             }
         }
 
-                   private static Data _defaultData=new Data(0,"",0,0,new Dictionary<string,ItemParamForm.Data>(){},0,MapModelForm.defaultData,"",1,1,default,new Dictionary<ItemStyle,int>(){},0,false,new Dictionary<string,EventTriggerForm.Data>(){},false,new Dictionary<string,CharacterParamForm.Data>(){},0);
+                   private static Data _defaultData=new Data(0,"",0,0,new Dictionary<string,ItemParamForm.Data>(){},0,MapModelForm.defaultData,"",1,1,default,new Dictionary<ItemStyle,int>(){},0,false,new Dictionary<string,EventTriggerForm.Data>(){},false,new Dictionary<string,CharacterParamForm.Data>(){},0,null);
                    public static Data defaultData=>_defaultData.Copy();
 
 
@@ -630,7 +652,9 @@ namespace Form
 
                 jo.SelectToken("paramDicCharacter")==null?defaultData.paramDicCharacter:jo.Get<Dictionary<string,CharacterParamForm.Data>>("paramDicCharacter"),
 
-                jo.SelectToken("minimapIcon")==null?defaultData.minimapIcon:jo.Get<int>("minimapIcon")
+                jo.SelectToken("minimapIcon")==null?defaultData.minimapIcon:jo.Get<int>("minimapIcon"),
+
+                jo.SelectToken("showCondition")==null?defaultData.showCondition:jo.Get<ShowConditionForm.Data>("showCondition")
                     );
 
             return data;
@@ -678,6 +702,8 @@ namespace Form
             jo.Set<Dictionary<string,CharacterParamForm.Data>>("paramDicCharacter",data.paramDicCharacter);
 
             jo.Set<int>("minimapIcon",data.minimapIcon);
+
+            jo.Set<ShowConditionForm.Data>("showCondition",data.showCondition);
 
             return jo;
         }
@@ -1013,6 +1039,16 @@ ProductForm.RemoveData(uid);
                 {
 
                 changeMinimapiconAction?.Invoke(data,oldV,newV);
+                }
+                    
+            }
+            
+            public static void ChangeShowcondition(Data superData,ShowConditionForm.Data oldV,ShowConditionForm.Data newV)
+            {
+                if(superData is Data data)
+                {
+
+                changeShowconditionAction?.Invoke(data,oldV,newV);
                 }
                     
             }

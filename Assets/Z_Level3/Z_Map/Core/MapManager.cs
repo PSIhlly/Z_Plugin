@@ -147,6 +147,7 @@ public class MapManager : Z_MonoManager<MapManager>
         mainGo.SetActive(true);
         this.data = data;
         enable = true;
+        data.OnMapStarting();
         updateCtrl.Begin();
 
         navigationCtrl.Build();
@@ -181,6 +182,7 @@ public class MapManager : Z_MonoManager<MapManager>
             ownsPhysicsSimulationMode = true;
             Physics.simulationMode = SimulationMode.Script;
         }
+        data.OnMapStarted();
     }
     #region unit
     public TileUnitForm.Data AddTile(Vector3Int mapPos, object[] prms = null)
@@ -192,64 +194,70 @@ public class MapManager : Z_MonoManager<MapManager>
     }
     public ObjectUnitForm.Data AddObject(string name, Vector3 realPos, string prefabName, object[] prms = null, Action<ObjectUnitForm.Data> configure = null)
     {
-        var mapPos = utilCtrl.RealPos2MapPosInt(realPos);
-
-        var oData = this.data.AddObject(prefabName, prms);
-        if (oData == null)
-        {
-            return null;
-        }
-        oData.name = name;
-        oData.pos = realPos;
-        configure?.Invoke(oData);
-        updateCtrl.RefreshObjectOverlap(oData.unit);
-        oData.unit.Create();
-        return oData;
+        var row = data.GetNewObject(prefabName, prms);
+        row.name = name;
+        row.pos = realPos;
+        return PlaceObject(row, configure);
     }
+
+    public ObjectUnitForm.Data PlaceObject(ObjectUnitForm.Data row, Action<ObjectUnitForm.Data> configure = null)
+    {
+        data.RegisterNewObject(row);
+        if (!ObjectUnitForm.DataByUid.TryGetValue(row.uid, out var live) || !ReferenceEquals(live, row))
+            return null;
+        configure?.Invoke(row);
+        updateCtrl.RefreshObjectOverlap(row.unit);
+        row.unit.Create();
+        return row;
+    }
+
     public ItemUnitForm.Data AddItem(string name, Vector3 realPos, string prefabName, object[] prms = null)
     {
-        var owner = utilCtrl.GetPlacementTile(realPos);
-        if (owner == null)
-            return null;
-
-        var iData = this.data.AddItem(prefabName, prms);
-        if (iData == null)
-        {
-            return null;
-        }
-        iData.name = name; ;
-        iData.pos = realPos;
-        updateCtrl.itemTileDic.Add(iData.unit, owner);
-        iData.unit.Create();
-        updateCtrl.UpdateSingleOne(iData.unit);
-        return iData;
+        var row = data.GetNewItem(prefabName, prms);
+        row.name = name;
+        row.pos = realPos;
+        return PlaceItem(row);
     }
+
+    public ItemUnitForm.Data PlaceItem(ItemUnitForm.Data row, bool allowMissingTile = false)
+    {
+        var owner = utilCtrl.GetPlacementTile(row.pos);
+        if (owner == null && !allowMissingTile) return null;
+        data.RegisterNewItem(row);
+        if (!ItemUnitForm.DataByUid.TryGetValue(row.uid, out var live) || !ReferenceEquals(live, row))
+            return null;
+        if (owner != null) updateCtrl.itemTileDic.Add(row.unit, owner);
+        row.unit.Create();
+        updateCtrl.UpdateSingleOne(row.unit);
+        return row;
+    }
+
     public CharacterUnitForm.Data AddCharacter(string name, Vector3 realPos, string prefabName, bool isMine = false, string extra = "", int size = 1)
     {
-        var owner = utilCtrl.GetPlacementTile(realPos);
-        if (owner == null)
-        {
-            // Preserve the runtime nearest-area fallback; Mod placement has
-            // already rejected columns with no Tile at/below the target layer.
-            var tilePos = utilCtrl.GetClosestExistInArea(utilCtrl.RealPos2MapPosInt(realPos));
-            owner = utilCtrl.GetTile(tilePos.x, tilePos.y, tilePos.z);
-            if (owner == null)
-                return null;
-        }
+        var row = data.GetNewCharacter(prefabName, isMine, extra);
+        row.name = name;
+        row.pos = realPos;
+        row.scale = Vector3.one * Mathf.Max(1, size);
+        return PlaceCharacter(row);
+    }
 
-        var cData = this.data.AddCharacter(prefabName, isMine, extra);
-        if (cData == null)
+    public CharacterUnitForm.Data PlaceCharacter(CharacterUnitForm.Data row, bool allowMissingTile = false)
+    {
+        var owner = utilCtrl.GetPlacementTile(row.pos);
+        if (owner == null && !allowMissingTile)
         {
-            return null;
+            var tilePos = utilCtrl.GetClosestExistInArea(utilCtrl.RealPos2MapPosInt(row.pos));
+            owner = utilCtrl.GetTile(tilePos.x, tilePos.y, tilePos.z);
+            if (owner == null) return null;
         }
-        cData.pos = realPos;
-        cData.scale = Vector3.one * Mathf.Max(1, size);
-        updateCtrl.characterTileDic.Add(cData.unit, owner);
-        updateCtrl.RefreshCharacterOverlap(cData.unit);
-        cData.name = name;
-        cData.unit.Create();
-        updateCtrl.UpdateSingleOne(cData.unit);
-        return cData;
+        data.RegisterNewCharacter(row);
+        if (!CharacterUnitForm.DataByUid.TryGetValue(row.uid, out var live) || !ReferenceEquals(live, row))
+            return null;
+        if (owner != null) updateCtrl.characterTileDic.Add(row.unit, owner);
+        updateCtrl.RefreshCharacterOverlap(row.unit);
+        row.unit.Create();
+        updateCtrl.UpdateSingleOne(row.unit);
+        return row;
     }
     public void RemoveTile(TileUnitForm.Data form)
     {

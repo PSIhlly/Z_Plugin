@@ -14,12 +14,12 @@
       ],
       "subPrefabUnitPos": [
         {
-          "v": "0|-0.25|0"
+          "v": "0|-0.09999999|0"
         }
       ],
       "subPrefabUnitScale": [
         {
-          "v": "0.5|0.5|0.5"
+          "v": "0.8|0.8|0.8"
         }
       ],
       "subUnitTexsName": [
@@ -33,7 +33,7 @@
       ],
       "animTimeInterval": 0.0,
       "isObstacle": false,
-      "colliderScale": 0.1
+      "colliderScale": 0.01
     },
     "collision": false,
     "events": [
@@ -122,7 +122,7 @@
     "modelSizes": [
       {
         "k": 0,
-        "v": "0.5|0.5|0.5"
+        "v": "0.8|0.8|0.8"
       },
       {
         "k": 1,
@@ -144,7 +144,7 @@
     "modelPositions": [
       {
         "k": 0,
-        "v": "0|-0.25|0"
+        "v": "0|-0.09999999|0"
       },
       {
         "k": 1,
@@ -162,11 +162,12 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 92,
-    "name": "触发剧情",
+    "name": "触发剧情2x2",
     "labId": 0,
     "protoUid": 0,
     "icon": 210000,
@@ -201,7 +202,17 @@
       "colliderScale": 1.0
     },
     "collision": false,
-    "events": [],
+    "events": [
+      {
+        "k": "onCharacterTouchEvent",
+        "v": {
+          "uid": -1,
+          "name": "onCharacterTouchEvent",
+          "evt": [],
+          "type": 2
+        }
+      }
+    ],
     "paramDic": [
       {
         "k": "出现参数",
@@ -300,7 +311,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 3226,
@@ -438,7 +450,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 3225,
@@ -576,7 +589,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 82,
@@ -728,7 +742,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 80,
@@ -880,7 +895,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 79,
@@ -1142,7 +1158,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 70,
@@ -1280,7 +1297,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 69,
@@ -1429,7 +1447,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 68,
@@ -1578,7 +1597,8 @@
         "k": 4,
         "v": "0|0.5|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 67,
@@ -1727,7 +1747,8 @@
         "k": 4,
         "v": "0|0.5|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 66,
@@ -1876,7 +1897,8 @@
         "k": 4,
         "v": "0|0.5|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 23,
@@ -2025,7 +2047,8 @@
         "k": 4,
         "v": "0|0.5|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 65,
@@ -2190,7 +2213,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 64,
@@ -2355,7 +2379,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 63,
@@ -2504,7 +2529,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 36,
@@ -2653,7 +2679,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 22,
@@ -2802,7 +2829,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 14,
@@ -2951,7 +2979,8 @@
         "k": 4,
         "v": "0|0.25|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 58,
@@ -3100,7 +3129,8 @@
         "k": 4,
         "v": "0|-0.3|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 61,
@@ -3249,7 +3279,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 60,
@@ -3398,7 +3429,8 @@
         "k": 4,
         "v": "0|0.5|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 59,
@@ -3547,7 +3579,8 @@
         "k": 4,
         "v": "0|1|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 62,
@@ -3712,7 +3745,8 @@
         "k": 4,
         "v": "0|-0.35|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 15,
@@ -3877,7 +3911,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 16,
@@ -4040,7 +4075,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 18,
@@ -4189,7 +4225,8 @@
         "k": 4,
         "v": "0|-0.35|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 19,
@@ -4354,7 +4391,8 @@
         "k": 4,
         "v": "0|-0.3|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 20,
@@ -4503,7 +4541,8 @@
         "k": 4,
         "v": "0|-0.2|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 21,
@@ -4765,7 +4804,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 24,
@@ -4914,7 +4954,8 @@
         "k": 4,
         "v": "0|-0.4|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 25,
@@ -5079,7 +5120,8 @@
         "k": 4,
         "v": "0|-0.35|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 28,
@@ -5244,7 +5286,8 @@
         "k": 4,
         "v": "0|-0.35|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 29,
@@ -5409,7 +5452,8 @@
         "k": 4,
         "v": "0|-0.35|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 30,
@@ -5574,7 +5618,8 @@
         "k": 4,
         "v": "0|-0.35|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 31,
@@ -5836,7 +5881,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 32,
@@ -6080,7 +6126,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 33,
@@ -6333,7 +6380,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 35,
@@ -6498,7 +6546,8 @@
         "k": 4,
         "v": "-2.682209E-07|0.3|-0.07894832"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 37,
@@ -6663,7 +6712,8 @@
         "k": 4,
         "v": "0|-0.25|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 38,
@@ -6838,7 +6888,8 @@
         "k": 4,
         "v": "0|-0.3|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 39,
@@ -6999,7 +7050,8 @@
         "k": 4,
         "v": "0|-0.2|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 40,
@@ -7148,7 +7200,8 @@
         "k": 4,
         "v": "0|-0.4|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 41,
@@ -7297,7 +7350,8 @@
         "k": 4,
         "v": "0|-0.3|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 44,
@@ -7462,7 +7516,8 @@
         "k": 4,
         "v": "0|-0.2|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 45,
@@ -7627,7 +7682,8 @@
         "k": 4,
         "v": "0|-0.1|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 46,
@@ -7776,7 +7832,8 @@
         "k": 4,
         "v": "0|0.5|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 47,
@@ -7952,7 +8009,8 @@
         "k": 4,
         "v": "0|-0.4|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 48,
@@ -8101,7 +8159,8 @@
         "k": 4,
         "v": "0|-0.4|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 49,
@@ -8264,7 +8323,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 50,
@@ -8413,7 +8473,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 51,
@@ -8578,7 +8639,8 @@
         "k": 4,
         "v": "0|0.3|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 52,
@@ -8741,7 +8803,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 53,
@@ -8890,7 +8953,8 @@
         "k": 4,
         "v": "-2.682209E-07|0.2|-0.2060958"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 54,
@@ -9039,7 +9103,8 @@
         "k": 4,
         "v": "0|0.25|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 55,
@@ -9188,7 +9253,8 @@
         "k": 4,
         "v": "0|0.25|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 56,
@@ -9337,7 +9403,8 @@
         "k": 4,
         "v": "0|0.25|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 57,
@@ -9500,7 +9567,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 1111,
@@ -9638,7 +9706,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 1112,
@@ -9803,7 +9872,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 71,
@@ -9941,7 +10011,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 72,
@@ -10079,7 +10150,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 74,
@@ -10217,7 +10289,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 75,
@@ -10369,7 +10442,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 73,
@@ -10600,7 +10674,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 78,
@@ -10763,7 +10838,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 1550,
@@ -10980,7 +11056,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 3239,
@@ -11118,7 +11195,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 2666,
@@ -11281,7 +11359,8 @@
         "k": 4,
         "v": "0|-0.3|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 89,
@@ -11525,7 +11604,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 90,
@@ -11663,7 +11743,8 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 10318,
@@ -11685,7 +11766,7 @@
       ],
       "subPrefabUnitScale": [
         {
-          "v": "0.5|0.1|0.5"
+          "v": "0.8|0.1|0.8"
         }
       ],
       "subUnitTexsName": [
@@ -11775,7 +11856,7 @@
     "modelSizes": [
       {
         "k": 0,
-        "v": "0.5|0.1|0.5"
+        "v": "0.8|0.1|0.8"
       },
       {
         "k": 1,
@@ -11815,6 +11896,156 @@
         "k": 4,
         "v": "0|0|0"
       }
-    ]
+    ],
+    "showCondition": null
+  },
+  {
+    "uid": 98,
+    "name": "触发剧情5x5",
+    "labId": 0,
+    "protoUid": 0,
+    "icon": 210000,
+    "model": {
+      "id": 0,
+      "subPrefabUnitName": [
+        {
+          "v": 125049
+        }
+      ],
+      "subPrefabUnitPos": [
+        {
+          "v": "0|0|0"
+        }
+      ],
+      "subPrefabUnitScale": [
+        {
+          "v": "5|1|5"
+        }
+      ],
+      "subUnitTexsName": [
+        {
+          "v": [
+            {
+              "v": 0
+            }
+          ]
+        }
+      ],
+      "animTimeInterval": 0.0,
+      "isObstacle": false,
+      "colliderScale": 1.0
+    },
+    "collision": false,
+    "events": [
+      {
+        "k": "onCharacterTouchEvent",
+        "v": {
+          "uid": -1,
+          "name": "onCharacterTouchEvent",
+          "evt": [],
+          "type": 2
+        }
+      }
+    ],
+    "paramDic": [
+      {
+        "k": "出现参数",
+        "v": {
+          "uid": -1,
+          "name": "出现参数",
+          "valueType": 0,
+          "min": "",
+          "v": "{\r\n  \"uid\": -1,\r\n  \"str\": null,\r\n  \"valName\": null,\r\n  \"num\": 0.0,\r\n  \"dic\": []\r\n}",
+          "max": ""
+        }
+      },
+      {
+        "k": "数字参数",
+        "v": {
+          "uid": -1,
+          "name": "数字参数",
+          "valueType": 0,
+          "min": "",
+          "v": "{\r\n  \"uid\": -1,\r\n  \"str\": null,\r\n  \"valName\": null,\r\n  \"num\": 0.0,\r\n  \"dic\": []\r\n}",
+          "max": ""
+        }
+      }
+    ],
+    "minimapIcon": 210000,
+    "faceType": 0,
+    "animClip": [
+      {
+        "k": 0,
+        "v": [
+          {
+            "v": 0
+          }
+        ]
+      },
+      {
+        "k": 1,
+        "v": []
+      },
+      {
+        "k": 2,
+        "v": []
+      },
+      {
+        "k": 3,
+        "v": []
+      },
+      {
+        "k": 4,
+        "v": []
+      }
+    ],
+    "isWangTile": false,
+    "boundsCollision": false,
+    "centerCollider": true,
+    "modelSizes": [
+      {
+        "k": 0,
+        "v": "5|1|5"
+      },
+      {
+        "k": 1,
+        "v": "1|1|1"
+      },
+      {
+        "k": 2,
+        "v": "1|1|1"
+      },
+      {
+        "k": 3,
+        "v": "1|1|1"
+      },
+      {
+        "k": 4,
+        "v": "1|1|1"
+      }
+    ],
+    "modelPositions": [
+      {
+        "k": 0,
+        "v": "0|0|0"
+      },
+      {
+        "k": 1,
+        "v": "0|0|0"
+      },
+      {
+        "k": 2,
+        "v": "0|0|0"
+      },
+      {
+        "k": 3,
+        "v": "0|0|0"
+      },
+      {
+        "k": 4,
+        "v": "0|0|0"
+      }
+    ],
+    "showCondition": null
   }
 ]

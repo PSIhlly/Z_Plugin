@@ -64,5 +64,16 @@
       "num": 0.0,
       "dic": null
     }
+  },
+  {
+    "uid": 7,
+    "name": "格挡2-6",
+    "data": {
+      "uid": -1,
+      "str": null,
+      "valName": null,
+      "num": 0.0,
+      "dic": null
+    }
   }
 ]

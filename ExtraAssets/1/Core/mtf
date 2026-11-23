@@ -15,7 +15,8 @@
     "passType": 0,
     "enableFrontPart": false,
     "frontPartTexs": [],
-    "frontIsWangTile": false
+    "frontIsWangTile": false,
+    "showCondition": null
   },
   {
     "id": 53,
@@ -33,7 +34,8 @@
     "passType": 0,
     "enableFrontPart": false,
     "frontPartTexs": [],
-    "frontIsWangTile": false
+    "frontIsWangTile": false,
+    "showCondition": null
   },
   {
     "id": 34,
@@ -51,7 +53,8 @@
     "passType": 0,
     "enableFrontPart": false,
     "frontPartTexs": [],
-    "frontIsWangTile": false
+    "frontIsWangTile": false,
+    "showCondition": null
   },
   {
     "id": 31,
@@ -69,7 +72,8 @@
     "passType": 0,
     "enableFrontPart": false,
     "frontPartTexs": [],
-    "frontIsWangTile": false
+    "frontIsWangTile": false,
+    "showCondition": null
   },
   {
     "id": 64,
@@ -87,7 +91,8 @@
     "passType": 0,
     "enableFrontPart": false,
     "frontPartTexs": [],
-    "frontIsWangTile": false
+    "frontIsWangTile": false,
+    "showCondition": null
   },
   {
     "id": 12,
@@ -105,7 +110,8 @@
     "passType": 2,
     "enableFrontPart": false,
     "frontPartTexs": [],
-    "frontIsWangTile": false
+    "frontIsWangTile": false,
+    "showCondition": null
   },
   {
     "id": 7,
@@ -127,7 +133,8 @@
         "v": 35
       }
     ],
-    "frontIsWangTile": false
+    "frontIsWangTile": false,
+    "showCondition": null
   },
   {
     "id": 1,
@@ -149,7 +156,8 @@
         "v": 171
       }
     ],
-    "frontIsWangTile": true
+    "frontIsWangTile": true,
+    "showCondition": null
   },
   {
     "id": 32,
@@ -167,7 +175,8 @@
     "passType": 0,
     "enableFrontPart": false,
     "frontPartTexs": [],
-    "frontIsWangTile": false
+    "frontIsWangTile": false,
+    "showCondition": null
   },
   {
     "id": 26,
@@ -185,6 +194,7 @@
     "passType": 0,
     "enableFrontPart": false,
     "frontPartTexs": [],
-    "frontIsWangTile": false
+    "frontIsWangTile": false,
+    "showCondition": null
   }
 ]

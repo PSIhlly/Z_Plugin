@@ -1376,7 +1376,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 2,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 93,
@@ -1924,7 +1925,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 1,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 3227,
@@ -2472,7 +2474,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 1,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 81,
@@ -3597,7 +3600,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 2,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 3209,
@@ -6113,7 +6117,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 1,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 12,
@@ -7484,7 +7489,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 1,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 34,
@@ -8046,7 +8052,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 1,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 43,
@@ -9424,7 +9431,8 @@
       {
         "v": 2
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 42,
@@ -10661,7 +10669,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 1,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 8,
@@ -13185,7 +13194,8 @@
       {
         "v": 2
       }
-    ]
+    ],
+    "showCondition": null
   },
   {
     "uid": 27,
@@ -15701,7 +15711,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 1,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 1,
@@ -18217,7 +18228,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 1,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 6,
@@ -19566,7 +19578,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 1,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 10,
@@ -20669,7 +20682,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 1,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 2,
@@ -23189,7 +23203,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 1,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 13,
@@ -24426,7 +24441,8 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 1,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   },
   {
     "uid": 1758,
@@ -26946,6 +26962,7 @@
     "enableNav": false,
     "minimapIcon": 210000,
     "size": 1,
-    "passType": []
+    "passType": [],
+    "showCondition": null
   }
 ]

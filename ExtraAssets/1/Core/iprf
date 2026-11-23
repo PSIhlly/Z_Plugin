@@ -73,7 +73,8 @@
     ],
     "isConsume": true,
     "paramDicCharacter": [],
-    "minimapIcon": 210000
+    "minimapIcon": 210000,
+    "showCondition": null
   },
   {
     "uid": 77,
@@ -149,7 +150,8 @@
     ],
     "isConsume": true,
     "paramDicCharacter": [],
-    "minimapIcon": 210000
+    "minimapIcon": 210000,
+    "showCondition": null
   },
   {
     "uid": 83,
@@ -225,7 +227,8 @@
     ],
     "isConsume": true,
     "paramDicCharacter": [],
-    "minimapIcon": 210000
+    "minimapIcon": 210000,
+    "showCondition": null
   },
   {
     "uid": 84,
@@ -301,7 +304,8 @@
     ],
     "isConsume": true,
     "paramDicCharacter": [],
-    "minimapIcon": 210000
+    "minimapIcon": 210000,
+    "showCondition": null
   },
   {
     "uid": 85,
@@ -377,7 +381,8 @@
     ],
     "isConsume": true,
     "paramDicCharacter": [],
-    "minimapIcon": 210000
+    "minimapIcon": 210000,
+    "showCondition": null
   },
   {
     "uid": 86,
@@ -453,6 +458,7 @@
     ],
     "isConsume": true,
     "paramDicCharacter": [],
-    "minimapIcon": 210000
+    "minimapIcon": 210000,
+    "showCondition": null
   }
 ]

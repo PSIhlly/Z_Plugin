@@ -116,7 +116,7 @@ GameObject:
   - component: {fileID: 5440233026891361967}
   - component: {fileID: 5440233026891361966}
   - component: {fileID: 8534375725849093188}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: go_lab
   m_TagString: Untagged
@@ -218,7 +218,7 @@ GameObject:
   - component: {fileID: 5440233027101679938}
   - component: {fileID: 5440233027101679940}
   - component: {fileID: 5440233027101679939}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: unselect
   m_TagString: Untagged
@@ -294,7 +294,7 @@ GameObject:
   - component: {fileID: 5440233027238371293}
   - component: {fileID: 5440233027238371295}
   - component: {fileID: 5440233027238371294}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: selected
   m_TagString: Untagged

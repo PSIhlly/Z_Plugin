@@ -228,7 +228,7 @@ GameObject:
   - component: {fileID: 3772694711355039505}
   - component: {fileID: 2587360841971982713}
   - component: {fileID: 6747895593493376184}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Small0StaWithIcon
   m_TagString: Untagged

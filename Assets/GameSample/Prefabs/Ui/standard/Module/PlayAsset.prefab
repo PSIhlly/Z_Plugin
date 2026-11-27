@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8029255082921571468}
   - component: {fileID: 8736115432503189927}
   - component: {fileID: 3306032160935906783}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: PlayAsset
   m_TagString: Untagged
@@ -112,7 +112,7 @@ GameObject:
   - component: {fileID: 3901460554719218973}
   - component: {fileID: 1365415397390222502}
   - component: {fileID: 4959152577205046108}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: img_
   m_TagString: Untagged
@@ -190,7 +190,7 @@ GameObject:
   - component: {fileID: 2809532009144218511}
   - component: {fileID: 3015030419165712}
   - component: {fileID: 3791175396157052408}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: go_image
   m_TagString: Untagged

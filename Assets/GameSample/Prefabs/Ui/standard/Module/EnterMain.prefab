@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3430716924172776590}
   - component: {fileID: 7734828756697221014}
   - component: {fileID: 3813951662657846147}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: EnterMain
   m_TagString: Untagged
@@ -123,7 +123,7 @@ GameObject:
   - component: {fileID: 6916327411717928061}
   - component: {fileID: 8585372472028914421}
   - component: {fileID: 2959988699670018761}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Image
   m_TagString: Untagged
@@ -200,7 +200,7 @@ GameObject:
   - component: {fileID: 4869241971778146066}
   - component: {fileID: 1277910928563767772}
   - component: {fileID: 6648581728225554334}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -335,7 +335,7 @@ GameObject:
   - component: {fileID: 982327077840935786}
   - component: {fileID: 6931419688238490388}
   - component: {fileID: 8093993030829541676}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Image (2)
   m_TagString: Untagged
@@ -411,7 +411,7 @@ GameObject:
   - component: {fileID: 1597226032848638329}
   - component: {fileID: 1679150767435458057}
   - component: {fileID: 4385348433539650833}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Image (1)
   m_TagString: Untagged
@@ -488,7 +488,7 @@ GameObject:
   - component: {fileID: 7565309236856364701}
   - component: {fileID: 8107051825044102826}
   - component: {fileID: 870408401858888253}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: func
   m_TagString: Untagged
@@ -595,7 +595,7 @@ GameObject:
   - component: {fileID: 8996189026527919968}
   - component: {fileID: 8797392106032557361}
   - component: {fileID: 4473302749577377851}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: bg
   m_TagString: Untagged

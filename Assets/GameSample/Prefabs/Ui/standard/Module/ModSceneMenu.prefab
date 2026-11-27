@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 2706289232759665401}
   - component: {fileID: 7562683768145794167}
   - component: {fileID: 3238821839250684240}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Image
   m_TagString: Untagged
@@ -90,7 +90,7 @@ GameObject:
   - component: {fileID: 3145845155154907913}
   - component: {fileID: 4410863662673508314}
   - component: {fileID: 5717476790189514784}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: ModSceneMenu
   m_TagString: Untagged
@@ -193,7 +193,7 @@ GameObject:
   - component: {fileID: 4507483943985943586}
   - component: {fileID: 8345144275104752200}
   - component: {fileID: 2718982300797599086}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: vl
   m_TagString: Untagged

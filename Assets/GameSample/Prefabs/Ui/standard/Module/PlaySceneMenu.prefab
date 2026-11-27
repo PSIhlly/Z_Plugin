@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7911195853274236088}
   - component: {fileID: 6617684840104288497}
   - component: {fileID: 7900584772609624949}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: PlaySceneMenu
   m_TagString: Untagged
@@ -114,7 +114,7 @@ GameObject:
   - component: {fileID: 7188614896348643762}
   - component: {fileID: 5513473269253885051}
   - component: {fileID: 8645900293118188318}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Image
   m_TagString: Untagged
@@ -193,7 +193,7 @@ GameObject:
   - component: {fileID: 8187969263441478430}
   - component: {fileID: 5090471949784905286}
   - component: {fileID: 8056265070319063921}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: vl
   m_TagString: Untagged

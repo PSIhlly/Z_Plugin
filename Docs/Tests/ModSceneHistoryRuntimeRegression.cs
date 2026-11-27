@@ -116,6 +116,7 @@ public static class ModSceneHistoryRuntimeRegression
             Initialize();
             SetUpPickingCamera();
             ObjectSelectionCyclesRayCandidates();
+            CopyPointerSelectionAndPaste();
             Debug.Log("MOD_SCENE_ITEM_PICKING_REGRESSION_PASS checks=" + checks);
             EditorApplication.Exit(0);
         }
@@ -144,6 +145,7 @@ public static class ModSceneHistoryRuntimeRegression
             PlacementRotationAndImmediateAppearance();
             RaisedObjectPlacementUsesLowerOwner();
             ObjectSelectionCyclesRayCandidates();
+            CopyPointerSelectionAndPaste();
             ObjectWangTileHistoryNeighbours();
             LargeMapIncrementalHistory();
             ClearAndSceneReplacement();
@@ -474,6 +476,100 @@ public static class ModSceneHistoryRuntimeRegression
             }
             camera.tarTrs.position = previousTarget; cam.transform.SetPositionAndRotation(previousCameraPosition, previousCameraRotation);
             mod.sceneCtrl = previousController;
+        }
+    }
+
+    private static void CopyPointerSelectionAndPaste()
+    {
+        var mod = ModManager.instance;
+        var internalField = typeof(ModManager).GetField("_sceneCtrl", PrivateInstance);
+        var previousInternal = internalField.GetValue(mod);
+        var previousExternal = mod.sceneCtrl;
+        var previousAsset = mod.assetCtrl;
+        var controller = new ModSceneController(mod);
+        internalField.SetValue(mod, controller);
+        mod.sceneCtrl = controller;
+        mod.assetCtrl = new ModAssetCtrl(mod);
+        typeof(ModSceneController).GetField("enable", PrivateInstance).SetValue(controller, true);
+        typeof(ModSceneController).GetField("history", PrivateInstance).SetValue(controller, history);
+        var camera = CameraInstance.instance;
+        var cam = camera.cam;
+        var previousTarget = camera.tarTrs.position;
+        var previousPosition = cam.transform.position;
+        var previousRotation = cam.transform.rotation;
+        var source = Tile(10, 14);
+        var target = Tile(11, 14);
+        // History restoration can hide/recycle pooled visuals. Keep the picking
+        // collider independent of those visuals and rebind the current Unit.
+        var pickRoot = new GameObject("copy-pointer-source");
+        pickRoot.transform.position = source.pos;
+        var pickInstance = pickRoot.AddComponent<TileInstance>();
+        var pick = pickRoot.AddComponent<BoxCollider>();
+        pick.isTrigger = true;
+        pick.center = Vector3.down * .05f;
+        pick.size = new Vector3(.8f, .1f, .8f);
+        string previousName = source.name;
+        try
+        {
+            source.name = "copy pointer source";
+            foreach (bool touch in new[] { false, true })
+            {
+                history.Clear();
+                source = Tile(10, 14);
+                target = Tile(11, 14);
+                camera.tarTrs.position = new Vector3(10, 0, 14);
+                cam.transform.SetPositionAndRotation(new Vector3(10, 10, 14), Quaternion.Euler(90, 0, 0));
+                Vector3 cameraBefore = camera.tarTrs.position;
+                pickInstance.unit = source.unit;
+                controller.SetCopyMode(true);
+                void Click(Vector3 position)
+                {
+                    var jitter = new Vector3(.5f, 0, 0);
+                    if (touch)
+                    {
+                        controller.OnEvent(new InputPointDownEvent { id = 37, pos = position });
+                        controller.OnEvent(new InputPointEvent { id = 37, pos = position + jitter, delta = jitter });
+                        controller.OnEvent(new InputPointUpEvent { id = 37, pos = position + jitter });
+                    }
+                    else
+                    {
+                        controller.OnEvent(new InputMouseDownEvent { id = 0, pos = position });
+                        controller.OnEvent(new InputMouseEvent { id = 0, pos = position + jitter, delta = jitter });
+                        controller.OnEvent(new InputMouseUpEvent { id = 0, pos = position + jitter });
+                    }
+                }
+                Click(cam.WorldToScreenPoint(source.pos));
+                Check(controller.copySource is TileUnitForm.Data && controller.copySource.name == source.name
+                    && camera.tarTrs.position == cameraBefore && history.undoCount == 0,
+                    "copy selection with held-pointer jitter captures the source without camera movement: touch=" + touch
+                    + "; source=" + controller.copySource?.name + "; camera=" + camera.tarTrs.position + "/" + cameraBefore
+                    + "; history=" + history.undoCount + "; pointer=" + cam.WorldToScreenPoint(source.pos));
+                string targetName = target.name;
+                Click(cam.WorldToScreenPoint(target.pos));
+                Check(target.name == source.name && camera.tarTrs.position == cameraBefore && history.undoCount == 1,
+                    "the next jittery click pastes into the intended grid cell once: touch=" + touch);
+                Check(history.TryUndo() && Tile(11, 14).name == targetName && Tile(10, 14).name == "copy pointer source",
+                    "pointer paste is undoable and keeps the copied source");
+                typeof(ModSceneController).GetField("waitForActive", PrivateInstance).SetValue(controller, false);
+                controller.SetCopyMode(false);
+            }
+        }
+        finally
+        {
+            controller.SetCopyMode(false);
+            Tile(10, 14).name = previousName;
+            Object.DestroyImmediate(pickRoot);
+            controller.Unregister<InputKeyEvent>(); controller.Unregister<InputMouseEvent>();
+            controller.Unregister<InputMouseDownEvent>(); controller.Unregister<InputMouseUpEvent>();
+            controller.Unregister<InputMouseScrollEvent>(); controller.Unregister<InputPointEvent>();
+            controller.Unregister<InputPointDownEvent>(); controller.Unregister<InputPointUpEvent>();
+            controller.Unregister<TileEvent>(); controller.Unregister<ObjectEvent>();
+            camera.tarTrs.position = previousTarget;
+            cam.transform.SetPositionAndRotation(previousPosition, previousRotation);
+            internalField.SetValue(mod, previousInternal);
+            mod.sceneCtrl = previousExternal;
+            mod.assetCtrl = previousAsset;
+            history.Clear();
         }
     }
 

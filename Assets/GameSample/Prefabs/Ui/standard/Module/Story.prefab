@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2471747813001400943}
   - component: {fileID: 9048882684705882036}
   - component: {fileID: 2151486442581535547}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Story
   m_TagString: Untagged
@@ -119,7 +119,7 @@ GameObject:
   - component: {fileID: 7497009201888831980}
   - component: {fileID: 5371378714944178541}
   - component: {fileID: 4553650017603730131}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Image
   m_TagString: Untagged

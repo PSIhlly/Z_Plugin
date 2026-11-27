@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 1317194600526275654}
   - component: {fileID: 3909438925682959394}
   - component: {fileID: 5399761667271221231}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Mod
   m_TagString: Untagged
@@ -120,7 +120,7 @@ GameObject:
   - component: {fileID: 2935919382304284224}
   - component: {fileID: 1502893528293939311}
   - component: {fileID: 5948248871529194650}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Image
   m_TagString: Untagged

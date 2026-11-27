@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1009167754418992115}
   - component: {fileID: 7784991073088168559}
   - component: {fileID: 7476303269271432854}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: page
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 8568497872278346879}
   - component: {fileID: 297381874077192367}
   - component: {fileID: 1877259005785333380}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Image
   m_TagString: Untagged
   m_Icon: {fileID: 0}

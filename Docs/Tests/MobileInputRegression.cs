@@ -183,7 +183,8 @@ public class ModHistorySpy
 }
 public class ModPointerFixture : IZ_Listener<InputPointDownEvent>,IZ_Listener<InputPointEvent>,IZ_Listener<InputPointUpEvent>,IZ_Listener<InputMouseDownEvent>,IZ_Listener<InputMouseEvent>,IZ_Listener<InputMouseUpEvent>
 {
-    bool enable=true, pointerDown, pointerIsTouch, eventLayerBrushTipShown;
+    bool enable=true, pointerDown, pointerIsTouch, pointerDragging, eventLayerBrushTipShown;
+    public bool copyMode;
     int pointerId,brushRevision;
     Vector2 downPos;
     public object curData;
@@ -575,6 +576,25 @@ public static class MobileInputRegression
         mod.SetEnabled(false);mod.OnEvent(PD(18,100,null));Check(!mod.Captured,"Disabled scene editing must not accept pointers.");
         mod.SetEnabled(true);mod.ThrowOnClick=true;mod.OnEvent(PD(20,100,null));int commits=mod.history.Commits;try{mod.OnEvent(PU(20));}catch(InvalidOperationException){}
         Check(!mod.Captured && mod.history.Commits==commits+1,"Click exceptions must still reset and commit the brush.");
+        foreach(bool touch in new[]{false,true})
+        {
+            Reset();ModManager.instance=new ModManager();mod=new ModPointerFixture{copyMode=true};
+            void Down() { if(touch)mod.OnEvent(PD(31,100,null));else mod.OnEvent(new InputMouseDownEvent{id=0,pos=new Vector3(100,100)}); }
+            void Move(float x,GameObject over=null) { if(touch)mod.OnEvent(new InputPointEvent{id=31,pos=new Vector3(x,100),delta=new Vector3(1,0),ui=over});else mod.OnEvent(new InputMouseEvent{id=0,pos=new Vector3(x,100),delta=new Vector3(1,0),ui=over}); }
+            void Up(bool canceled=false,GameObject over=null) { if(touch)mod.OnEvent(new InputPointUpEvent{id=31,pos=new Vector3(100,100),canceled=canceled,ui=over});else mod.OnEvent(new InputMouseUpEvent{id=0,pos=new Vector3(100,100),ui=over}); }
+            Down();Move(101);Move(102);Up();
+            Down();Move(102);Up();
+            Check(ModManager.instance.Moves==0 && mod.Clicks==2,"Copy selection and paste tolerate pointer jitter without panning the camera.");
+            Down();Move(106);Move(100);Up();
+            Check(ModManager.instance.Moves==2 && mod.Clicks==2,"Copy drag stays a drag after returning to its start and cannot paste on release.");
+            Down();Move(101);Up();
+            Check(ModManager.instance.Moves==2 && mod.Clicks==3,"A new copy click resets the previous drag state.");
+            Down();Move(106,ui);Move(100);Up();
+            Check(ModManager.instance.Moves==3 && mod.Clicks==3,"Copy drag crossing UI cannot turn into a paste when returning to the scene.");
+            Down();Move(101);Up(over:ui);
+            if(touch){Down();Up(canceled:true);}
+            Check(mod.Clicks==3 && !mod.Captured,"UI release and cancellation do not paste or retain the copy pointer.");
+        }
 #if UNITY_ANDROID && !UNITY_EDITOR
         Reset();ModManager.instance=new ModManager();mod=new ModPointerFixture{curData=new object()};mod.Register<InputPointDownEvent>();mod.Register<InputPointEvent>();mod.Register<InputPointUpEvent>();
         var manager=new InputManager();Input.touches=new[]{T(33,100,100,TouchPhase.Began)};manager.Update();mod.MarkChanged();Call(manager,"OnApplicationFocus",false);

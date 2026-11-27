@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 2743834179327060000}
   - component: {fileID: 182391547152166337}
   - component: {fileID: 3115652493737078619}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: btnChooseHorizon
   m_TagString: Untagged
   m_Icon: {fileID: 0}

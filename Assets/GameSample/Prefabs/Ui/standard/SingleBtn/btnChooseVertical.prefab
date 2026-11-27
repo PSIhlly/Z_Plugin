@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8465302848823764785}
   - component: {fileID: 5902317593555542736}
   - component: {fileID: 8670493466291167306}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: btnChooseVertical
   m_TagString: Untagged
   m_Icon: {fileID: 0}

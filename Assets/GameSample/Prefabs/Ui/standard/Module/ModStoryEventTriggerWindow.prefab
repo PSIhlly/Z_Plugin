@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4071785108745398676}
   - component: {fileID: 5415106269285314000}
   - component: {fileID: 1629253198267772008}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: go_prm
   m_TagString: Untagged
@@ -178,7 +178,7 @@ GameObject:
   - component: {fileID: 2363597067938468992}
   - component: {fileID: 970499714103765066}
   - component: {fileID: 5816787387771251532}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: bg
   m_TagString: Untagged
@@ -294,7 +294,7 @@ GameObject:
   serializedVersion: 7
   m_Component:
   - component: {fileID: 7247605095499914343}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: exist
   m_TagString: Untagged
@@ -336,7 +336,7 @@ GameObject:
   - component: {fileID: 3343185924778795134}
   - component: {fileID: 1830147390037884097}
   - component: {fileID: 5206159969958175425}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: go_event
   m_TagString: Untagged
@@ -440,7 +440,7 @@ GameObject:
   - component: {fileID: 6400719491486786712}
   - component: {fileID: 8706763804697916525}
   - component: {fileID: 993194391343769036}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: ModStoryEventTriggerWindow
   m_TagString: Untagged
@@ -550,7 +550,7 @@ GameObject:
   - component: {fileID: 6799985119044792987}
   - component: {fileID: 3682066347306315617}
   - component: {fileID: 3736992789227029614}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: border
   m_TagString: Untagged
@@ -624,7 +624,7 @@ GameObject:
   serializedVersion: 7
   m_Component:
   - component: {fileID: 8423977140376279341}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: unexist
   m_TagString: Untagged
@@ -663,7 +663,7 @@ GameObject:
   - component: {fileID: 6985976965219889820}
   - component: {fileID: 4435959346966404714}
   - component: {fileID: 280207541225707380}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: border
   m_TagString: Untagged
@@ -739,7 +739,7 @@ GameObject:
   - component: {fileID: 6993354121904761955}
   - component: {fileID: 7770238542723679691}
   - component: {fileID: 3822238763889730961}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: go_params
   m_TagString: Untagged
@@ -818,7 +818,7 @@ GameObject:
   - component: {fileID: 3404869521180873097}
   - component: {fileID: 6987189357155876436}
   - component: {fileID: 8104180514829620387}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: border
   m_TagString: Untagged
@@ -894,7 +894,7 @@ GameObject:
   - component: {fileID: 1163400138525165845}
   - component: {fileID: 5635238397244313861}
   - component: {fileID: 1561977112467407913}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: border
   m_TagString: Untagged
@@ -970,7 +970,7 @@ GameObject:
   - component: {fileID: 5390230189679033508}
   - component: {fileID: 5252141585263569656}
   - component: {fileID: 9103995670392074785}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: border
   m_TagString: Untagged
@@ -1046,7 +1046,7 @@ GameObject:
   - component: {fileID: 1422689647685016746}
   - component: {fileID: 5106681175114063260}
   - component: {fileID: 1099444754262810403}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: events
   m_TagString: Untagged
@@ -1202,7 +1202,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1048535229801705222}
   - component: {fileID: 8437906583255670087}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: sta_
   m_TagString: Untagged

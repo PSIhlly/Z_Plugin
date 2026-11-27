@@ -318,7 +318,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3167658794222738205}
   - component: {fileID: 4343338936353482101}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: FuncWithIcon
   m_TagString: Untagged

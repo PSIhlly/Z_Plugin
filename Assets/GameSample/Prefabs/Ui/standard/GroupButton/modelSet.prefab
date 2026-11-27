@@ -46,7 +46,7 @@ GameObject:
   serializedVersion: 7
   m_Component:
   - component: {fileID: 2268169972963029685}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: modelSet
   m_TagString: Untagged

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2124262730013422536}
   - component: {fileID: 461009799820167304}
   - component: {fileID: 2764198379840766903}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Viewport
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -101,7 +101,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8987072067324631414}
   - component: {fileID: 4786382690084872413}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: Content
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -166,7 +166,7 @@ GameObject:
   - component: {fileID: 6062676495277152582}
   - component: {fileID: 2350226930101521858}
   - component: {fileID: 2090323235583126503}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: scr
   m_TagString: Untagged
   m_Icon: {fileID: 0}

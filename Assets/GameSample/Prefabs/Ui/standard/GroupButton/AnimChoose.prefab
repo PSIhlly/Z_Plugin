@@ -88,7 +88,7 @@ GameObject:
   - component: {fileID: 1435937263418100369}
   - component: {fileID: 4203969650473797643}
   - component: {fileID: 8841702883998830953}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: AnimChoose
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 3768584033812158252}
   - component: {fileID: 8894000086058923949}
   - component: {fileID: 6976418468997652707}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: ImageImport
   m_TagString: Untagged

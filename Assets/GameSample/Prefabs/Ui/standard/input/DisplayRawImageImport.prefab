@@ -86,7 +86,7 @@ GameObject:
   - component: {fileID: 3768584033812158252}
   - component: {fileID: 8894000086058923949}
   - component: {fileID: 6976418468997652707}
-  m_Layer: 0
+  m_Layer: 5
   m_Name: DisplayRawImageImport
   m_TagString: Untagged
   m_Icon: {fileID: 0}

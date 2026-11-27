@@ -844,7 +844,7 @@ GameObject:
   - component: {fileID: 9017836541637222241}
   - component: {fileID: 7444102308843720519}
   - component: {fileID: 3272247460320030881}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Image
   m_TagString: Untagged
@@ -1144,7 +1144,7 @@ GameObject:
   - component: {fileID: 8921115158517909291}
   - component: {fileID: 2403847750292095380}
   - component: {fileID: 8708603572285441440}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: sta|btn_
   m_TagString: Untagged
@@ -1812,7 +1812,7 @@ GameObject:
   - component: {fileID: 8164495844056750548}
   - component: {fileID: 2249478065194326548}
   - component: {fileID: 5499684257380844694}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: go|rtf_unit
   m_TagString: Untagged
@@ -2420,7 +2420,7 @@ GameObject:
   - component: {fileID: 6757874582875336416}
   - component: {fileID: 8452958052090498363}
   - component: {fileID: 1705622174306132399}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: selected
   m_TagString: Untagged
@@ -2595,7 +2595,7 @@ GameObject:
   - component: {fileID: 697246033109731993}
   - component: {fileID: 8962947524270096050}
   - component: {fileID: 3403761897246094127}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: go_item
   m_TagString: Untagged
@@ -2745,7 +2745,7 @@ GameObject:
   - component: {fileID: 6793550417881787633}
   - component: {fileID: 5518593017843930750}
   - component: {fileID: 791690261084055763}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: unselMod2equal0
   m_TagString: Untagged
@@ -3005,7 +3005,7 @@ GameObject:
   - component: {fileID: 885575100392960057}
   - component: {fileID: 7851549474837733448}
   - component: {fileID: 3819800453741956455}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: sel
   m_TagString: Untagged
@@ -3313,7 +3313,7 @@ GameObject:
   - component: {fileID: 7496210135207669249}
   - component: {fileID: 6497027863304873553}
   - component: {fileID: 1716401318651779450}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: unselect
   m_TagString: Untagged
@@ -3631,7 +3631,7 @@ GameObject:
   serializedVersion: 7
   m_Component:
   - component: {fileID: 8848486254249532433}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: go_image
   m_TagString: Untagged
@@ -3670,7 +3670,7 @@ GameObject:
   - component: {fileID: 4187439704937736729}
   - component: {fileID: 3135388785448409282}
   - component: {fileID: 6418890995048967296}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: unselMod2equal1
   m_TagString: Untagged
@@ -3824,7 +3824,7 @@ GameObject:
   - component: {fileID: 6901352705653830806}
   - component: {fileID: 5051628774392803215}
   - component: {fileID: 7008606156355261264}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: go_deepth
   m_TagString: Untagged

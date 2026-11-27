@@ -86,7 +86,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4668471564666944720}
   - component: {fileID: 7481103742162438238}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: go_teamer
   m_TagString: Untagged
@@ -154,7 +154,7 @@ GameObject:
   - component: {fileID: 8744382098869106853}
   - component: {fileID: 2284361510715349897}
   - component: {fileID: 6951637441232173432}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: params
   m_TagString: Untagged

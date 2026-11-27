@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5457569885830980140}
   - component: {fileID: 4171659881663909904}
   - component: {fileID: 8663685129743173840}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: PlaySceneMain
   m_TagString: Untagged
@@ -151,7 +151,7 @@ GameObject:
   - component: {fileID: 1186572331072433928}
   - component: {fileID: 2632585157920397064}
   - component: {fileID: 7421339667166400419}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: go_message
   m_TagString: Untagged
@@ -626,7 +626,7 @@ GameObject:
   - component: {fileID: 6263548177564054834}
   - component: {fileID: 1463002208830686241}
   - component: {fileID: 4654142566810485380}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: go_noScene
   m_TagString: Untagged
@@ -703,7 +703,7 @@ GameObject:
   - component: {fileID: 3257617958732349041}
   - component: {fileID: 3622246954022155050}
   - component: {fileID: 4691166251060080573}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: PlaySceneMission
   m_TagString: Untagged
@@ -1155,7 +1155,7 @@ GameObject:
   - component: {fileID: 1381409940733911931}
   - component: {fileID: 3951751581804365041}
   - component: {fileID: 1686392849771414640}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Image
   m_TagString: Untagged
@@ -1473,7 +1473,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5638569362339518832}
   - component: {fileID: 5802147428634313473}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: func
   m_TagString: Untagged
@@ -1711,7 +1711,7 @@ GameObject:
   - component: {fileID: 9126652789932466437}
   - component: {fileID: 8641362231179700807}
   - component: {fileID: 7599367215141858458}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: PlaySceneMessage
   m_TagString: Untagged
@@ -2068,7 +2068,7 @@ GameObject:
   - component: {fileID: 1971012209779497096}
   - component: {fileID: 5315896771741537359}
   - component: {fileID: 4528123779621533404}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Image (1)
   m_TagString: Untagged
@@ -2146,7 +2146,7 @@ GameObject:
   - component: {fileID: 4884235715691970842}
   - component: {fileID: 4218183472873653870}
   - component: {fileID: 3999208067245356080}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: params
   m_TagString: Untagged
@@ -2468,7 +2468,7 @@ GameObject:
   m_Component:
   - component: {fileID: 932307258159108809}
   - component: {fileID: 881683887294880627}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: team
   m_TagString: Untagged
@@ -2645,7 +2645,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6905289554170722408}
   - component: {fileID: 7631549977694880036}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: PlayerTouchOpt
   m_TagString: Untagged

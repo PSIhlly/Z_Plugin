@@ -234,7 +234,7 @@ GameObject:
   - component: {fileID: 4928045714685129810}
   - component: {fileID: 6985877152157514163}
   - component: {fileID: 693251739464370765}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: ModStoryEditorStyleWindow
   m_TagString: Untagged

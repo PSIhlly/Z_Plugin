@@ -87,7 +87,7 @@ GameObject:
   - component: {fileID: 4340269113999144024}
   - component: {fileID: 211493381147889139}
   - component: {fileID: 4648776593877822762}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Content
   m_TagString: Untagged
@@ -203,7 +203,7 @@ GameObject:
   - component: {fileID: 3621313145465629111}
   - component: {fileID: 3621313145465629109}
   - component: {fileID: 3621313145465629110}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: border
   m_TagString: Untagged
@@ -279,7 +279,7 @@ GameObject:
   - component: {fileID: 3621313145980999667}
   - component: {fileID: 3621313145980999664}
   - component: {fileID: 3621313145980999665}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: itemSmall0Sta
   m_TagString: Untagged
@@ -356,7 +356,7 @@ GameObject:
   - component: {fileID: 6487550693729504829}
   - component: {fileID: 8793702238414437312}
   - component: {fileID: 6658866907941996154}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: bg
   m_TagString: Untagged
@@ -434,7 +434,7 @@ GameObject:
   - component: {fileID: 1486523812851102824}
   - component: {fileID: 6737829549860554441}
   - component: {fileID: 2558509931030237440}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: TriggerEventChoose
   m_TagString: Untagged
@@ -534,7 +534,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4648776595500140671}
   - component: {fileID: 4648776595500140668}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: go_trigger
   m_TagString: Untagged
@@ -652,7 +652,7 @@ GameObject:
   - component: {fileID: 6771478820268662502}
   - component: {fileID: 5108788792651523494}
   - component: {fileID: 7412822085562691225}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: Viewport
   m_TagString: Untagged

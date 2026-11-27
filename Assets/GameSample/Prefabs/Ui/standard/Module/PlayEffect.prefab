@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1493841802546450004}
   - component: {fileID: 1102045531725694481}
   - component: {fileID: 3543957073984883185}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: img_
   m_TagString: Untagged
@@ -90,7 +90,7 @@ GameObject:
   - component: {fileID: 4284639837554321978}
   - component: {fileID: 3692744435994809814}
   - component: {fileID: 7706000996785715210}
-  m_Layer: 0
+  m_Layer: 5
   m_HasEditorInfo: 1
   m_Name: PlayEffect
   m_TagString: Untagged

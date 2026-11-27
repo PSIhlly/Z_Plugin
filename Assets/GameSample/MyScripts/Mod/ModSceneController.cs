@@ -83,6 +83,7 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
     bool waitForActive = false;
     Vector2 downPos;
     bool pointerDown;
+    bool pointerDragging;
     bool pointerIsTouch;
     int pointerId;
     private ModSceneHistory history;
@@ -910,6 +911,7 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
     private void ResetPointer()
     {
         pointerDown = false;
+        pointerDragging = false;
         pointerIsTouch = false;
         pointerId = 0;
         downPos = Vector2.zero;
@@ -950,7 +952,15 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
 
     private void MovePointer(bool isTouch, int id, Vector3 pos, Vector3 delta, GameObject ui)
     {
-        if (enable && ui == null && OwnsPointer(isTouch, id))
+        if (!enable || !OwnsPointer(isTouch, id))
+            return;
+        if (copyMode && !pointerDragging)
+        {
+            if ((downPos - new Vector2(pos.x, pos.y)).sqrMagnitude < GlobalSettings.DRAG_DIS2)
+                return;
+            pointerDragging = true;
+        }
+        if (ui == null)
             ModManager.instance.OnMouse(false, pos, delta);
     }
 
@@ -960,7 +970,8 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
             return;
         try
         {
-            if (enable && !canceled && ui == null && (downPos - new Vector2(pos.x, pos.y)).sqrMagnitude < GlobalSettings.DRAG_DIS2)
+            if (enable && !canceled && ui == null && !pointerDragging
+                && (downPos - new Vector2(pos.x, pos.y)).sqrMagnitude < GlobalSettings.DRAG_DIS2)
                 OnMouse(true, pos, Vector3.zero);
         }
         finally

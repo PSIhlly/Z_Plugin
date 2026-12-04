@@ -65090,7 +65090,7 @@
   {
     "uid": 74,
     "name": "树妖q技能",
-    "code": "CharacterChat(param1, \"\", \"$i$88$i$\", 3);\nCharacterStun(param1, 4);\nWait(0.5);\npos = GetPosition(GetCurrentCharacter());\ntar.height=pos.height;\nlen = 0;\nfor (i = -3; i <= 0; i++)\n{\n    for (j = i + 3; j >= -i - 3; j = j - 2)\n    {\n        tar.x = pos.x + i;\n        tar.y = pos.y + j;\n        eftPos[len] = tar;\n        len++;\n        ShowEffect(\"$ef$5$ef$\", tar, 0);\n        ShowEffect(\"$ef$13$ef$\", tar, 0);\n    }\n}\nfor (i = 1; i <= 3; i++)\n{\n    for (j = 3 - i; j >= i - 3; j = j - 2)\n    {\n        tar.x = pos.x + i;\n        tar.y = pos.y + j;\n        eftPos[len] = tar;\n        len++;\n\n        ShowEffect(\"$ef$5$ef$\", tar, 0);\n        ShowEffect(\"$ef$13$ef$\", tar, 0);\n    }\n}\nWait(2);\nfor (i = 0; i < Len(eftPos); i++)\n{\n    newObject = GenerateObject(\"$so$95$so$\", eftPos[i]);\n    SetSceneObjectParameter(newObject, \"所属Team\", GetCharacterParameter(param1, \"Team\"));\n    SetSceneObjectParameter(newObject, \"伤害\", GetCharacterParameter(param1, \"攻击\"));\n}\nWait(1);\n",
+    "code": "CharacterChat(param1, \"\", \"$i$88$i$\", 3);\nCharacterStun(param1, 4);\nWait(0.5);\npos = GetPosition(GetCurrentCharacter());\ntar.height=pos.height;\nlen = 0;\nfor (i = -3; i <= 0; i++)\n{\n    for (j = i + 3; j >= -i - 3; j = j - 2)\n    {\n        tar.x = pos.x + i;\n        tar.y = pos.y + j;\n        eftPos[len] = tar;\n        len++;\n        ShowEffect(\"$ef$5$ef$\", tar, 0);\n        ShowEffect(\"$ef$13$ef$\", tar, 0);\n    }\n}\nfor (i = 1; i <= 3; i++)\n{\n    for (j = 3 - i; j >= i - 3; j = j - 2)\n    {\n        tar.x = pos.x + i;\n        tar.y = pos.y + j;\n        eftPos[len] = tar;\n        len++;\n\n        ShowEffect(\"$ef$5$ef$\", tar, 0);\n        ShowEffect(\"$ef$13$ef$\", tar, 0);\n    }\n}\nWait(1);\nfor (i = 0; i < Len(eftPos); i++)\n{\n    newObject = GenerateObject(\"$so$95$so$\", eftPos[i]);\n    SetSceneObjectParameter(newObject, \"所属Team\", GetCharacterParameter(param1, \"Team\"));\n    SetSceneObjectParameter(newObject, \"伤害\", GetCharacterParameter(param1, \"攻击\"));\n}\nWait(1);\n",
     "zCode": [
       {
         "v": "14"
@@ -65900,7 +65900,7 @@
         "v": "0"
       },
       {
-        "v": "2"
+        "v": "1"
       },
       {
         "v": "17"
@@ -67160,26 +67160,8 @@
   {
     "uid": 75,
     "name": "地刺攻击",
-    "code": "ShowTip(\"empty\");\nteam = GetSceneObjectParameter(param1, \"所属Team\");\ntargetTeam = GetCharacterParameter(param2, \"Team\");\nif (team != targetTeam)\n{\n    if (team == 1 && targetTeam == 0 || team == 0 && targetTeam == 1)\n    {\n        damage = GetSceneObjectParameter(param1, \"伤害\") - GetCharacterParameter(param2, \"防御\");\n        if (damage < 0)\n        {\n            damage = 0;\n        }\n        SetCharacterParameter(param2, \"Hp\", GetCharacterParameter(param2, \"Hp\") - damage);\n    }\n    ShowEffect(\"$ef$1$ef$\", GetCharacterPosition(param2), 0);\n    PlayAudio(\"$a$55$a$\");\n}\n",
+    "code": "team = GetSceneObjectParameter(param1, \"所属Team\");\ntargetTeam = GetCharacterParameter(param2, \"Team\");\nif (team != targetTeam)\n{\n    if (team == 1 && targetTeam == 0 || team == 0 && targetTeam == 1)\n    {\n        damage = GetSceneObjectParameter(param1, \"伤害\") - GetCharacterParameter(param2, \"防御\");\n        if (damage < 0)\n        {\n            damage = 0;\n        }\n        SetCharacterParameter(param2, \"Hp\", GetCharacterParameter(param2, \"Hp\") - damage);\n    }\n    ShowEffect(\"$ef$1$ef$\", GetCharacterPosition(param2), 0);\n    PlayAudio(\"$a$55$a$\");\n}\n",
     "zCode": [
-      {
-        "v": "1"
-      },
-      {
-        "v": "empty"
-      },
-      {
-        "v": "0"
-      },
-      {
-        "v": "1"
-      },
-      {
-        "v": "25"
-      },
-      {
-        "v": "ShowTip"
-      },
       {
         "v": "14"
       },
@@ -67265,7 +67247,7 @@
         "v": "15"
       },
       {
-        "v": "162"
+        "v": "156"
       },
       {
         "v": "0"
@@ -67286,7 +67268,7 @@
         "v": "15"
       },
       {
-        "v": "53"
+        "v": "47"
       },
       {
         "v": "0"
@@ -67307,7 +67289,7 @@
         "v": "15"
       },
       {
-        "v": "53"
+        "v": "47"
       },
       {
         "v": "0"
@@ -67317,6 +67299,18 @@
       },
       {
         "v": "16"
+      },
+      {
+        "v": "49"
+      },
+      {
+        "v": "0"
+      },
+      {
+        "v": "0"
+      },
+      {
+        "v": "15"
       },
       {
         "v": "55"
@@ -67325,25 +67319,13 @@
         "v": "0"
       },
       {
-        "v": "0"
-      },
-      {
-        "v": "15"
-      },
-      {
-        "v": "61"
-      },
-      {
-        "v": "0"
-      },
-      {
         "v": "1"
       },
       {
         "v": "16"
       },
       {
-        "v": "89"
+        "v": "83"
       },
       {
         "v": "0"
@@ -67364,7 +67346,7 @@
         "v": "15"
       },
       {
-        "v": "79"
+        "v": "73"
       },
       {
         "v": "0"
@@ -67385,7 +67367,7 @@
         "v": "15"
       },
       {
-        "v": "79"
+        "v": "73"
       },
       {
         "v": "0"
@@ -67395,6 +67377,18 @@
       },
       {
         "v": "16"
+      },
+      {
+        "v": "75"
+      },
+      {
+        "v": "0"
+      },
+      {
+        "v": "0"
+      },
+      {
+        "v": "15"
       },
       {
         "v": "81"
@@ -67403,25 +67397,13 @@
         "v": "0"
       },
       {
-        "v": "0"
-      },
-      {
-        "v": "15"
-      },
-      {
-        "v": "87"
-      },
-      {
-        "v": "0"
-      },
-      {
         "v": "1"
       },
       {
         "v": "16"
       },
       {
-        "v": "89"
+        "v": "83"
       },
       {
         "v": "0"
@@ -67433,7 +67415,7 @@
         "v": "15"
       },
       {
-        "v": "142"
+        "v": "136"
       },
       {
         "v": "14"
@@ -67514,7 +67496,7 @@
         "v": "15"
       },
       {
-        "v": "123"
+        "v": "117"
       },
       {
         "v": "0"
@@ -67651,10 +67633,28 @@
     ],
     "zCodeMap": [
       {
-        "v": 8
+        "v": 31
       },
       {
-        "v": 8
+        "v": 31
+      },
+      {
+        "v": 39
+      },
+      {
+        "v": 39
+      },
+      {
+        "v": 7
+      },
+      {
+        "v": 7
+      },
+      {
+        "v": 7
+      },
+      {
+        "v": 7
       },
       {
         "v": 0
@@ -67663,442 +67663,424 @@
         "v": 0
       },
       {
-        "v": 0
+        "v": 5
       },
       {
-        "v": 0
+        "v": 85
       },
       {
-        "v": 49
+        "v": 85
       },
       {
-        "v": 49
+        "v": 93
       },
       {
-        "v": 57
+        "v": 93
       },
       {
-        "v": 57
+        "v": 63
       },
       {
-        "v": 25
+        "v": 63
       },
       {
-        "v": 25
+        "v": 63
       },
       {
-        "v": 25
+        "v": 63
       },
       {
-        "v": 25
+        "v": 50
       },
       {
-        "v": 18
+        "v": 50
       },
       {
-        "v": 18
+        "v": 61
       },
       {
-        "v": 23
+        "v": 114
       },
       {
-        "v": 103
+        "v": 114
       },
       {
-        "v": 103
+        "v": 106
+      },
+      {
+        "v": 106
       },
       {
         "v": 111
       },
       {
-        "v": 111
+        "v": 102
       },
       {
-        "v": 81
+        "v": 102
       },
       {
-        "v": 81
+        "v": 144
       },
       {
-        "v": 81
+        "v": 144
       },
       {
-        "v": 81
+        "v": 136
       },
       {
-        "v": 68
+        "v": 136
       },
       {
-        "v": 68
+        "v": 141
       },
       {
-        "v": 79
+        "v": 146
       },
       {
-        "v": 132
+        "v": 146
       },
       {
-        "v": 132
+        "v": 163
       },
       {
-        "v": 124
+        "v": 163
       },
       {
-        "v": 124
+        "v": 149
       },
       {
-        "v": 129
+        "v": 149
       },
       {
-        "v": 120
+        "v": 160
       },
       {
-        "v": 120
+        "v": 146
       },
       {
-        "v": 162
+        "v": 146
       },
       {
-        "v": 162
+        "v": 146
       },
       {
-        "v": 154
+        "v": 146
       },
       {
-        "v": 154
+        "v": 146
       },
       {
-        "v": 159
+        "v": 146
       },
       {
-        "v": 164
+        "v": 146
       },
       {
-        "v": 164
+        "v": 146
       },
       {
-        "v": 181
+        "v": 165
       },
       {
-        "v": 181
+        "v": 165
       },
       {
-        "v": 167
+        "v": 165
       },
       {
-        "v": 167
+        "v": 165
+      },
+      {
+        "v": 165
+      },
+      {
+        "v": 165
+      },
+      {
+        "v": 176
+      },
+      {
+        "v": 176
+      },
+      {
+        "v": 168
+      },
+      {
+        "v": 168
+      },
+      {
+        "v": 173
       },
       {
         "v": 178
       },
       {
-        "v": 164
+        "v": 178
       },
       {
-        "v": 164
+        "v": 195
       },
       {
-        "v": 164
+        "v": 195
       },
       {
-        "v": 164
+        "v": 181
       },
       {
-        "v": 164
+        "v": 181
       },
       {
-        "v": 164
+        "v": 192
       },
       {
-        "v": 164
+        "v": 178
       },
       {
-        "v": 164
+        "v": 178
       },
       {
-        "v": 183
+        "v": 178
       },
       {
-        "v": 183
+        "v": 178
       },
       {
-        "v": 183
+        "v": 178
       },
       {
-        "v": 183
+        "v": 178
       },
       {
-        "v": 183
+        "v": 178
       },
       {
-        "v": 183
+        "v": 178
       },
       {
-        "v": 194
+        "v": 165
       },
       {
-        "v": 194
+        "v": 165
       },
       {
-        "v": 186
+        "v": 165
       },
       {
-        "v": 186
+        "v": 165
       },
       {
-        "v": 191
+        "v": 165
       },
       {
-        "v": 196
+        "v": 165
       },
       {
-        "v": 196
+        "v": 165
       },
       {
-        "v": 213
+        "v": 165
       },
       {
-        "v": 213
+        "v": 132
       },
       {
-        "v": 199
+        "v": 132
       },
       {
-        "v": 199
+        "v": 283
       },
       {
-        "v": 210
+        "v": 283
       },
       {
-        "v": 196
+        "v": 291
       },
       {
-        "v": 196
+        "v": 291
       },
       {
-        "v": 196
+        "v": 261
       },
       {
-        "v": 196
+        "v": 261
       },
       {
-        "v": 196
+        "v": 261
       },
       {
-        "v": 196
+        "v": 261
       },
       {
-        "v": 196
+        "v": 245
       },
       {
-        "v": 196
+        "v": 245
       },
       {
-        "v": 183
+        "v": 253
       },
       {
-        "v": 183
+        "v": 253
       },
       {
-        "v": 183
+        "v": 221
       },
       {
-        "v": 183
+        "v": 221
       },
       {
-        "v": 183
+        "v": 221
       },
       {
-        "v": 183
+        "v": 221
       },
       {
-        "v": 183
+        "v": 259
       },
       {
-        "v": 183
+        "v": 212
       },
       {
-        "v": 150
+        "v": 212
       },
       {
-        "v": 150
+        "v": 219
       },
       {
-        "v": 301
+        "v": 319
       },
       {
-        "v": 301
+        "v": 319
       },
       {
-        "v": 309
+        "v": 310
       },
       {
-        "v": 309
+        "v": 310
       },
       {
-        "v": 279
+        "v": 317
       },
       {
-        "v": 279
+        "v": 306
       },
       {
-        "v": 279
+        "v": 306
       },
       {
-        "v": 279
+        "v": 353
       },
       {
-        "v": 263
+        "v": 353
       },
       {
-        "v": 263
+        "v": 344
       },
       {
-        "v": 271
+        "v": 344
       },
       {
-        "v": 271
+        "v": 351
       },
       {
-        "v": 239
+        "v": 396
       },
       {
-        "v": 239
+        "v": 396
       },
       {
-        "v": 239
+        "v": 404
       },
       {
-        "v": 239
+        "v": 404
       },
       {
-        "v": 277
+        "v": 448
       },
       {
-        "v": 230
+        "v": 448
       },
       {
-        "v": 230
+        "v": 432
       },
       {
-        "v": 237
+        "v": 432
       },
       {
-        "v": 337
+        "v": 440
       },
       {
-        "v": 337
+        "v": 440
       },
       {
-        "v": 328
+        "v": 410
       },
       {
-        "v": 328
+        "v": 410
       },
       {
-        "v": 335
+        "v": 410
       },
       {
-        "v": 324
+        "v": 410
       },
       {
-        "v": 324
+        "v": 446
       },
       {
-        "v": 371
+        "v": 374
       },
       {
-        "v": 371
+        "v": 374
       },
       {
-        "v": 362
+        "v": 374
       },
       {
-        "v": 362
+        "v": 374
       },
       {
-        "v": 369
+        "v": 478
       },
       {
-        "v": 414
+        "v": 478
       },
       {
-        "v": 414
+        "v": 512
       },
       {
-        "v": 422
+        "v": 512
       },
       {
-        "v": 422
+        "v": 491
       },
       {
-        "v": 466
+        "v": 491
       },
       {
-        "v": 466
+        "v": 491
       },
       {
-        "v": 450
+        "v": 491
       },
       {
-        "v": 450
+        "v": 521
       },
       {
-        "v": 458
+        "v": 521
       },
       {
-        "v": 458
+        "v": 467
       },
       {
-        "v": 428
+        "v": 467
       },
       {
-        "v": 428
+        "v": 467
       },
       {
-        "v": 428
-      },
-      {
-        "v": 428
-      },
-      {
-        "v": 464
-      },
-      {
-        "v": 392
-      },
-      {
-        "v": 392
-      },
-      {
-        "v": 392
-      },
-      {
-        "v": 392
-      },
-      {
-        "v": 496
-      },
-      {
-        "v": 496
-      },
-      {
-        "v": 530
-      },
-      {
-        "v": 530
-      },
-      {
-        "v": 509
-      },
-      {
-        "v": 509
-      },
-      {
-        "v": 509
-      },
-      {
-        "v": 509
+        "v": 467
       },
       {
         "v": 539
@@ -68107,34 +68089,16 @@
         "v": 539
       },
       {
-        "v": 485
+        "v": 529
       },
       {
-        "v": 485
+        "v": 529
       },
       {
-        "v": 485
+        "v": 529
       },
       {
-        "v": 485
-      },
-      {
-        "v": 557
-      },
-      {
-        "v": 557
-      },
-      {
-        "v": 547
-      },
-      {
-        "v": 547
-      },
-      {
-        "v": 547
-      },
-      {
-        "v": 547
+        "v": 529
       }
     ],
     "paramCount": 2,

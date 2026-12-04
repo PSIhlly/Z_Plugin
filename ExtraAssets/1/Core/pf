@@ -47,6 +47,9 @@
     "antiOcclusion": false,
     "lightIntensity": -1.0,
     "allowDrop": false,
-    "edgeTransition": true
+    "edgeTransition": true,
+    "customText": "",
+    "adEvent": null,
+    "customButtons": []
   }
 ]

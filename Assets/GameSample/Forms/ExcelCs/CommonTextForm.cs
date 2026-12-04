@@ -388,6 +388,10 @@ namespace Form
 
                 {20102,new Data(20102,"Register Story","Adding imported story…","正在登记导入的故事…")},
 
+                {20103,new Data(20103,"ad","Ad","广告")},
+
+                {20104,new Data(20104,"settings","Settings","设置")},
+
                 };
                 _DatasHashSet=new HashSet<Data>();
                 
@@ -614,6 +618,10 @@ namespace Form
                         {"Extract package files",_DataById[20101]},
     
                         {"Register Story",_DataById[20102]},
+    
+                        {"ad",_DataById[20103]},
+    
+                        {"settings",_DataById[20104]},
     
                     
                     };

@@ -534,6 +534,7 @@ namespace PlaySceneMinimap
             public PlayerTouchOpt.UiPlayerTouchOptCtrl page_PlayerTouchOpt;
             public PlaySceneMessage.UiPlaySceneMessageCtrl page_PlaySceneMessage;
             public PlaySceneMission.UiPlaySceneMissionCtrl page_PlaySceneMission;
+            public GameObject go_customTextArea;
             public GameObject go_eStick;
             public UiStickCtrl model_eStick;
             public GameObject go_qStick;
@@ -541,6 +542,7 @@ namespace PlaySceneMinimap
             public GameObject go_noScene;
             public PlaySceneMinimap.UiPlaySceneMinimapCtrl page_PlaySceneMinimap;
             public GameObject go_menu;
+            public Txt txt_custom;
             public UiParamShowCtrl model_ParamShow;
             public GameObject go_teamer;
             public UiTeamerCtrl sub_teamer;
@@ -557,23 +559,25 @@ namespace PlaySceneMinimap
             page_PlayerTouchOpt = (PlayerTouchOpt.UiPlayerTouchOptCtrl) uiHolder.elementTrsLst[0].GetComponent<UiHolder>().ctrl;
             page_PlaySceneMessage = (PlaySceneMessage.UiPlaySceneMessageCtrl) uiHolder.elementTrsLst[1].GetComponent<UiHolder>().ctrl;
             page_PlaySceneMission = (PlaySceneMission.UiPlaySceneMissionCtrl) uiHolder.elementTrsLst[2].GetComponent<UiHolder>().ctrl;
-            go_eStick = uiHolder.elementTrsLst[3].gameObject;
-            model_eStick = (UiStickCtrl) uiHolder.elementTrsLst[4].GetComponent<UiHolder>().ctrl;
-            go_qStick = uiHolder.elementTrsLst[5].gameObject;
-            model_qStick = (UiStickCtrl) uiHolder.elementTrsLst[6].GetComponent<UiHolder>().ctrl;
-            go_noScene = uiHolder.elementTrsLst[7].gameObject;
-            page_PlaySceneMinimap = (PlaySceneMinimap.UiPlaySceneMinimapCtrl) uiHolder.elementTrsLst[8].GetComponent<UiHolder>().ctrl;
-            go_menu = uiHolder.elementTrsLst[9].gameObject;
-            model_ParamShow = (UiParamShowCtrl) uiHolder.elementTrsLst[10].GetComponent<UiHolder>().ctrl;
-            go_teamer = uiHolder.elementTrsLst[11].gameObject;
-            sub_teamer = (UiTeamerCtrl) uiHolder.elementTrsLst[12].GetComponent<UiHolder>().ctrl;
-            go_func = uiHolder.elementTrsLst[13].gameObject;
-            go_action = uiHolder.elementTrsLst[14].gameObject;
-            sub_action = (UiActionCtrl) uiHolder.elementTrsLst[15].GetComponent<UiHolder>().ctrl;
-            btn_menu = uiHolder.elementTrsLst[16].GetComponent<Btn>();
-            btn_dataBackpack = uiHolder.elementTrsLst[17].GetComponent<Btn>();
-            btn_dataCharacter = uiHolder.elementTrsLst[18].GetComponent<Btn>();
-            btn_dataTeam = uiHolder.elementTrsLst[19].GetComponent<Btn>();
+            go_customTextArea = uiHolder.elementTrsLst[3].gameObject;
+            go_eStick = uiHolder.elementTrsLst[4].gameObject;
+            model_eStick = (UiStickCtrl) uiHolder.elementTrsLst[5].GetComponent<UiHolder>().ctrl;
+            go_qStick = uiHolder.elementTrsLst[6].gameObject;
+            model_qStick = (UiStickCtrl) uiHolder.elementTrsLst[7].GetComponent<UiHolder>().ctrl;
+            go_noScene = uiHolder.elementTrsLst[8].gameObject;
+            page_PlaySceneMinimap = (PlaySceneMinimap.UiPlaySceneMinimapCtrl) uiHolder.elementTrsLst[9].GetComponent<UiHolder>().ctrl;
+            go_menu = uiHolder.elementTrsLst[10].gameObject;
+            txt_custom = uiHolder.elementTrsLst[11].GetComponent<Txt>();
+            model_ParamShow = (UiParamShowCtrl) uiHolder.elementTrsLst[12].GetComponent<UiHolder>().ctrl;
+            go_teamer = uiHolder.elementTrsLst[13].gameObject;
+            sub_teamer = (UiTeamerCtrl) uiHolder.elementTrsLst[14].GetComponent<UiHolder>().ctrl;
+            go_func = uiHolder.elementTrsLst[15].gameObject;
+            go_action = uiHolder.elementTrsLst[16].gameObject;
+            sub_action = (UiActionCtrl) uiHolder.elementTrsLst[17].GetComponent<UiHolder>().ctrl;
+            btn_menu = uiHolder.elementTrsLst[18].GetComponent<Btn>();
+            btn_dataBackpack = uiHolder.elementTrsLst[19].GetComponent<Btn>();
+            btn_dataCharacter = uiHolder.elementTrsLst[20].GetComponent<Btn>();
+            btn_dataTeam = uiHolder.elementTrsLst[21].GetComponent<Btn>();
         }
 
     }

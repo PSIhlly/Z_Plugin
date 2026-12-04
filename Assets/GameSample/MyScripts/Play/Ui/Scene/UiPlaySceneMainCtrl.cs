@@ -207,6 +207,33 @@ namespace Ui.PlaySceneMain
                 view.page_PlaySceneMission.RefreshDistance();
         }
 
+        private static ProgressForm.Data GetCurrentProgress()
+        {
+            var gameManager = GameManager.instance;
+            return gameManager == null ? null : gameManager.curProgress;
+        }
+
+        private void OnCustomTextChanged(ProgressForm.Data data, string oldValue, string newValue)
+        {
+            if (!active || data == null || !ReferenceEquals(data, GetCurrentProgress()))
+                return;
+            RefreshCustomText(newValue);
+        }
+
+        private void OnProgressAdded(ProgressForm.Data data)
+        {
+            if (!active || data == null || !ReferenceEquals(data, GetCurrentProgress()))
+                return;
+            RefreshCustomText(data.customText);
+        }
+
+        private void RefreshCustomText(string text)
+        {
+            string content = text ?? string.Empty;
+            view.txt_custom.text = content;
+            view.go_customTextArea.SetActive(!string.IsNullOrEmpty(content));
+        }
+
         public override void OnShow()
         {
             actionUnitUids.Clear();
@@ -215,7 +242,11 @@ namespace Ui.PlaySceneMain
             this.Register<SceneActionEvent>();
             this.Register<MissionEvent>();
             this.Register<StoryLifeEvent>();
-            
+            ProgressForm.changeCustomtextAction -= OnCustomTextChanged;
+            ProgressForm.changeCustomtextAction += OnCustomTextChanged;
+            ProgressForm.addAction -= OnProgressAdded;
+            ProgressForm.addAction += OnProgressAdded;
+
             Refresh();
         }
         public override void OnHide()
@@ -225,6 +256,8 @@ namespace Ui.PlaySceneMain
             this.Unregister<SceneActionEvent>();
             this.Unregister<MissionEvent>();
             this.Unregister<StoryLifeEvent>();
+            ProgressForm.changeCustomtextAction -= OnCustomTextChanged;
+            ProgressForm.addAction -= OnProgressAdded;
         }
 
 
@@ -292,6 +325,7 @@ namespace Ui.PlaySceneMain
 
             view.page_PlaySceneMinimap.Refresh();
             view.page_PlaySceneMission.Refresh();
+            RefreshCustomText(GetCurrentProgress()?.customText);
         }
 
         public void OnEvent(SceneActionEvent evt)

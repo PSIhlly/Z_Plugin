@@ -108,6 +108,12 @@ public static readonly int autoUidCnt=100;
                 
         public static Action<Data,bool,bool> changeEdgetransitionAction;
                 
+        public static Action<Data,string,string> changeCustomtextAction;
+                
+        public static Action<Data,EventTriggerForm.Data,EventTriggerForm.Data> changeAdeventAction;
+                
+        public static Action<Data,List<(string,EventTriggerForm.Data)>,List<(string,EventTriggerForm.Data)>> changeCustombuttonsAction;
+                
 
 
         public partial class Data
@@ -635,7 +641,61 @@ public static readonly int autoUidCnt=100;
                  
                      }
                     
-            public Data(int uid,float seconds,int sceneId,Vector3 pos,int characterUid,List<int> bag,List<int> team,List<int> teamActive,Dictionary<string,string> uiStyleImageName,CameraMode cameraMode,ClipForm.Data dialogCache,int blockProgramUid,EditorStyle editorStyle,bool enableEquip,bool enableSkill,bool enableFreeChangeActiveTeamer,bool enableFreeChangeSkill,bool enableMinimap,bool enableLargeMap,bool enableMission,int largeMap,int curMissionId,(int,Vector3) targetScene,bool banSceneChange,EventState eventState,bool antiOcclusion,float lightIntensity,bool allowDrop,bool edgeTransition)
+                    private string  _customText;
+                    /// <summary>
+                    ///自定义文本：由事件Cmd SetCustomText 设置，同步显示在 PlaySceneMain 的 txt_custom，为空时隐藏 go_customTextArea
+                    ///</summary>
+                    public string  customText{
+                                get{return _customText;}
+ set{
+
+                    if(_DataByUid!=null&&_DatasHashSet.Contains(this))
+                    {
+                       ChangeCustomtext(this,_customText,value); 
+                    }
+        
+                _customText = value;
+                }
+                 
+                     }
+                    
+                    private EventTriggerForm.Data  _adEvent;
+                    /// <summary>
+                    ///广告事件：在 PlaySceneMenu 点击 btn_ad 时执行的事件，为空时隐藏 go_itemSmall0Sta_ad
+                    ///</summary>
+                    public EventTriggerForm.Data  adEvent{
+                                get{return _adEvent;}
+ set{
+
+                    if(_DataByUid!=null&&_DatasHashSet.Contains(this))
+                    {
+                       ChangeAdevent(this,_adEvent,value); 
+                    }
+        
+                _adEvent = value;
+                }
+                 
+                     }
+                    
+                    private List<(string,EventTriggerForm.Data)>  _customButtons;
+                    /// <summary>
+                    ///自定义菜单按钮列表：(按钮名称, 对应触发事件)，显示在 PlaySceneMenu 的 go_customButtons 中，为空时隐藏 go_itemSmall0Sta_customButtons
+                    ///</summary>
+                    public List<(string,EventTriggerForm.Data)>  customButtons{
+                                get{return _customButtons;}
+ set{
+
+                    if(_DataByUid!=null&&_DatasHashSet.Contains(this))
+                    {
+                       ChangeCustombuttons(this,_customButtons,value); 
+                    }
+        
+                _customButtons = value;
+                }
+                 
+                     }
+                    
+            public Data(int uid,float seconds,int sceneId,Vector3 pos,int characterUid,List<int> bag,List<int> team,List<int> teamActive,Dictionary<string,string> uiStyleImageName,CameraMode cameraMode,ClipForm.Data dialogCache,int blockProgramUid,EditorStyle editorStyle,bool enableEquip,bool enableSkill,bool enableFreeChangeActiveTeamer,bool enableFreeChangeSkill,bool enableMinimap,bool enableLargeMap,bool enableMission,int largeMap,int curMissionId,(int,Vector3) targetScene,bool banSceneChange,EventState eventState,bool antiOcclusion,float lightIntensity,bool allowDrop,bool edgeTransition,string customText = default,EventTriggerForm.Data adEvent = default,List<(string,EventTriggerForm.Data)> customButtons = default)
             {
 
              this.uid = uid;
@@ -667,6 +727,9 @@ public static readonly int autoUidCnt=100;
              this.lightIntensity = lightIntensity;
              this.allowDrop = allowDrop;
              this.edgeTransition = edgeTransition;
+             this.customText = customText;
+             this.adEvent = adEvent;
+             this.customButtons = customButtons;
 
             }
             public void Reset(Data data)
@@ -701,13 +764,16 @@ public static readonly int autoUidCnt=100;
              this.lightIntensity = data.lightIntensity;
              this.allowDrop = data.allowDrop;
              this.edgeTransition = data.edgeTransition;
+             this.customText = data.customText;
+             this.adEvent = data.adEvent;
+             this.customButtons = data.customButtons;
             }
 
                 public Data Copy(bool sameId = true)
                 {
                     using (DataCopyGuard.Enter(this))
                     {
-        var copy = new Data(sameId? uid:uidChain.GetId(),seconds,sceneId,pos,characterUid,bag==null?new List<int>():new List<int>(bag),team==null?new List<int>():new List<int>(team),teamActive==null?new List<int>():new List<int>(teamActive),uiStyleImageName==null?new Dictionary<string,string>():new Dictionary<string,string>(uiStyleImageName),cameraMode,dialogCache?.Copy(),blockProgramUid,editorStyle,enableEquip,enableSkill,enableFreeChangeActiveTeamer,enableFreeChangeSkill,enableMinimap,enableLargeMap,enableMission,largeMap,curMissionId,targetScene,banSceneChange,eventState,antiOcclusion,lightIntensity,allowDrop,edgeTransition);
+        var copy = new Data(sameId? uid:uidChain.GetId(),seconds,sceneId,pos,characterUid,bag==null?new List<int>():new List<int>(bag),team==null?new List<int>():new List<int>(team),teamActive==null?new List<int>():new List<int>(teamActive),uiStyleImageName==null?new Dictionary<string,string>():new Dictionary<string,string>(uiStyleImageName),cameraMode,dialogCache?.Copy(),blockProgramUid,editorStyle,enableEquip,enableSkill,enableFreeChangeActiveTeamer,enableFreeChangeSkill,enableMinimap,enableLargeMap,enableMission,largeMap,curMissionId,targetScene,banSceneChange,eventState,antiOcclusion,lightIntensity,allowDrop,edgeTransition,customText,adEvent?.Copy(),customButtons==null?new List<(string,EventTriggerForm.Data)>():CopyCollection0(customButtons));
                         CopyRuntimeStateTo(copy);
                         return copy;
                     }
@@ -719,6 +785,13 @@ public static readonly int autoUidCnt=100;
             }
             partial void OnCopy(Data copy);
 
+            private static List<(string,EventTriggerForm.Data)> CopyCollection0(List<(string,EventTriggerForm.Data)> source)
+            {
+                var result = new List<(string,EventTriggerForm.Data)>(source.Count);
+                foreach (var item in source) result.Add((item.Item1,item.Item2?.Copy()));
+                return result;
+            }
+
             
             public virtual  void BeforeGet()
             {
@@ -727,7 +800,7 @@ public static readonly int autoUidCnt=100;
             }
         }
 
-                   private static Data _defaultData=new Data(0,0f,0,Vector3.zero,0,null,null,null,new Dictionary<string,string>(){},CameraMode.Overhead,ClipForm.defaultData,0,EditorStyle.Avg,false,false,false,false,false,false,false,0,0,(0,Vector3.zero),false,default,false,-1f,true,true);
+                   private static Data _defaultData=new Data(0,0f,0,Vector3.zero,0,null,null,null,new Dictionary<string,string>(){},CameraMode.Overhead,ClipForm.defaultData,0,EditorStyle.Avg,false,false,false,false,false,false,false,0,0,(0,Vector3.zero),false,default,false,-1f,true,true,"",null,null);
                    public static Data defaultData=>_defaultData.Copy();
 
 
@@ -857,7 +930,13 @@ foreach(var k in _DataByUid.Keys){ uidChain.PopId(k); }
 
                 jo.SelectToken("allowDrop")==null?defaultData.allowDrop:jo.Get<bool>("allowDrop"),
 
-                jo.SelectToken("edgeTransition")==null?defaultData.edgeTransition:jo.Get<bool>("edgeTransition")
+                jo.SelectToken("edgeTransition")==null?defaultData.edgeTransition:jo.Get<bool>("edgeTransition"),
+
+                jo.SelectToken("customText")==null?defaultData.customText:jo.Get<string>("customText"),
+
+                jo.SelectToken("adEvent")==null?defaultData.adEvent:jo.Get<EventTriggerForm.Data>("adEvent"),
+
+                jo.SelectToken("customButtons")==null?defaultData.customButtons:jo.Get<List<(string,EventTriggerForm.Data)>>("customButtons")
                     );
 
             return data;
@@ -927,6 +1006,12 @@ foreach(var k in _DataByUid.Keys){ uidChain.PopId(k); }
             jo.Set<bool>("allowDrop",data.allowDrop);
 
             jo.Set<bool>("edgeTransition",data.edgeTransition);
+
+            jo.Set<string>("customText",data.customText);
+
+            jo.Set<EventTriggerForm.Data>("adEvent",data.adEvent);
+
+            jo.Set<List<(string,EventTriggerForm.Data)>>("customButtons",data.customButtons);
 
             return jo;
         }
@@ -1298,6 +1383,36 @@ foreach(var k in _DataByUid.Keys){ uidChain.PopId(k); }
                 {
 
                 changeEdgetransitionAction?.Invoke(data,oldV,newV);
+                }
+                    
+            }
+            
+            public static void ChangeCustomtext(Data superData,string oldV,string newV)
+            {
+                if(superData is Data data)
+                {
+
+                changeCustomtextAction?.Invoke(data,oldV,newV);
+                }
+                    
+            }
+            
+            public static void ChangeAdevent(Data superData,EventTriggerForm.Data oldV,EventTriggerForm.Data newV)
+            {
+                if(superData is Data data)
+                {
+
+                changeAdeventAction?.Invoke(data,oldV,newV);
+                }
+                    
+            }
+            
+            public static void ChangeCustombuttons(Data superData,List<(string,EventTriggerForm.Data)> oldV,List<(string,EventTriggerForm.Data)> newV)
+            {
+                if(superData is Data data)
+                {
+
+                changeCustombuttonsAction?.Invoke(data,oldV,newV);
                 }
                     
             }

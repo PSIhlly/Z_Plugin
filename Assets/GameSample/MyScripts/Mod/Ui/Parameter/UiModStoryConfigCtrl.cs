@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Z_Ui;
 using Z_Ui.Base;
 using Z_Texture;
 using UnityEngine;
@@ -15,6 +16,7 @@ using Z_Ui.Notify;
 using System.Runtime.InteropServices.ComTypes;
 using Z_Map;
 using Z_DesignStyle;
+using Ui.ModStoryEventTriggerWindow;
 
 namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
 {
@@ -29,10 +31,11 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
         public int selActiveTeamerUid;
         public int selItemUid;
     }
-    public partial class UiModStoryConfigCtrl
+    public partial class UiModStoryConfigCtrl : IZ_Listener<EventModifyEvent>
     {
         UiScrViewContainer<UiTeamerCtrl> teamCon;
         UiScrViewContainer<UiActiveTeamerCtrl> activeTeamCon;
+        UiScrViewContainer<UiButtonCtrl> buttonCon;
         UiScrViewContainer<UiItemCtrl> bagCon;
 
         public override void OnCreate()
@@ -151,23 +154,71 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
                 model.selItemUid = 0;
                 Refresh();
             });
+            view.btn_onAdEvent.onClick.AddListener(() =>
+            {
+                var progress = GameManager.instance.curProgress;
+                if (progress == null)
+                    return;
+
+                UiManager.instance.ShowUi<UiModStoryEventTriggerWindowCtrl>(new UiModStoryEventTriggerWindowParam()
+                {
+                    trigger = progress.adEvent ?? GameEventController.CreateTrigger("adEvent"),
+                    getTrigger = () => progress.adEvent ?? GameEventController.CreateTrigger("adEvent"),
+                    changeTrigger = (mutate) =>
+                    {
+                        if (progress.adEvent == null)
+                            progress.adEvent = GameEventController.CreateTrigger("adEvent");
+                        mutate(progress.adEvent);
+                        if (progress.adEvent.evt == null || progress.adEvent.evt.Count == 0)
+                            progress.adEvent = null;
+                    },
+                    canDeleteTrigger = () => progress.adEvent != null,
+                    deleteTrigger = () =>
+                    {
+                        progress.adEvent = null;
+                    },
+                    isValid = () => active && ReferenceEquals(GameManager.instance.curProgress, progress)
+                });
+            });
 
             teamCon = new UiScrViewContainer<UiTeamerCtrl>(this, view.go_teamer, view.scr_teamers);
             activeTeamCon = new UiScrViewContainer<UiActiveTeamerCtrl>(this, view.go_activeTeamer, view.scr_activeTeamers);
+            buttonCon = new UiScrViewContainer<UiButtonCtrl>(this, view.go_button, view.scr_settingButtons);
             bagCon = new UiScrViewContainer<UiItemCtrl>(this, view.go_item, view.scr_items);
 
         }
         public override void OnShow()
         {
-
+            this.Unregister<EventModifyEvent>();
+            this.Register<EventModifyEvent>();
             Refresh();
+        }
+        public override void OnHide()
+        {
+            this.Unregister<EventModifyEvent>();
+        }
+        public void OnEvent(EventModifyEvent evt)
+        {
+            if (active)
+                Refresh();
+        }
+
+        internal static string FormatTriggerSummary(EventTriggerForm.Data trigger)
+        {
+            var evt = trigger?.evt;
+            if (evt == null || evt.Count == 0)
+                return $"{EventProgramDataForm.defaultData.name}(0)";
+            return $"{EventProgramDataForm.DataByUid.GetDv(evt[0], EventProgramDataForm.defaultData).name}({evt.Count})";
         }
 
         public void Refresh()
         {
+            var progress = GameManager.instance.curProgress;
+            if (progress == null)
+                return;
 
             teamCon.Clear();
-            foreach (var uid in GameManager.instance.curProgress.team.OrderBy(u => u))
+            foreach (var uid in progress.team.OrderBy(u => u))
             {
                 teamCon.Add(new UiTeamerParam() { uid = uid });
             }
@@ -175,36 +226,48 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
             teamCon.Refresh();
 
             activeTeamCon.Clear();
-            foreach (var uid in GameManager.instance.curProgress.teamActive.OrderBy(u => u))
+            foreach (var uid in progress.teamActive.OrderBy(u => u))
             {
                 activeTeamCon.Add(new UiActiveTeamerParam() { uid = uid });
             }
             activeTeamCon.Add(new UiActiveTeamerParam() { uid = 0 });
             activeTeamCon.Refresh();
 
+            buttonCon.Clear();
+            if (progress.customButtons != null)
+            {
+                for (int i = 0; i < progress.customButtons.Count; i++)
+                {
+                    buttonCon.Add(new UiButtonParam() { index = i });
+                }
+            }
+            buttonCon.Add(new UiButtonParam() { index = -1 });
+            buttonCon.Refresh();
+
             bagCon.Clear();
-            foreach (var uid in GameManager.instance.curProgress.bag.OrderBy(u => u))
+            foreach (var uid in progress.bag.OrderBy(u => u))
             {
                 bagCon.Add(new UiItemParam() { uid = uid });
             }
             bagCon.Add(new UiItemParam() { uid = 0 });
             bagCon.Refresh();
 
-            view.txt_mainCharacter.text = CharacterProductForm.DataByUid.GetDv(GameManager.instance.curProgress.characterUid, null)?.name ?? string.Empty;
-            view.txt_perspective.text = TextManager.instance.GetTxt(GameManager.instance.curProgress.cameraMode.ToString());
+            view.txt_mainCharacter.text = CharacterProductForm.DataByUid.GetDv(progress.characterUid, null)?.name ?? string.Empty;
+            view.txt_perspective.text = TextManager.instance.GetTxt(progress.cameraMode.ToString());
+            view.txt_onAdEvent.text = FormatTriggerSummary(progress.adEvent);
 
             view.go_teamerExist.SetActive(model.selTeamerUid != 0);
             view.go_activeTeamerExist.SetActive(model.selActiveTeamerUid != 0);
             view.go_itemExist.SetActive(model.selItemUid != 0);
 
-            view.sta_equip.ChangeState(GameManager.instance.curProgress.enableEquip ? 1 : 0);
-            view.sta_skill.ChangeState(GameManager.instance.curProgress.enableSkill ? 1 : 0);
-            view.sta_minimap.ChangeState(GameManager.instance.curProgress.enableMinimap ? 1 : 0);
-            view.sta_largeMap.ChangeState(GameManager.instance.curProgress.enableLargeMap ? 1 : 0);
-            view.sta_mission.ChangeState(GameManager.instance.curProgress.enableMission ? 1 : 0);
-            view.sta_antiOcclusion.ChangeState(GameManager.instance.curProgress.antiOcclusion ? 1 : 0);
-            view.sta_allowDrop.ChangeState(GameManager.instance.curProgress.allowDrop ? 1 : 0);
-            view.sta_edgeTransition.ChangeState(GameManager.instance.curProgress.edgeTransition ? 1 : 0);
+            view.sta_equip.ChangeState(progress.enableEquip ? 1 : 0);
+            view.sta_skill.ChangeState(progress.enableSkill ? 1 : 0);
+            view.sta_minimap.ChangeState(progress.enableMinimap ? 1 : 0);
+            view.sta_largeMap.ChangeState(progress.enableLargeMap ? 1 : 0);
+            view.sta_mission.ChangeState(progress.enableMission ? 1 : 0);
+            view.sta_antiOcclusion.ChangeState(progress.antiOcclusion ? 1 : 0);
+            view.sta_allowDrop.ChangeState(progress.allowDrop ? 1 : 0);
+            view.sta_edgeTransition.ChangeState(progress.edgeTransition ? 1 : 0);
         }
     }
 
@@ -316,6 +379,96 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
                 {
                     view.txt_.text = data.name;
                     view.img_.BindTexData(TexAssetForm.DataById[data.avatarTex]);
+                }
+            }
+        }
+    }
+
+    public partial class UiButtonParam
+    {
+        public int index;
+    }
+    public partial class UiButtonModel
+    {
+        public int index;
+    }
+    public partial class UiButtonCtrl
+    {
+        public override void OnCreate()
+        {
+            view.btn_new.onClick.AddListener(() =>
+            {
+                var progress = GameManager.instance.curProgress;
+                if (progress == null)
+                    return;
+                if (progress.customButtons == null)
+                    progress.customButtons = new List<(string, EventTriggerForm.Data)>();
+                progress.customButtons.Add((string.Empty, GameEventController.CreateTrigger("trigger")));
+                parent.Refresh();
+            });
+            view.ipt_.onFinishInput += (s) =>
+            {
+                var progress = GameManager.instance.curProgress;
+                if (progress?.customButtons == null || model.index < 0 || model.index >= progress.customButtons.Count)
+                    return;
+                var entry = progress.customButtons[model.index];
+                progress.customButtons[model.index] = (s ?? string.Empty, entry.Item2);
+            };
+            view.btn_onAdEvent.onClick.AddListener(() =>
+            {
+                var progress = GameManager.instance.curProgress;
+                if (progress?.customButtons == null || model.index < 0 || model.index >= progress.customButtons.Count)
+                    return;
+                var entry = progress.customButtons[model.index];
+                var trigger = entry.Item2;
+                if (trigger == null)
+                {
+                    trigger = GameEventController.CreateTrigger("trigger");
+                    progress.customButtons[model.index] = (entry.Item1, trigger);
+                }
+
+                UiManager.instance.ShowUi<UiModStoryEventTriggerWindowCtrl>(new UiModStoryEventTriggerWindowParam()
+                {
+                    trigger = trigger,
+                    getTrigger = () => trigger,
+                    changeTrigger = (mutate) =>
+                    {
+                        mutate(trigger);
+                    },
+                    canDeleteTrigger = () => true,
+                    deleteTrigger = () =>
+                    {
+                        if (progress.customButtons == null)
+                            return;
+                        int removeIndex = progress.customButtons.FindIndex(e => ReferenceEquals(e.Item2, trigger));
+                        if (removeIndex >= 0)
+                            progress.customButtons.RemoveAt(removeIndex);
+                    },
+                    isValid = () => parent.active
+                        && ReferenceEquals(GameManager.instance.curProgress, progress)
+                        && progress.customButtons != null
+                        && progress.customButtons.Any(e => ReferenceEquals(e.Item2, trigger))
+                });
+            });
+        }
+        public override void OnShow()
+        {
+            if (param == null)
+                return;
+            model.index = param.index;
+            Refresh();
+        }
+        public void Refresh()
+        {
+            view.sta_exist.ChangeState(model.index < 0 ? 0 : 1);
+            if (model.index >= 0)
+            {
+                var buttons = GameManager.instance.curProgress?.customButtons;
+                if (buttons != null && model.index < buttons.Count)
+                {
+                    var entry = buttons[model.index];
+                    view.ipt_.Set(entry.Item1 ?? string.Empty, onlyNotFocus: false);
+                    view.txt_onAdEvent.text = UiModStoryConfigCtrl.FormatTriggerSummary(entry.Item2);
                 }
             }
         }

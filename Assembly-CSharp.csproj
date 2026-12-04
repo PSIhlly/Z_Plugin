@@ -296,6 +296,7 @@
     <Compile Include="Assets\GameSample\Forms\ExcelCs\MapPrefabForm.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Main\Event\GameEventSceneTriggerController.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Main\Event\Cmd\CharacterCmd.cs" />
+    <Compile Include="Assets\GameSample\MyScripts\Main\Event\Cmd\Ui\SetCustomTextCmd.cs" />
     <Compile Include="Assets\GameSample\Forms\ExcelCs\ImageUiItemForm.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Main\Event\Cmd\Ui\ShowTeamerSelectCmd.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Mod\Ui\MapObject\UiModStoryMapObjectObjectAppearanceCtrl.cs" />

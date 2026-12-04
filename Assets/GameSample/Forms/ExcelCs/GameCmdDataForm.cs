@@ -526,6 +526,8 @@ namespace Form
 
                 {100136,new Data(100136,"GenerateCharacter",new List<string>(){"character","pos",},new List<string>(){"character","vector",},new List<string>(){"new Character",},new List<string>(){"character",},"character {0}: Generate at coordinates ({1}):","GenerateCharacter(\"empty\",NewVector(0,0,0))",10011,EditorStyle.Rpg,"newCharacter = ")},
 
+                {100137,new Data(100137,"SetCustomText",new List<string>(){"content",},new List<string>(){"string",},null,new List<string>(){"void",},"Set custom text to {0}","SetCustomText(\"empty\");",10022,EditorStyle.Avg,"")},
+
                 };
                 _DatasHashSet=new HashSet<Data>();
                 
@@ -790,6 +792,8 @@ namespace Form
                         {"SelectOneTeamer",_DataByUid[100135]},
     
                         {"GenerateCharacter",_DataByUid[100136]},
+    
+                        {"SetCustomText",_DataByUid[100137]},
     
                     
                     };
@@ -1081,6 +1085,8 @@ namespace Form
                     _DatasByLabid[10022].Add(_DataByUid[100135]);
 
                     _DatasByLabid[10011].Add(_DataByUid[100136]);
+
+                    _DatasByLabid[10022].Add(_DataByUid[100137]);
 
 
             childInitAction?.Invoke();

@@ -962,6 +962,10 @@ namespace Form
 
                 {1000409,new Data(1000409,"showConditionOff","Off","关闭")},
 
+                {1000410,new Data(1000410,"SetCustomText","Set custom text","设置自定义文本")},
+
+                {1000411,new Data(1000411,"adEvent","Ad Event","广告事件")},
+
                 };
                 _DatasHashSet=new HashSet<Data>();
                 
@@ -1762,6 +1766,10 @@ namespace Form
                         {"showConditionOn",_DataById[1000408]},
     
                         {"showConditionOff",_DataById[1000409]},
+    
+                        {"SetCustomText",_DataById[1000410]},
+    
+                        {"adEvent",_DataById[1000411]},
     
                     
                     };

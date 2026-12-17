@@ -74,6 +74,43 @@ namespace Ui.DialogMain
                     break;
             }
         }
+        public override void OnUpdate()
+        {
+            if (model.prm == null || model.prm.clip == null)
+                return;
+
+            var notify = UiManager.instance.GetUi<Ui.Notify.UiNotifyCtrl>();
+            if (notify != null && notify.active && notify.model != null &&
+                (notify.model.popupInfos.Count > 0 || notify.model.inputAreaInfos.Count > 0 ||
+                 notify.model.chooseInfos.Count > 0 || notify.model.multipleChooseInfos.Count > 0))
+                return;
+
+            var history = UiManager.instance.GetUi<UiDialogHistoryCtrl>();
+            if (history != null && history.active)
+                return;
+
+            if (view.btn_back.gameObject.activeSelf)
+            {
+                if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Escape))
+                {
+                    Z_EventHelper.Invoke(new ShowTypeEvent() { showType = ShowType.Normal });
+                }
+                return;
+            }
+
+            if (Input.mouseScrollDelta.y > 0.05f && !string.IsNullOrEmpty(model.prm.clip.mainText))
+            {
+                DialogManager.instance.ShowHistory();
+                return;
+            }
+
+            if ((Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+                && model.prm.clip.mainVideo <= 0 && !string.IsNullOrEmpty(model.prm.clip.mainText))
+            {
+                Z_EventHelper.Invoke(new ClipPlayEvent() { playType = PlayType.ClipMainTextOver });
+            }
+        }
+
         public void OnEvent(ShowTypeEvent e)
         {
             SetSubShow(e.showType);

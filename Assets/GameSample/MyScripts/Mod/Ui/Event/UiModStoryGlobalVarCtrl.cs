@@ -53,8 +53,14 @@ namespace Ui.ModStory.ModStoryEvent.ModStoryGlobalVar
                 var data = model.data;
                 if (!IsRegistered(data))
                     return;
-                ModManager.instance.assetCtrl.DeleteGlobalVar(data.uid);
-                parent.Refresh();
+
+                UiConfirmHelper.ConfirmDelete(data.name, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data) || !IsRegistered(data))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteGlobalVar(data.uid);
+                    parent.Refresh();
+                });
             });
             view.ipt_name.onFinishInput += name =>
             {

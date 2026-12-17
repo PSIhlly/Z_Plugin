@@ -151,12 +151,14 @@ namespace Ui.DialogMain
                         break;
                     case PlayType.ClipMainTextOver:
 
-                        if (model.prm.clip.mainText == null && model.nowWord < model.prm.clip.mainText.Length)
+                        if (model.prm.clip.mainText != null && model.nowWord < model.prm.clip.mainText.Length)
                         {
-                            while (model.nowWord < model.prm.clip.mainText.Length)
-                            {
-                                Write();
-                            }
+                            TimeManager.instance.CancelTimer(model.wordTimer);
+                            view.txt_.text = model.prm.clip.mainText;
+                            model.nowWord = model.prm.clip.mainText.Length;
+                            model.isDisplaying = false;
+                            if (DialogManager.instance.settings.autoPlaySpeed > 0)
+                                DelayForOver(model.autoPlaydelay / DialogManager.instance.settings.autoPlaySpeed);
                         }
                         else
                         {

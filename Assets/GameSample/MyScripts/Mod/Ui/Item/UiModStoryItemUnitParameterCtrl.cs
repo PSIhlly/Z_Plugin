@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using UnityEngine.TextCore.Text;
 using Z_Code;
+using Z_Code.Form;
 using Z_DataSystem.Form;
 using Z_DesignStyle;
 using Z_String;
@@ -39,10 +40,15 @@ namespace Ui.ModStory.ModStoryItem.ModStoryItemUnit.ModStoryItemUnitParameter
         public void Refresh()
         {
 
+            if (model.data.paramDic == null)
+                model.data.paramDic = new Dictionary<string, ItemParamForm.Data>();
+            if (model.data.paramDicCharacter == null)
+                model.data.paramDicCharacter = new Dictionary<string, CharacterParamForm.Data>();
+
             argIptCon.Clear();
             foreach (var data in ItemParamForm.DataByName.Values.OrderBy(d => d.uid))
             {
-                if(!model.data.paramDic.ContainsKey(data.name))
+                if (!model.data.paramDic.ContainsKey(data.name))
                 {
                     model.data.paramDic[data.name] = data.Copy();
                 }
@@ -53,9 +59,13 @@ namespace Ui.ModStory.ModStoryItem.ModStoryItemUnit.ModStoryItemUnitParameter
             }
             foreach (var data in CharacterParamForm.DataByName.Values.OrderBy(d => d.uid))
             {
+                if (!model.data.paramDicCharacter.ContainsKey(data.name))
+                {
+                    model.data.paramDicCharacter[data.name] = data.Copy();
+                }
                 argIptCon.Add(new UiArgIptParam()
                 {
-                    data = data
+                    data = model.data.paramDicCharacter[data.name]
                 });
             }
             
@@ -79,32 +89,42 @@ namespace Ui.ModStory.ModStoryItem.ModStoryItemUnit.ModStoryItemUnitParameter
 
             view.btn_min.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.ChooseItemParam(TextManager.instance.GetTxt("choose value min parameter"), (item) =>
+                var empty = new Z_Ui.Notify.EntryItem() { content = "" };
+                Action<Z_Ui.Notify.EntryItem> onChoose = (item) =>
                 {
                     model.data.min = item.content;
                     Refresh();
-                }, new Z_Ui.Notify.EntryItem()
-                {
-                    content = ""
-                });
+                };
+                if (model.data is CharacterParamForm.Data)
+                    ModManager.instance.assetCtrl.ChooseCharacterParam(TextManager.instance.GetTxt("choose value min parameter"), onChoose, empty);
+                else
+                    ModManager.instance.assetCtrl.ChooseItemParam(TextManager.instance.GetTxt("choose value min parameter"), onChoose, empty);
             });
             view.btn_value.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.ChooseBasicCmd(model.data.GetValue(), () =>
+                var data = model.data;
+                if (data == null)
+                    return;
+                var value = data.GetValue();
+                ModManager.instance.assetCtrl.ChooseBasicCmd(value, () =>
                 {
-                    Refresh();
+                    data.v = BoxDataForm.GetJoByData(data.GetValue()).ToString();
+                    if (active && ReferenceEquals(model.data, data))
+                        Refresh();
                 });
             });
             view.btn_max.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.ChooseItemParam(TextManager.instance.GetTxt("choose value max parameter"), (item) =>
+                var empty = new Z_Ui.Notify.EntryItem() { content = "" };
+                Action<Z_Ui.Notify.EntryItem> onChoose = (item) =>
                 {
                     model.data.max = item.content;
                     Refresh();
-                }, new Z_Ui.Notify.EntryItem()
-                {
-                    content = ""
-                });
+                };
+                if (model.data is CharacterParamForm.Data)
+                    ModManager.instance.assetCtrl.ChooseCharacterParam(TextManager.instance.GetTxt("choose value max parameter"), onChoose, empty);
+                else
+                    ModManager.instance.assetCtrl.ChooseItemParam(TextManager.instance.GetTxt("choose value max parameter"), onChoose, empty);
             });
 
         }

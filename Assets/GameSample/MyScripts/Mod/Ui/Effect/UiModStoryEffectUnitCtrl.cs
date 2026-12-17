@@ -57,8 +57,18 @@ namespace Ui.ModStory.ModStoryEffect.ModStoryEffectUnit
             });
             view.btn_delete.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteEffect(parent.model.data.uid);
-                parent.SelPage(0);
+                var data = parent?.model?.data;
+                if (data == null)
+                    return;
+
+                var uid = data.uid;
+                UiConfirmHelper.ConfirmDelete(data.name, () =>
+                {
+                    if (!active || !ReferenceEquals(parent?.model?.data, data) || !EffectForm.DataByUid.ContainsKey(uid))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteEffect(uid);
+                    parent.SelPage(0);
+                });
             });
         }
         public override void OnShow()
@@ -123,8 +133,20 @@ namespace Ui.ModStory.ModStoryEffect.ModStoryEffectUnit
             });
             view.btn_delete.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteEffectClips(parent.model.data.uid,model.id);
-                parent.Refresh();
+                var data = parent?.model?.data;
+                var groupId = model.id;
+                if (data == null || groupId < 0 || groupId >= data.clips.Count)
+                    return;
+
+                var uid = data.uid;
+                UiConfirmHelper.ConfirmDelete(null, () =>
+                {
+                    if (!active || !ReferenceEquals(parent?.model?.data, data) || model.id != groupId
+                        || groupId < 0 || groupId >= data.clips.Count)
+                        return;
+                    ModManager.instance.assetCtrl.DeleteEffectClips(uid, groupId);
+                    parent.Refresh();
+                });
             });
 
             view.btn_image.onClick.AddListener(() =>
@@ -248,8 +270,24 @@ namespace Ui.ModStory.ModStoryEffect.ModStoryEffectUnit
             });
             view.btn_delete.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteEffectClip(parent.parent.model.data.uid,parent.model.id,model.id);
-                parent.Refresh();
+                var data = parent?.parent?.model?.data;
+                var groupId = parent.model.id;
+                var clipId = model.id;
+                if (data == null || groupId < 0 || groupId >= data.clips.Count
+                    || clipId < 0 || clipId >= data.clips[groupId].Count)
+                    return;
+
+                var uid = data.uid;
+                UiConfirmHelper.ConfirmDelete(null, () =>
+                {
+                    if (!active || !ReferenceEquals(parent?.parent?.model?.data, data)
+                        || parent.model.id != groupId || model.id != clipId
+                        || groupId < 0 || groupId >= data.clips.Count
+                        || clipId < 0 || clipId >= data.clips[groupId].Count)
+                        return;
+                    ModManager.instance.assetCtrl.DeleteEffectClip(uid, groupId, clipId);
+                    parent.Refresh();
+                });
             });
         }
         public override void OnShow()

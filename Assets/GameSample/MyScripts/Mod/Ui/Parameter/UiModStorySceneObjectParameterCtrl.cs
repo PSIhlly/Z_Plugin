@@ -78,10 +78,20 @@ namespace Ui.ModStory.ModStoryParameter.ModStorySceneObjectParameter
             });
             view.btn_delete.onClick.AddListener(() =>
             {
-                if (model.data == null)
+                var data = model.data;
+                if (data == null)
                     return;
-                ModManager.instance.assetCtrl.DeleteSceneObjectArg(model.data.name);
-                parent.Refresh();
+
+                var argName = data.name;
+                UiConfirmHelper.ConfirmDelete(argName, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data)
+                        || !MapObjectParamForm.DataByUid.TryGetValue(data.uid, out var registered)
+                        || !ReferenceEquals(registered, data))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteSceneObjectArg(argName);
+                    parent.Refresh();
+                });
             });
             view.btn_value.onClick.AddListener(() =>
             {

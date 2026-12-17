@@ -95,18 +95,37 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectObject.ModStoryMapObjec
             });
             view.btn_delete.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteObject(model.data.name);
-                parent.parent.SelType(3);
-                Refresh();
+                var data = model.data;
+                if (data == null)
+                    return;
+
+                var objName = data.name;
+                UiConfirmHelper.ConfirmDelete(objName, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteObject(objName);
+                    parent.parent.SelType(3);
+                    Refresh();
+                });
             });
             view.btn_deleteUnit.onClick.AddListener(() =>
             {
-                if (model.id >= 0)
+                var data = model.data;
+                var dir = model.dir;
+                var unitId = model.id;
+                if (data == null || unitId < 0)
+                    return;
+
+                var objName = data.name;
+                UiConfirmHelper.ConfirmDelete(null, () =>
                 {
-                    ModManager.instance.assetCtrl.DeleteObjectUnitTex(model.data.name, model.dir, model.id);
+                    if (!active || !ReferenceEquals(model.data, data) || model.dir != dir || model.id != unitId)
+                        return;
+                    ModManager.instance.assetCtrl.DeleteObjectUnitTex(objName, dir, unitId);
                     model.id = -1;
                     Refresh();
-                }
+                });
             });
             view.ipt_name.onFinishInput += (s) =>
             {

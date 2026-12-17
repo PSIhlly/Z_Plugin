@@ -24,7 +24,6 @@ namespace Z_Code
                 || !TryPosition(prm[1], out var position)) return true;
 
             var map = MapManager.instance;
-            position = GameManager.PlayerPosToMapPos(position);
             if (map.data == null || map.utilCtrl == null || map.updateCtrl == null
                 || map.utilCtrl.GetPlacementTile(position) == null) return true;
             if (source.unique)

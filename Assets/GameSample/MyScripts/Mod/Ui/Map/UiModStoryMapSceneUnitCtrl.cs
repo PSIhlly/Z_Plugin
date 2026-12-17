@@ -37,6 +37,15 @@ namespace Ui.ModStory.ModStoryMap.ModStoryMapScene.ModStoryMapSceneUnit
         Dictionary<string, EventTriggerForm.Data> dic => model.data.events;
         public override void OnCreate()
         {
+            var backBtn = uiHolder.transform.Find("backBtn")?.GetComponent<Btn>();
+            if (backBtn != null)
+            {
+                backBtn.onClick.AddListener(() =>
+                {
+                    if (!model.startingScene)
+                        parent.SelPage(0);
+                });
+            }
             view.btn_map.onClick.AddListener(() =>
             {
                 ModManager.instance.assetCtrl.ImportSceneMiniMap(model.data.name);
@@ -48,8 +57,18 @@ namespace Ui.ModStory.ModStoryMap.ModStoryMapScene.ModStoryMapSceneUnit
             };
             view.btn_delete.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteScene(model.data.uid);
-                parent.SelPage(0);
+                var data = model.data;
+                if (data == null)
+                    return;
+
+                var uid = data.uid;
+                UiConfirmHelper.ConfirmDelete(data.name, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data) || !SceneForm.DataByUid.ContainsKey(uid))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteScene(uid);
+                    parent.SelPage(0);
+                });
             });
             view.btn_edit.onClick.AddListener(async () =>
             {
@@ -98,10 +117,17 @@ namespace Ui.ModStory.ModStoryMap.ModStoryMapScene.ModStoryMapSceneUnit
 
         public override void OnShow()
         {
-            this.Register < AssetEvent > ();
-            this.Register <EventModifyEvent> ();
+            this.Unregister<AssetEvent>();
+            this.Unregister<EventModifyEvent>();
+            this.Register<AssetEvent>();
+            this.Register<EventModifyEvent>();
             model.data = param.data;
             Refresh();
+        }
+        public override void OnHide()
+        {
+            this.Unregister<AssetEvent>();
+            this.Unregister<EventModifyEvent>();
         }
         public override void Close()
         {
@@ -111,7 +137,8 @@ namespace Ui.ModStory.ModStoryMap.ModStoryMapScene.ModStoryMapSceneUnit
         }
         public void Refresh()
         {
-            view.img_map.BindTexData(TexAssetForm.DataById[model.data.miniMap]);
+            var fallbackTex = TexAssetForm.DataById.GetDv(GlobalDefaultHelper.DefaultTexId, null);
+            view.img_map.BindTexData(TexAssetForm.DataById.GetDv(model.data.miniMap, fallbackTex));
             view.ipt_name.Set(model.data.name);
             view.sta_hideInLargeMap.ChangeState(model.data.hideInLargeMap?1:0);
             view.btn_hideInLargeMap.transform.parent.gameObject.SetActive(GameManager.instance.curProgress.enableLargeMap);
@@ -122,7 +149,7 @@ namespace Ui.ModStory.ModStoryMap.ModStoryMapScene.ModStoryMapSceneUnit
         {
             view.model_EventChooseEnter.Set(new EventChoose.UiEventChooseParam() { dic = dic, key = "onEnterEvent" });
             view.model_EventChoosePerSecond.Set(new EventChoose.UiEventChooseParam() { dic = dic, key = "onPerSecondEvent" });
-            view.model_EventChoosePerSecond.Set(new EventChoose.UiEventChooseParam() { dic = dic, key = "onLeaveEvent" });
+            view.model_EventChooseLeave.Set(new EventChoose.UiEventChooseParam() { dic = dic, key = "onLeaveEvent" });
 
             view.model_EventChooseCharacterParamChange.Set(new EventChoose.UiEventChooseParam() { dic = dic, key = "onCharacterParamChangeEvent" });
             view.model_EventCustomTriggerGlobalVar.Set(CreateGlobalVarTriggerParam());
@@ -158,7 +185,7 @@ namespace Ui.ModStory.ModStoryMap.ModStoryMapScene.ModStoryMapSceneUnit
                      {
                          var oldkey=trigger.name;
                          var any=new EntryItem(){ content = TextManager.instance.GetTxt("Any")};
-                         ModManager.instance.assetCtrl.ChooseCharacterParam("Choose param", (res) =>
+                         ModManager.instance.assetCtrl.ChooseCharacterParam(TextManager.instance.GetTxt("Choose param"), (res) =>
                          {
                              dic.Remove(oldkey);
                              var splits = trigger.name.Split("$");
@@ -191,7 +218,7 @@ namespace Ui.ModStory.ModStoryMap.ModStoryMapScene.ModStoryMapSceneUnit
                          {
                              dic.Remove(oldkey);
                              var splits = trigger.name.Split("$");
-                             trigger.name = splits[0]+"$"+data.uid;
+                             trigger.name = splits[0] + "$" + (data == null ? "" : data.uid.ToString());
                              dic[trigger.name]=trigger;
                              Z_EventHelper.Invoke(new EventModifyEvent());
                          },any);
@@ -219,7 +246,7 @@ namespace Ui.ModStory.ModStoryMap.ModStoryMapScene.ModStoryMapSceneUnit
                          {
                              dic.Remove(oldkey);
                              var splits = trigger.name.Split("$");
-                             trigger.name = splits[0]+"$"+data.uid;
+                             trigger.name = splits[0] + "$" + (data == null ? "" : data.uid.ToString());
                              dic[trigger.name]=trigger;
                              Z_EventHelper.Invoke(new EventModifyEvent());
                          },any);

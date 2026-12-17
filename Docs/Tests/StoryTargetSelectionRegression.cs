@@ -249,8 +249,8 @@ public static class StoryTargetSelectionRegression
         float Cast(float height)
         {
             var task = new InterpretAsyncTask(null);
-            var from = GameManager.MapPosToPlayerPos(new Vector3(0, height, 0));
-            var to = GameManager.MapPosToPlayerPos(new Vector3(4, height, 0));
+            var from = new Vector3(0, height, 0);
+            var to = new Vector3(4, height, 0);
             execute.Invoke(new IsUnobstructedCmd(), new object[]
                 { new[] { Vector(from), Vector(to), Number(.05f) }, task });
             return task.res[0].num;
@@ -286,7 +286,7 @@ public static class StoryTargetSelectionRegression
             Check(map.utilCtrl.CaptureCast(from, to, .3f).Contains(tree), "real CaptureCast hits the logged tree in both directions");
             var task = new InterpretAsyncTask(null);
             execute.Invoke(new IsUnobstructedCmd(), new object[] { new[] {
-                Vector(GameManager.MapPosToPlayerPos(from)), Vector(GameManager.MapPosToPlayerPos(to)), Number(.3f) }, task });
+                Vector(from), Vector(to), Number(.3f) }, task });
             Check(task.res[0].num == 0, "real IsUnobstructed blocks the logged cherry-tree segment in both directions");
         }
     }

@@ -46,6 +46,13 @@ namespace Ui.PlayMission
             {
                 Close();
             });
+            UiRuntimeWidgetHelper.AttachCloseButton(rect, Close, new Vector2(-40f, -32f), 56f);
+        }
+
+        public override void OnUpdate()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape) && !UiRuntimeWidgetHelper.HasBlockingNotifyModal())
+                Close();
         }
         public override void OnEnable()
         {

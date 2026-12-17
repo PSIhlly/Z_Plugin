@@ -393,7 +393,7 @@ public static class UnifiedDestroyRegression
                 Check(unit != null && unit.ins != null && UnitForm.DataByUid[unit.data.uid] == unit.data,
                     "destroy handler executes while its original Unit and visible instance still exist");
                 Check(prm[1].str == UnitHandle(unit), "param1 names the exact destruction owner");
-                Vector3 expected = GameManager.MapPosToPlayerPos(map.utilCtrl.RealPos2MapPos(unit.data.pos));
+                Vector3 expected = unit.data.pos;
                 Check(prm[2].dic["x"].num == expected.x && prm[2].dic["height"].num == expected.y
                     && prm[2].dic["y"].num == expected.z, "GetPosition(param1) reads the still-live owner's position before destruction");
             }

@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using Form;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Z_Text.Form;
 using Z_Ui.Base;
 using Z_Ui.Notify;
 
@@ -21,12 +23,15 @@ namespace Ui.ModStoryEventCmdChooseWindow
             new List<UiModStoryEventCmdChooseWindowCtrl.CommandGroup>();
         public int selectedGroup;
         public Action<EntryItem> onChoose;
+        public string searchKeyword = string.Empty;
     }
 
     public partial class UiModStoryEventCmdChooseWindowCtrl
     {
         private TemplateButtonList labRows;
         private TemplateButtonList commandRows;
+        private TMP_InputField searchInput;
+        private readonly List<CommandOption> filteredOptions = new List<CommandOption>();
 
         public override void OnCreate()
         {
@@ -34,6 +39,36 @@ namespace Ui.ModStoryEventCmdChooseWindow
             commandRows = new TemplateButtonList(view.btn_);
             view.btn_close.onClick.AddListener(Close);
             view.btn_bbg.onClick.AddListener(Close);
+
+            var header = view.btn_close != null && view.btn_close.transform.parent != null
+                ? view.btn_close.transform.parent.parent as RectTransform
+                : rect;
+            searchInput = UiRuntimeWidgetHelper.AttachSearchInput(
+                header,
+                "searchPlaceholder",
+                keyword =>
+                {
+                    model.searchKeyword = keyword != null ? keyword.Trim() : string.Empty;
+                    RefreshCommandList();
+                },
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
+                new Vector2(-40f, 0f),
+                new Vector2(520f, 50f));
+        }
+
+        public override void OnUpdate()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (searchInput != null && searchInput.isFocused && !string.IsNullOrEmpty(searchInput.text))
+                {
+                    searchInput.text = string.Empty;
+                    return;
+                }
+                Close();
+            }
         }
 
         public override void OnShow()
@@ -74,15 +109,34 @@ namespace Ui.ModStoryEventCmdChooseWindow
             }
 
             model.selectedGroup = 0;
+            model.searchKeyword = string.Empty;
+            if (searchInput != null)
+            {
+                searchInput.SetTextWithoutNotify(string.Empty);
+                var clearBtn = searchInput.transform.Find("ClearButton");
+                if (clearBtn != null)
+                    clearBtn.gameObject.SetActive(false);
+            }
             labRows.Render(model.groups.Count, (index, row) =>
             {
                 row.text.text = model.groups[index].name;
                 row.button.onClick.RemoveAllListeners();
                 var groupIndex = index;
-                row.button.onClick.AddListener(() => SelectGroup(groupIndex));
+                row.button.onClick.AddListener(() =>
+                {
+                    if (!string.IsNullOrEmpty(model.searchKeyword) && searchInput != null)
+                        searchInput.SetTextWithoutNotify(string.Empty);
+                    model.searchKeyword = string.Empty;
+                    SelectGroup(groupIndex);
+                });
                 row.state?.ChangeState(index == model.selectedGroup ? 1 : 0);
             });
             SelectGroup(0);
+            if (searchInput != null && !Application.isMobilePlatform)
+            {
+                searchInput.Select();
+                searchInput.ActivateInputField();
+            }
         }
 
         public override void OnDisable()
@@ -94,12 +148,37 @@ namespace Ui.ModStoryEventCmdChooseWindow
         private void SelectGroup(int index)
         {
             model.selectedGroup = index;
-            for (var i = 0; i < model.groups.Count; i++)
-                labRows.Get(i).state?.ChangeState(i == index ? 1 : 0);
+            RefreshCommandList();
+        }
 
-            var options = index < model.groups.Count
-                ? model.groups[index].options
-                : null;
+        private void RefreshCommandList()
+        {
+            bool searching = !string.IsNullOrEmpty(model.searchKeyword);
+            for (var i = 0; i < model.groups.Count; i++)
+                labRows.Get(i).state?.ChangeState(!searching && i == model.selectedGroup ? 1 : 0);
+
+            IList<CommandOption> options;
+            if (searching)
+            {
+                filteredOptions.Clear();
+                string kw = model.searchKeyword;
+                foreach (var group in model.groups)
+                {
+                    foreach (var opt in group.options)
+                    {
+                        if (MatchesSearch(group.name, opt, kw))
+                            filteredOptions.Add(opt);
+                    }
+                }
+                options = filteredOptions;
+            }
+            else
+            {
+                options = model.selectedGroup < model.groups.Count
+                    ? model.groups[model.selectedGroup].options
+                    : null;
+            }
+
             commandRows.Render(options?.Count ?? 0, (itemIndex, row) =>
             {
                 var option = options[itemIndex];
@@ -112,6 +191,28 @@ namespace Ui.ModStoryEventCmdChooseWindow
                     callback?.Invoke(option.item);
                 });
             });
+        }
+
+        private static bool MatchesSearch(string groupName, CommandOption option, string keyword)
+        {
+            if (!string.IsNullOrEmpty(option.name) && option.name.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+            if (!string.IsNullOrEmpty(option.item?.content) && option.item.content.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+            if (!string.IsNullOrEmpty(groupName) && groupName.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0)
+                return true;
+            if (option.item != null && GameCmdDataForm.DataByUid.TryGetValue(option.item.id, out var cmd))
+            {
+                if (!string.IsNullOrEmpty(cmd.name) && cmd.name.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0)
+                    return true;
+                if (!string.IsNullOrEmpty(cmd.name) && TextBaseForm.DataByKey.TryGetValue(cmd.name, out var textRow))
+                {
+                    if ((!string.IsNullOrEmpty(textRow.contentCn) && textRow.contentCn.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0) ||
+                        (!string.IsNullOrEmpty(textRow.contentEn) && textRow.contentEn.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0))
+                        return true;
+                }
+            }
+            return false;
         }
 
         public sealed class CommandGroup

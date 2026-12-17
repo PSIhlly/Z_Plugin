@@ -406,7 +406,6 @@ public class GameSaveController : Z_Controller<GameManager>
         SaveMission(path);
         SaveEvent(path, null);
         SaveGlobalVariables(path);
-        SaveConfig(path);
         SaveScene(path);
 
         SaveUiItem(path);
@@ -456,6 +455,18 @@ public class GameSaveController : Z_Controller<GameManager>
         var storyCoreFolder = Main2StoryManager.GetStoryCoreFolder(id);
         SaveAndLoad.Save(storyCoreFolder + "/" + storyFormFileName, StoryForm.GetJoByData(StoryForm.DataById[id]).ToString());
 
+    }
+    public void ReloadOverview(int id)
+    {
+        var coreFolder = Main2StoryManager.GetStoryCoreFolder(id);
+        if (!SaveAndLoad.Exist(coreFolder + storyFormFileName))
+            return;
+        var loaded = StoryForm.GetDataByJo(JObject.Parse(SaveAndLoad.Load<string>(coreFolder + storyFormFileName)));
+        loaded.id = id;
+        if (StoryForm.DataById.TryGetValue(id, out var existing))
+            existing.Reset(loaded);
+        else
+            StoryForm.AddData(loaded);
     }
 
     public void SaveLab(string storyFolder)
@@ -552,12 +563,14 @@ public class GameSaveController : Z_Controller<GameManager>
 
     public void SaveConfig(string storyFolder)
     {
-        SaveReferenceForms(storyFolder + "/" + progressFormFileName, ProgressForm.GetJaByDatas());
+        SaveProgress(storyFolder);
     }
 
     public void SaveProgress(string storyFolder)
     {
-        SaveReferenceForms(storyFolder + "/" + progressFormFileName, ProgressForm.GetJaByDatas());
+        var rows = ProgressForm.GetJaByDatas();
+        foreach (JObject row in rows) StoryCoordinateMigration.MarkCurrent(row);
+        SaveReferenceForms(storyFolder + "/" + progressFormFileName, rows);
     }
     public void SaveUiItem(string storySaveFolder)
     {
@@ -1276,6 +1289,7 @@ public class GameSaveController : Z_Controller<GameManager>
         if (SaveAndLoad.Exist(pathForm))
         {
             var forms = ReadReferenceForms(pathForm);
+            StoryCoordinateMigration.UpgradeProgress(forms);
             foreach (var form in ProgressForm.GetDatasByJa(forms))
             {
                 ProgressForm.AddData(form);
@@ -1649,6 +1663,30 @@ public class GameSaveController : Z_Controller<GameManager>
         foreach (var step in GetPrefabPoolSteps()) step();
     }
 
+    // Also used when a Story command creates a template after scene entry.
+    internal void EnsureScenePrefab(ObjectProductForm.Data product, bool editorPlacement = false)
+    {
+        var pool = InstancePoolManager.instance;
+        string name = GlobalDefaultHelper.GetRuntimeMapObjectPrefabName(product.uid);
+        if (pool.GetPrefab(name) != null) return;
+        var prefab = _super.utilCtrl.CombineNewObjectByPrefabs(name, product, true);
+        prefab.transform.parent = pool.defaultRoot;
+        if (editorPlacement)
+            foreach (var collider in prefab.GetComponentsInChildren<Collider>(true))
+                collider.transform.localScale = Vector3.one;
+        pool.AddPool(prefab);
+    }
+
+    internal void EnsureScenePrefab(ItemProductForm.Data product)
+    {
+        var pool = InstancePoolManager.instance;
+        string name = GlobalDefaultHelper.GetRuntimeMapItemPrefabName(product.uid);
+        if (pool.GetPrefab(name) != null) return;
+        var prefab = _super.utilCtrl.CombineNewObjectByPrefabs(name, product.model, true, true);
+        prefab.transform.parent = pool.defaultRoot;
+        pool.AddPool(prefab);
+    }
+
     public IEnumerable<Action> GetPrefabPoolSteps()
     {
         yield return () =>
@@ -1674,12 +1712,7 @@ public class GameSaveController : Z_Controller<GameManager>
         };
         foreach (var form in ObjectProductForm.DataByUid.Values.Where(product => product.protoUid == 0))
         {
-            yield return () =>
-            {
-                var obj = _super.utilCtrl.CombineNewObjectByPrefabs(GlobalDefaultHelper.GetRuntimeMapObjectPrefabName(form.uid), form, true);
-                obj.transform.parent = InstancePoolManager.instance.defaultRoot;
-                InstancePoolManager.instance.AddPool(obj);
-            };
+            yield return () => EnsureScenePrefab(form);
         }
 
         yield return () =>
@@ -1709,12 +1742,7 @@ public class GameSaveController : Z_Controller<GameManager>
 
         foreach (var form in ItemProductForm.DataByUid.Values)
         {
-            yield return () =>
-            {
-                var obj = _super.utilCtrl.CombineNewObjectByPrefabs(GlobalDefaultHelper.GetRuntimeMapItemPrefabName(form.uid), form.model, true, true);
-                obj.transform.parent = InstancePoolManager.instance.defaultRoot;
-                InstancePoolManager.instance.AddPool(obj);
-            };
+            yield return () => EnsureScenePrefab(form);
         }
 
         yield return () =>

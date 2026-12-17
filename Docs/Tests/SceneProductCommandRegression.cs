@@ -47,7 +47,7 @@ public static class SceneProductCommandRegression
             Check(invalidGeneration.IsComplete() && invalidGeneration.res[0].num == 0,
                 "invalid character generation returns zero without placing a character");
             Equal(Read(Invoke(new GetPositionCmd(), Text("$ch$ +97500 $ch$")).res[0]),
-                GameManager.MapPosToPlayerPos(characterA.data.pos), "scene getters accept the existing signed/padded Character UID");
+                characterA.data.pos, "scene getters accept the existing signed/padded Character UID");
             CheckGroup("Character", "$ch$97500$ch$", "$ch$97501$ch$", new MapUnit[] { characterA, characterB });
 
             var objectTemplate = MapObjectForm.defaultData;
@@ -63,7 +63,7 @@ public static class SceneProductCommandRegression
             var objectB = Object(97603, 97612, 97601, objectTemplate.id, new Vector3(7, 0, 7));
             int objectCount = ObjectUnitForm.DataByUid.Count;
             int characterCount = CharacterUnitForm.DataByUid.Count;
-            var unsupported = Vector(GameManager.MapPosToPlayerPos(new Vector3(100, 0, 100)));
+            var unsupported = Vector(new Vector3(100, 0, 100));
             var objectResult = Invoke(new GenerateObjectCmd(), Text("$so$97601$so$"), unsupported);
             var characterResult = Invoke((CmdBase)Activator.CreateInstance(generateType), Text("$ch$97500$ch$"), unsupported);
             Check(objectResult.res[0].num == 0 && characterResult.res[0].num == 0
@@ -185,7 +185,7 @@ public static class SceneProductCommandRegression
         for (int i = 0; i < units.Length; i++)
             Equal(units[i].data.pos, initial[i] + Vector3.forward, family + " relative Set keeps each own origin");
         Equal(Read(Invoke(new GetPositionCmd(), Text(template)).res[0]),
-            GameManager.MapPosToPlayerPos(units[0].data.pos),
+            units[0].data.pos,
             family + " scalar/vector getter selects deterministic first target");
         // Keep both typed placements and their warm index, but invalidate the root identity of the first.
         var first = units[0].data;
@@ -193,7 +193,7 @@ public static class SceneProductCommandRegression
         try
         {
             Equal(Read(Invoke(new GetPositionCmd(), Text(template)).res[0]),
-                GameManager.MapPosToPlayerPos(units[1].data.pos), family + " getter skips a stale lowest-UID placement");
+                units[1].data.pos, family + " getter skips a stale lowest-UID placement");
             Equal(Read(Invoke(new GetPositionCmd(), Text(exact)).res[0]), Vector3.zero,
                 family + " getter rejects a stale exact placement");
         }
@@ -268,10 +268,10 @@ public static class SceneProductCommandRegression
     {
         var handle = Text(GlobalEventHelper.GetSceneUnitReference(character.data.uid));
         var world = new Vector3(8, 1, 8);
-        var authored = GameManager.MapPosToPlayerPos(world);
+        var authored = world;
         Invoke(new SetPositionCmd(), handle, Vector(authored));
-        Equal(character.data.pos, world, "absolute Set applies only the +500 offset on nonuniform cells");
-        Equal(Read(Invoke(new GetPositionCmd(), handle).res[0]), authored, "absolute Get applies only the -500 offset");
+        Equal(character.data.pos, world, "absolute Set uses direct world coordinates on nonuniform cells");
+        Equal(Read(Invoke(new GetPositionCmd(), handle).res[0]), authored, "absolute Get uses direct world coordinates");
         var offset = new Vector3(1, 2, 3);
         Invoke(new SetPositionRelativeCmd(), handle, Vector(offset));
         Equal(character.data.pos, world + offset, "relative Set keeps world metres on all axes");
@@ -286,17 +286,17 @@ public static class SceneProductCommandRegression
 
         map.updateCtrl.ApplyMove(character, new Vector3(5, 0, 5), character.data.euler, true);
         map.updateCtrl.ApplyMove(other, new Vector3(7, 0, 5), other.data.euler, true);
-        var nearby = Invoke(new GetCharactersInAreaCmd(), Vector(GameManager.MapPosToPlayerPos(character.data.pos)), Number(1.5f));
+        var nearby = Invoke(new GetCharactersInAreaCmd(), Vector(character.data.pos), Number(1.5f));
         Check(nearby.res[0].dic.Values.Count(value => value.str == "$ch$97501$ch$") == 1
             && nearby.res[0].dic.Values.All(value => value.str != "$ch$97502$ch$"),
             "area radius is a world sphere and excludes a Character two metres away");
         Invoke(new SetCharacterNavigateCmd(), Text("$ch$97501$ch$"), Vector(authored));
-        Equal(character.data.destination, world, "absolute navigation applies only the origin offset");
+        Equal(character.data.destination, world, "absolute navigation uses the same world coordinates");
         Invoke(new SetCharacterNavigateRelativeCmd(), Text("$ch$97501$ch$"), Vector(offset));
         Equal(character.data.destination, character.data.pos + offset, "relative navigation uses world displacement");
         var mission = MissionForm.defaultData;
         mission.targetPos = authored;
-        Equal(MissionGuide.GetTargetWorldPosition(mission), world, "mission target uses offset world coordinates");
+        Equal(MissionGuide.GetTargetWorldPosition(mission), world, "mission target uses world coordinates");
         Check(Mathf.Abs(MissionGuide.GetDistance(mission, world + new Vector3(3, 4, 0)) - 5) < .0001f,
             "mission distance remains five world metres across nonuniform cells");
     }

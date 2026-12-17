@@ -36,7 +36,19 @@ namespace Ui.ModStory.ModStoryEvent.ModStoryEventCustom
             labCon = new UiScrViewContainer<UiLabCtrl>(this, view.go_lab, view.scr_lab);
             itemCon = new UiScrViewContainer<UiItemCtrl>(this, view.go_item, view.scr_items);
             view.ipt_lab.onFinishInput += RenameCurrentLab;
-            view.btn_deleteLab.onClick.AddListener(DeleteCurrentLab);
+            view.btn_deleteLab.onClick.AddListener(() =>
+            {
+                if (!TryGetCurrentLab(out _))
+                    return;
+
+                var cat = model.cat;
+                UiConfirmHelper.ConfirmDelete(cat, () =>
+                {
+                    if (!active || model.cat != cat)
+                        return;
+                    DeleteCurrentLab();
+                });
+            });
             view.btn_edit.onClick.AddListener(() =>
             {
                 UiManager.instance.ShowUi<UiModStoryEventEditWindowCtrl>(new UiModStoryEventEditWindowParam()
@@ -50,16 +62,24 @@ namespace Ui.ModStory.ModStoryEvent.ModStoryEventCustom
             });
             view.btn_delete.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteEvent(model.data.name);
-                Sel(model.cat);
+                var data = model.data;
+                if (data == null)
+                    return;
+
+                var eventName = data.name;
+                var cat = model.cat;
+                UiConfirmHelper.ConfirmDelete(eventName, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data) || !EventProgramDataForm.DataByUid.TryGetValue(data.uid, out var cur) || !ReferenceEquals(cur, data))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteEvent(eventName);
+                    Sel(cat);
+                });
             });
         }
         public override void OnShow()
         {
-            var categories = GetCategories();
-            model.cat = HasUnclassifiedCategory()
-                ? string.Empty
-                : categories.FirstOrDefault();
+            model.cat = null;
             model.data = GetDatas(model.cat).OrderBy(data => data.uid).FirstOrDefault();
             Refresh();
         }
@@ -184,9 +204,13 @@ namespace Ui.ModStory.ModStoryEvent.ModStoryEventCustom
                 ((model.cat == string.Empty && !hasUnclassifiedCategory) ||
                  (model.cat != string.Empty && !categories.Contains(model.cat))))
             {
-                model.cat = hasUnclassifiedCategory ? string.Empty : categories.FirstOrDefault();
+                model.cat = null;
                 model.data = null;
             }
+            labCon.Add(new UiLabParam()
+            {
+                cat = null
+            });
             if (hasUnclassifiedCategory)
             {
                 labCon.Add(new UiLabParam()
@@ -326,9 +350,12 @@ namespace Ui.ModStory.ModStoryEvent.ModStoryEventCustom
             {
                 if (model.data == null)
                 {
-                    var labId = LabForm.GetOrCreate(parent.model.cat, string.Empty, string.Empty, nameof(EventProgramDataForm));
+                    var labId = string.IsNullOrEmpty(parent.model.cat)
+                        ? LabForm.NoneId
+                        : LabForm.GetOrCreate(parent.model.cat, string.Empty, string.Empty, nameof(EventProgramDataForm));
                     ModManager.instance.assetCtrl.CreateEvent(labId, "");
-                    parent.Refresh();
+                    var created = EventProgramDataForm.DataByUid.Values.OrderByDescending(d => d.uid).FirstOrDefault();
+                    parent.Sel(parent.model.cat, created);
                 }
                 else
                 {

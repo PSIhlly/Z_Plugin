@@ -51,8 +51,20 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit.ModStoryCharacterU
             Z_EventHelper.Register(this);
             view.btn_delete.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteCharacterAnim(parent.model.data.uid, model.data.name);
-                parent.SelPage(0);
+                var ch = parent?.model?.data;
+                var anim = model.data;
+                if (ch == null || anim == null)
+                    return;
+
+                var chUid = ch.uid;
+                var animName = anim.name;
+                UiConfirmHelper.ConfirmDelete(animName, () =>
+                {
+                    if (!active || !ReferenceEquals(parent?.model?.data, ch) || !ReferenceEquals(model.data, anim))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteCharacterAnim(chUid, animName);
+                    parent.SelPage(0);
+                });
             });
             view.ipt_name.onFinishInput += (s) =>
             {
@@ -73,10 +85,25 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit.ModStoryCharacterU
 
             view.btn_deleteTex.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteCharacterAnimId(parent.model.data.uid, model.data.name, model.dir,model.id);
-                model.id = -1;
-                model.part = BodyPartType.None;
-                Refresh();
+                var ch = parent?.model?.data;
+                var anim = model.data;
+                if (ch == null || anim == null || model.id < 0)
+                    return;
+
+                var chUid = ch.uid;
+                var animName = anim.name;
+                var dir = model.dir;
+                var frameId = model.id;
+                UiConfirmHelper.ConfirmDelete(null, () =>
+                {
+                    if (!active || !ReferenceEquals(parent?.model?.data, ch) || !ReferenceEquals(model.data, anim)
+                        || model.dir != dir || model.id != frameId)
+                        return;
+                    ModManager.instance.assetCtrl.DeleteCharacterAnimId(chUid, animName, dir, frameId);
+                    model.id = -1;
+                    model.part = BodyPartType.None;
+                    Refresh();
+                });
             });
             view.btn_resetTex.onClick.AddListener(() =>
             {
@@ -97,14 +124,22 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit.ModStoryCharacterU
             equipPartCon = new UiScrViewContainer<UiEquipPartCtrl>(this, view.go_equipPart, view.scr_equipParts);
             view.btn_plus.onClick.AddListener(() =>
             {
-                var o = model.data.animClip[model.dir][model.id].equipTrs[model.equipPart];
-                model.data.animClip[model.dir][model.id].equipTrs[model.equipPart] = (o.Item1 + 1, o.Item2, o.Item3, o.Item4);
+                if (model.id < 0 || model.equipPart == EquipPartType.None)
+                    return;
+                var equipTrs = model.data.animClip[model.dir][model.id].equipTrs;
+                if (!equipTrs.TryGetValue(model.equipPart, out var o))
+                    o = (0f, 0f, 0, 0f);
+                equipTrs[model.equipPart] = (o.Item1, o.Item2, o.Item3 + 1, o.Item4);
                 Refresh();
             });
             view.btn_minus.onClick.AddListener(() =>
             {
-                var o = model.data.animClip[model.dir][model.id].equipTrs[model.equipPart];
-                model.data.animClip[model.dir][model.id].equipTrs[model.equipPart] = (o.Item1 - 1, o.Item2, o.Item3, o.Item4);
+                if (model.id < 0 || model.equipPart == EquipPartType.None)
+                    return;
+                var equipTrs = model.data.animClip[model.dir][model.id].equipTrs;
+                if (!equipTrs.TryGetValue(model.equipPart, out var o))
+                    o = (0f, 0f, 0, 0f);
+                equipTrs[model.equipPart] = (o.Item1, o.Item2, o.Item3 - 1, o.Item4);
                 Refresh();
             });
             view.btn_itemStyle.onClick.AddListener(() =>
@@ -163,8 +198,6 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit.ModStoryCharacterU
             if (model.id > -1)
             {
 
-                view.sta_equip.ChangeState(0);
-
                 foreach (EquipPartType equipPart in Enum.GetValues(typeof(EquipPartType)))
                 {
                     if (equipPart != EquipPartType.None)
@@ -185,7 +218,14 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit.ModStoryCharacterU
 
                 if (model.equipPart != EquipPartType.None)
                 {
-                    view.txt_layer.text = model.data.animClip[model.dir][model.id].equipTrs[model.equipPart].Item3.ToString();
+                    var clip = model.data.animClip[model.dir][model.id];
+                    int layer = clip.equipTrs.TryGetValue(model.equipPart, out var trs) ? trs.Item3 : 0;
+                    view.txt_layer.text = layer.ToString();
+                    if (view.txt_ != null)
+                    {
+                        var style = clip.equipStyle.TryGetValue(model.equipPart, out var st) ? st : default;
+                        view.txt_.text = TextManager.instance.GetTxt(style.ToString());
+                    }
 
                     /*                  view.model_Axis.SetActive(true, new UiAxisParam()
                                       {
@@ -386,9 +426,10 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit.ModStoryCharacterU
         public void Refresh()
         {
             view.sta_exist.ChangeState(model.prm.id == -1 ? 0 : 1);
+            view.sta_.ChangeState(model.prm.id != -1 && model.prm.id == parent.model.id ? 1 : 0);
             if (model.prm.id != -1)
             {
-                view.txt_.text = "";
+                view.txt_.text = "#" + (model.prm.id + 1);
                 var partTex = parent.model.data.animClip[parent.model.dir][model.prm.id].partTex;
                 var textureId = GlobalDefaultHelper.DefaultTexId;
                 var hasTextureId = partTex != null && partTex.TryGetValue(BodyPartType.UpperPart, out textureId);

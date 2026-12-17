@@ -1865,6 +1865,10 @@ public static class MapRuntimeRegression
     {
         UnitForm.InitInternal();
         CharacterUnitForm.InitInternal();
+        ObjectUnitForm.InitInternal();
+        Form.ObjectProductForm.InitInternal();
+        Form.ItemProductForm.InitInternal();
+        Form.MapTextureForm.InitInternal();
         var game = GameManager.instance;
         var play = PlayManager.instance;
         var oldEvents = game.evtCtrl;
@@ -1965,7 +1969,7 @@ public static class MapRuntimeRegression
                             var input = relative
                                 ? Invoke(new Z_Code.NewVectorCmd(), Z_Code.CodeHelper.CreateBoxByNum(0),
                                     Z_Code.CodeHelper.CreateBoxByNum(4), Z_Code.CodeHelper.CreateBoxByNum(0)).res[0]
-                                : VectorBox(GameManager.MapPosToPlayerPos(new Vector3(6, 0, 6)));
+                                : VectorBox(new Vector3(6, 0, 6));
                             var original = Read(input);
                             var task = Invoke(relative ? (Z_Code.CmdBase)new Z_Code.SetCharacterNavigateRelativeCmd()
                                 : new Z_Code.SetCharacterNavigateCmd(), Handle(character, true), input);
@@ -1997,7 +2001,8 @@ public static class MapRuntimeRegression
                         .GetUninitializedObject(typeof(Form.CharacterProductForm.Data));
                     copy.uid = 98905 + i;
                     copy.protoUid = product.uid;
-                    products[copy.uid] = copy;
+                    copy.name = "movement-copy-" + i;
+                    Form.CharacterProductForm.AddData(copy);
                     copiedProducts.Add(copy);
                     var actor = new CharacterUnitForm.Data(98907 + i, false, Vector3.zero, 1, 1, 1, false, "",
                         prefab.name, start + Vector3.right * (i + 1), Vector3.zero, Vector3.one,
@@ -2015,7 +2020,7 @@ public static class MapRuntimeRegression
                     && copiedCharacters[1].data.pos == start + Vector3.right * 2 + Vector3.forward,
                     "template-relative Set changes every matching unit from its own initial position");
                 Require(Read(Invoke(new Z_Code.GetPositionCmd(), templateReference).res[0])
-                    == GameManager.MapPosToPlayerPos(character.data.pos),
+                    == character.data.pos,
                     "template getters keep the deterministic first scalar/vector result");
                 var exactReference = Z_Code.CodeHelper.CreateBoxByStr(GlobalEventHelper.GetName(
                     GlobalEventHelper.CHARACTER, copiedProducts[0].uid.ToString()));
@@ -2070,7 +2075,7 @@ public static class MapRuntimeRegression
                     && Mathf.Abs(Mathf.DeltaAngle(copiedCharacters[1].data.euler.y,
                         Mathf.LerpAngle(90, 180, frameDelta))) < .0001f,
                     "template rotation waits and interpolates independently from each captured start angle");
-                pending = ((System.Collections.IEnumerable)taskField.GetValue(events)).Cast<object>().Last();
+                var pending = ((System.Collections.IEnumerable)taskField.GetValue(events)).Cast<object>().Last();
                 UnitForm.DataByUid.Remove(copiedCharacters[0].data.uid);
                 var removedEuler = copiedCharacters[0].data.euler;
                 pending.GetType().GetMethod("Update").Invoke(pending, null);
@@ -2092,7 +2097,7 @@ public static class MapRuntimeRegression
                     CharacterUnitForm.RemoveData(actor.data.uid);
                     UnitForm.RemoveData(actor.data.uid);
                 }
-                foreach (var copy in copiedProducts) products.Remove(copy.uid);
+                foreach (var copy in copiedProducts) Form.CharacterProductForm.RemoveData(copy.uid);
                 character.data.pos = start;
             }
 
@@ -2111,8 +2116,7 @@ public static class MapRuntimeRegression
             {
                 clearTasks.Invoke(events, null);
                 sample.unit.data.pos = start;
-                var input = sample.relative ? new Vector3(1, 0, 1) : GameManager.MapPosToPlayerPos(
-                    map.utilCtrl.RealPos2MapPos(new Vector3(6, 0, 6)));
+                var input = sample.relative ? new Vector3(1, 0, 1) : new Vector3(6, 0, 6);
                 var pos = VectorBox(input);
                 string handle = sample.isCharacter ? GlobalEventHelper.GetName(GlobalEventHelper.CHARACTER, product.uid.ToString())
                     : GlobalEventHelper.GetSceneUnitReference(obj.data.uid);
@@ -2244,14 +2248,14 @@ public static class MapRuntimeRegression
                     {
                         unit.data.pos = map.utilCtrl.MapPos2RealPos(new Vector3(5, 0, 5));
                         var handle = Handle(unit, productHandle);
-                        var absolute = GameManager.MapPosToPlayerPos(new Vector3(6, 0, 6));
+                        var absolute = new Vector3(6, 0, 6);
                         Invoke(new Z_Code.SetPositionCmd(), handle, VectorBox(absolute));
                         Require(Vector3.Distance(unit.data.pos, new Vector3(6, 0, 6)) < .00001f
                             && Read(Invoke(new Z_Code.GetPositionCmd(), handle).res[0]) == absolute,
                             "Get/Set absolute round trip for both references and nonuniform map dimensions");
                         Invoke(new Z_Code.SetPositionRelativeCmd(), handle, VectorBox(new Vector3(-1, 0, -1)));
                         Require(Vector3.Distance(unit.data.pos, new Vector3(5, 0, 5)) < .00001f,
-                            "relative Set uses world-axis offsets without scaling or the absolute 500 shift");
+                            "relative Set uses world-axis offsets without scaling");
                         var args = new object[] { unit, new Vector3(7, 0, 5), 2f, .5f, .1f };
                         advance.Invoke(null, args);
                         Require(Vector3.Distance(unit.data.pos, new Vector3(5.04f, 0, 5)) < .00001f,
@@ -4716,7 +4720,7 @@ public static class MapRuntimeRegression
         var onEnable = typeof(ObjectInstance).GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic);
         var onDisable = typeof(ObjectInstance).GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic);
         onEnable.Invoke(ins, null);
-        var originalBindings = ins.viewRefreshBindings;
+        var originalRenderers = ins.renderers;
         try
         {
             ins.EnsureMapMark(markPrefab, false);
@@ -4729,8 +4733,8 @@ public static class MapRuntimeRegression
             Require(!mark.gameObject.activeSelf && !mark.GetComponent<Collider>().enabled,
                 "map-edit marker hidden and never participates in physics");
             ins.EnsureMapMark(markPrefab, true);
-            Require(root.transform.childCount == 2 && ReferenceEquals(ins.viewRefreshBindings, originalBindings)
-                && ins.viewRefreshBindings.Count == 1 && objectPrefab.transform.childCount == 1,
+            Require(root.transform.childCount == 2 && ReferenceEquals(ins.renderers, originalRenderers)
+                && ins.renderers.Length == 1 && objectPrefab.transform.childCount == 1,
                 "marker is unique, excludes model renderer slots, and never modifies source prefab geometry");
             Z_EventHelper.Invoke(new ObjectMarkVisibilityEvent { visible = false });
             Require(!mark.gameObject.activeSelf, "leaving Event mode hides marker through event");
@@ -4780,9 +4784,9 @@ public static class MapRuntimeRegression
             foreach (var size in new[] { Vector3.one, new Vector3(2, 1.5f, 3) })
             {
                 map.data.mainData.mapUnitSize = size;
-                var world = GameManager.PlayerPosToMapPos(mission.targetPos);
+                var world = mission.targetPos;
                 Require(MissionGuide.GetTargetWorldPosition(mission) == world,
-                    "mission target retains the origin offset independently of map cell size");
+                    "mission target matches world space independently of map cell size");
                 Require(Mathf.Abs(MissionGuide.GetDistance(mission, world)) < 0.0001f,
                     "standing at mission destination displays zero distance");
                 Require(Mathf.Abs(MissionGuide.GetDistance(mission, world + new Vector3(3, 4, 0)) - 5) < 0.0001f,
@@ -5343,7 +5347,8 @@ public static class MapRuntimeRegression
             view = new Ui.ModStoryEventEditWindow.UiUnitView(holder),
             model = new Ui.ModStoryEventEditWindow.UiUnitModel()
         };
-        unit.model.con = new Z_Ui.Base.UiContainer<Ui.ModStoryEventEditWindow.UiUnitCtrl>(unit, root, false);
+        unit.model.con = new Z_Ui.Base.UiTreeContainer<Ui.ModStoryEventEditWindow.UiUnitCtrl>(unit, root,
+            p => ((Ui.ModStoryEventEditWindow.UiUnitParam)p).parent);
         var render = unit.GetType().GetMethod("RenderOperator", BindingFlags.Instance | BindingFlags.NonPublic);
         var decompiler = new Z_Code.Decompiler();
         Z_Code.SyntaxNode Parse(string expression)
@@ -5737,12 +5742,12 @@ public static class MapRuntimeRegression
         tile.ins = instance;
         instance.unit = tile;
         var block = new MaterialPropertyBlock();
-        for (int i = 0; i < instance.viewRefreshBindings.Count; i++)
+        for (int i = 0; i < instance.renderers.Length; i++)
         {
             block.Clear();
             block.SetFloat("_RegressionTextureProperty", i + 10);
             block.SetFloat("_LightSensitivity", i + 2);
-            instance.viewRefreshBindings[i].Target.SetPropertyBlock(block);
+            instance.renderers[i].SetPropertyBlock(block);
         }
 
         DynamicGlobalSettings.cameraMode = CameraMode.Overhead;
@@ -5751,15 +5756,15 @@ public static class MapRuntimeRegression
         var update = typeof(MapUpdateController).GetMethod("UpdateVision", BindingFlags.Instance | BindingFlags.NonPublic);
         update.Invoke(map.updateCtrl, null);
         Require(ReadVisionDegree(instance, 0) == 0f, "high Tile occlusion is fully transparent");
-        int reads = instance.bindingReads;
+        int reads = instance.routeReads;
         update.Invoke(map.updateCtrl, null);
-        Require(instance.bindingReads == reads, "unchanged frame skips binding/renderer submissions");
+        Require(instance.routeReads == reads, "unchanged frame skips binding/renderer submissions");
 
         instance.displayLayer = 0;
         update.Invoke(map.updateCtrl, null);
         for (int i = 0; i < 6; i++)
         {
-            instance.viewRefreshBindings[i].Target.GetPropertyBlock(block);
+            instance.renderers[i].GetPropertyBlock(block);
             Require(block.GetFloat("_Show") == 0f, "all high Tile renderers are hidden");
             Require(block.GetFloat("_RegressionTextureProperty") == i + 10, "other property preserved per renderer");
         }
@@ -5801,7 +5806,7 @@ public static class MapRuntimeRegression
         Require(ReferenceEquals(reusedBlock, typeof(MapInstance).GetField("visionBlock", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(instance)), "property block reused");
         for (int i = 0; i < 6; i++)
         {
-            instance.viewRefreshBindings[i].Target.GetPropertyBlock(block);
+            instance.renderers[i].GetPropertyBlock(block);
             bool displayed = i == 0 || i == 3;
             Require(block.GetFloat("_Show") == (displayed ? .5f : 0f)
                 && block.GetFloat("_FadeCenter") == 0f,
@@ -5809,9 +5814,9 @@ public static class MapRuntimeRegression
             Require(block.GetFloat("_RegressionTextureProperty") == i + 10,
                 "opacity submission preserves unrelated renderer properties");
         }
-        reads = instance.bindingReads;
+        reads = instance.routeReads;
         instance.ApplyVision(0.5f);
-        Require(instance.bindingReads == reads, "unchanged opacity skips renderer submissions");
+        Require(instance.routeReads == reads, "unchanged opacity skips renderer submissions");
         instance.ApplyVision(0.5f, 1f);
         Require(ReadVisionDegree(instance, 0) == .5f && ReadVisionDegree(instance, 3) == 1f,
             "kept-visible front restores only its own opacity");
@@ -5823,7 +5828,7 @@ public static class MapRuntimeRegression
             "ordinary visibility restores both opacities");
         instance.ApplyVision(0.5f);
         go.SetActive(false);
-        instance.ClearRendererProperties();
+        foreach (var renderer in instance.renderers) renderer.SetPropertyBlock(null);
         go.SetActive(true);
         instance.ApplyVision(0.5f);
         Require(ReadVisionDegree(instance, 0) == 0.5f, "pool re-enable invalidates visibility cache");
@@ -5854,7 +5859,7 @@ public static class MapRuntimeRegression
     private static float ReadVisionDegree(MapInstance instance, int index)
     {
         var block = new MaterialPropertyBlock();
-        instance.viewRefreshBindings[index].Target.GetPropertyBlock(block);
+        instance.renderers[index].GetPropertyBlock(block);
         float show = block.GetFloat("_Show");
         Require(block.GetFloat("_FadeCenter") == 0f, "map visibility always disables center fading");
         return show;
@@ -5863,7 +5868,7 @@ public static class MapRuntimeRegression
     private static float ReadLightSensitivity(MapInstance instance, int index)
     {
         var block = new MaterialPropertyBlock();
-        instance.viewRefreshBindings[index].Target.GetPropertyBlock(block);
+        instance.renderers[index].GetPropertyBlock(block);
         return block.GetFloat("_LightSensitivity");
     }
 
@@ -5942,13 +5947,13 @@ public static class MapRuntimeRegression
         Require(ctrl.objectTileDic.GetDicT2().Count == objectsBefore && ctrl.itemTileDic.GetDicT2().Count == itemsBefore
             && ctrl.characterTileDic.GetDicT2().Count == charactersBefore, "empty Tiles do not populate attachment indexes");
 
-        int objectReads = objIns.bindingReads, itemReads = itemIns.bindingReads;
+        int objectReads = objIns.routeReads, itemReads = itemIns.routeReads;
         for (int i = 0; i < 10; i++) update();
         long bytesBefore = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 100; i++) update();
         long allocated = GC.GetAllocatedBytesForCurrentThread() - bytesBefore;
         Require(allocated == 0, "warm tile-first visibility allocates no managed memory: " + allocated);
-        Require(objIns.bindingReads == objectReads && itemIns.bindingReads == itemReads,
+        Require(objIns.routeReads == objectReads && itemIns.routeReads == itemReads,
             "unchanged attached units do not resubmit materials");
 
         var bound = new MapUnit(Data(9105, Vector3.zero));
@@ -8213,10 +8218,11 @@ public static class MapRuntimeRegression
 [ExecuteAlways]
 public class RegressionTileInstance : TileInstance
 {
-    public int bindingReads;
-    public override IReadOnlyList<DisFadeMaterialBinding> viewRefreshBindings
+    public int routeReads;
+    protected override DisFadeRenderRouting.Route GetRendererMaterialRoute(Renderer renderer, DisFadeRenderRouting.Route route)
     {
-        get { bindingReads++; return base.viewRefreshBindings; }
+        routeReads++;
+        return base.GetRendererMaterialRoute(renderer, route);
     }
 }
 

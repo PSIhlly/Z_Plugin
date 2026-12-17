@@ -10,7 +10,9 @@ using Ui.ModStory.ModStoryOverview;
 using Z_String;
 using System.Drawing;
 using UnityEngine;
+using Z_DataSystem;
 using Z_DataSystem.Form;
+using Z_DesignStyle;
 
 namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectMask
 {
@@ -26,7 +28,7 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectMask
 
         public int id;
     }
-    public partial class UiModStoryMapObjectMaskCtrl
+    public partial class UiModStoryMapObjectMaskCtrl : IZ_Listener<AssetEvent>
     {
         GameObject[] conditions;
         UiScrViewContainer<UiItemCtrl> con;
@@ -36,8 +38,18 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectMask
             con = new UiScrViewContainer<UiItemCtrl>(this, view.go_item, view.scr_items);
             view.btn_delete.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteMask(model.data.id);
-                parent.SelType(2);
+                var data = model.data;
+                if (data == null)
+                    return;
+
+                var id = data.id;
+                UiConfirmHelper.ConfirmDelete(data.name, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data) || !MapMaskForm.DataById.ContainsKey(id))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteMask(id);
+                    parent.SelType(2);
+                });
             });
             view.btn_label.onClick.AddListener(() =>
             {
@@ -63,6 +75,8 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectMask
         }
         public override void OnShow()
         {
+            this.Unregister<AssetEvent>();
+            this.Register<AssetEvent>();
             model.id = -1;
             if (param != null)
             {
@@ -71,8 +85,22 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectMask
             }
             Refresh();
         }
+        public override void OnHide()
+        {
+            this.Unregister<AssetEvent>();
+        }
+        public void OnEvent(AssetEvent evt)
+        {
+            if (active && model.data != null)
+                Refresh();
+        }
         public void Refresh()
         {
+            if (model.data == null)
+                return;
+            if (model.id >= model.data.texsName.Count)
+                model.id = model.data.texsName.Count > 0 ? 0 : -1;
+            view.ipt_name.Set(model.data.name ?? string.Empty);
             view.sta_show.ChangeState(model.id >= 0 ? 1 : 0);
             view.txt_label.text = UiLabRenderHelper.GetText(model.data.labId, false);
 
@@ -86,15 +114,15 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectMask
             }
             con.Refresh();
 
-            if (model.id >= 0)
+            if (model.id >= 0 && model.id < model.data.texsName.Count)
             {
-                view.img_image.BindTexData(TexAssetForm.DataById[model.data.texsName[model.id]]);
-                for(int i = 0;i< conditions.Length;i++)
+                var fallbackTex = TexAssetForm.DataById.GetDv(GlobalDefaultHelper.DefaultTexId, null);
+                view.img_image.BindTexData(TexAssetForm.DataById.GetDv(model.data.texsName[model.id], fallbackTex));
+                for (int i = 0; i < conditions.Length; i++)
                 {
                     conditions[i].SetActive(i == model.id);
                 }
             }
-            
         }
     }
 

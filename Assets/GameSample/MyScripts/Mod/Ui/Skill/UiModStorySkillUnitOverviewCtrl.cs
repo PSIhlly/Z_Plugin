@@ -36,9 +36,18 @@ namespace Ui.ModStory.ModStorySkill.ModStorySkillUnit.ModStorySkillUnitOverview
             Z_EventHelper.Register(this);
             view.btn_delete.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteSkill(parent.model.data.uid);
-                parent.parent.SelPage(0);
+                var data = parent?.model?.data;
+                if (data == null)
+                    return;
 
+                var uid = data.uid;
+                UiConfirmHelper.ConfirmDelete(data.name, () =>
+                {
+                    if (!active || !ReferenceEquals(parent?.model?.data, data) || !SkillProductForm.DataByUid.ContainsKey(uid))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteSkill(uid);
+                    parent.parent.SelPage(0);
+                });
             });
             view.ipt_name.onFinishInput += (s) =>
             {
@@ -48,6 +57,7 @@ namespace Ui.ModStory.ModStorySkill.ModStorySkillUnit.ModStorySkillUnitOverview
 
                 if (StringHelper.IsUniqueName(lst, s))
                     model.data.name = s;
+                Refresh();
             };
             view.btn_label.onClick.AddListener(() =>
             {
@@ -63,7 +73,7 @@ namespace Ui.ModStory.ModStorySkill.ModStorySkillUnit.ModStorySkillUnitOverview
             });
             view.ipt_cd.onFinishInput += (s) =>
             {
-                model.data.cd = StringHelper.ToFloat(s, 1);
+                model.data.cd = Math.Max(0f, StringHelper.ToFloat(s, 1));
                 Refresh();
             };
             view.ipt_introduction.onFinishInput += (s) =>
@@ -111,7 +121,8 @@ namespace Ui.ModStory.ModStorySkill.ModStorySkillUnit.ModStorySkillUnitOverview
             view.ipt_introduction.Set(model.data.desc ?? string.Empty);
             view.txt_label.text = UiLabRenderHelper.GetText(model.data.labId, false);
             view.ipt_cd.Set(model.data.cd.ToString());
-            view.img_icon.BindTexData(TexAssetForm.DataById[model.data.icon]);
+            var fallbackIcon = TexAssetForm.DataById.GetDv(GlobalDefaultHelper.DefaultTexId, null);
+            view.img_icon.BindTexData(TexAssetForm.DataById.GetDv(model.data.icon, fallbackIcon));
             view.sta_e.ChangeState(model.data.skillTypes.Contains(SkillType.E) ? 1 : 0);
             view.sta_q.ChangeState(model.data.skillTypes.Contains(SkillType.Q) ? 1 : 0);
             view.sta_lightAttack.ChangeState(model.data.skillTypes.Contains(SkillType.LightAttack) ? 1 : 0);

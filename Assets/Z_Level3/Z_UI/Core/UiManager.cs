@@ -24,6 +24,7 @@ namespace Z_Ui
         public Dictionary<string, UiCtrl> uiCtrlName2UiCtrl = new Dictionary<string, UiCtrl>();
         public Dictionary<string, UiHolder> uiCtrlName2OriUi = new Dictionary<string, UiHolder>();
         public Dictionary<string, List<UiHolder>> uiCtrlName2Uis = new Dictionary<string, List<UiHolder>>();
+        private UiSceneCurtain sceneCurtain;
 
         private static readonly List<RectTransform> rectTemp = new List<RectTransform>();
         private static readonly List<TMP_InputField> tmpInputFieldTemp = new List<TMP_InputField>();
@@ -141,14 +142,28 @@ namespace Z_Ui
             Destroy(uiCtrl.uiHolder.gameObject);
             uis.Remove(uiCtrl.uiHolder);
         }
+        public void PlaySceneCurtainReveal(float duration = 0.28f)
+        {
+            if (sceneCurtain == null)
+            {
+                Transform canvasParent = null;
+                if (layerRootLst != null && layerRootLst.Count > 0 && layerRootLst[0] != null)
+                    canvasParent = layerRootLst[0].transform.parent;
+                if (canvasParent == null)
+                    return;
+                sceneCurtain = UiSceneCurtain.Create(canvasParent);
+            }
+            sceneCurtain.PlayReveal(duration);
+        }
         public void CloseAll(UiLayer layer)
         {
-            for (int i = 0; i < layerRootLst[(int)layer].transform.childCount; i++)
+            var root = layerRootLst[(int)layer].transform;
+            for (int i = 0; i < root.childCount; i++)
             {
-                var holder = layerRootLst[(int)layer].transform.GetChild(i).GetComponent<UiHolder>();
-                if (holder.ctrl.active)
+                var holder = root.GetChild(i).GetComponent<UiHolder>();
+                if (holder != null && holder.ctrl != null && (holder.ctrl.active || holder.gameObject.activeSelf))
                 {
-                    holder.ctrl.Close();
+                    holder.ctrl.CloseImmediate();
                 }
             }
         }

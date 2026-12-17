@@ -268,11 +268,14 @@ public static class GlobalVariableRegression
                 ((MapUnit)rows[i].unit).SetShowConditionOverride(condition);
             }
             var main = MapMainForm.defaultData;
+            main.mapUnitSize = Vector3.one;
             main.mapJa = new JArray(TileUnitForm.GetJoByData(tile)).ToString();
             main.itemJa = new JArray(ItemUnitForm.GetJoByData(item)).ToString();
             main.objectJa = new JArray(ObjectUnitForm.GetJoByData(obj)).ToString();
             main.characterJa = new JArray(CharacterUnitForm.GetJoByData(ch)).ToString();
-            map.Init(MapMainForm.GetJoByData(main).ToString());
+            var mapJson = MapMainForm.GetJoByData(main);
+            StoryCoordinateMigration.MarkCurrent(mapJson);
+            map.Init(mapJson.ToString());
             map.OnMapStarting();
             Check(UnitForm.DataByUid.Count == 0 && map.maps.Count == 0, "All four waiting placement types stay outside the scene");
             Z_EventHelper.Invoke(new GlobalVariableChangedEvent { uid = variable.uid + 1, newValue = CodeHelper.CreateBoxByNum(1) });

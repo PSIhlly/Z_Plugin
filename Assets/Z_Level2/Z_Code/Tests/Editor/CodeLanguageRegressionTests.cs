@@ -1880,6 +1880,88 @@ Return i;", out var data);
             return new ProgramDataForm.Data(-1, name, source, zCode, zCodeMap, paramCount, returnValue);
         }
 
+        [TestCase("a == 1", 1)]
+        [TestCase("a != 1", 0)]
+        [TestCase("a < b", 1)]
+        [TestCase("a > b", 0)]
+        [TestCase("a <= 1", 1)]
+        [TestCase("a >= 2", 0)]
+        public void CachedBranches_PreserveOperandsAndEveryBudgetBoundary(string condition, int expected)
+        {
+            var program = CompileProgram("Branch", $"if({condition}){{Return 1;}}Return 0;", "branch");
+            for (int budget = 4; budget >= 1; budget--)
+            {
+                var data = CreateInterpret(program);
+                data.heap["a"] = CodeHelper.CreateBoxByNum(1);
+                data.heap["b"] = CodeHelper.CreateBoxByNum(2);
+                var interpreter = new Interpreter(data);
+                var pause = InterpretWithBudget(interpreter, budget);
+                Assert.That(pause.errors, Is.Empty);
+                Assert.That(pause.complete, Is.False);
+                Assert.That(data.stack.Count, Is.EqualTo(new[] { 0, 1, 2, 1, 0 }[budget]));
+                var result = InterpretWithBudget(interpreter, 32);
+                Assert.That(result.errors, Is.Empty);
+                Assert.That(result.ret.num, Is.EqualTo(expected));
+            }
+            var warmed = CreateInterpret(program);
+            warmed.heap["a"] = CodeHelper.CreateBoxByNum(1);
+            warmed.heap["b"] = CodeHelper.CreateBoxByNum(2);
+            Assert.That(RunToCompletion(warmed, program.code).ret.num, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void CachedBranches_ReadCurrentValuesAndInitializeMissingVariables()
+        {
+            var program = CompileProgram("Mixed", "if(a==1){Return 1;}Return 0;", "mixed branch");
+            var data = CreateInterpret(program);
+            foreach (string text in new[] { "1", "01", "1" })
+            {
+                data.Reset();
+                data.heap["a"] = CodeHelper.CreateBoxByStr(text);
+                Assert.That(RunToCompletion(data, program.code).ret.num, Is.EqualTo(text == "1" ? 1 : 0));
+            }
+            data.Reset();
+            Assert.That(RunToCompletion(data, program.code).ret.num, Is.Zero);
+            Assert.That(data.heap["a"].num, Is.Zero);
+        }
+
+        private sealed class CopyQuery : SynchronousQueryCmd
+        {
+            public override string GetName() => "Len";
+            protected override BoxDataForm.Data Query(ReadOnlySpan<BoxDataForm.Data> parameters)
+                => parameters[0].DeepCopy();
+        }
+
+        [Test]
+        public void QueryAssignment_PreservesValueIsolationAndSuspendedResults()
+        {
+            const string alias = "CopyQueryProbe";
+            using (new RegistryEntry<CmdBase>(BaseData.cmdDic, alias, new CopyQuery()))
+            {
+                var program = CompileProgram("QueryStore",
+                    $"b={alias}(a);b.x=9;Return a.x+b.x;", "direct query assignment");
+                for (int budget = 3; budget <= 5; budget++)
+                {
+                    var data = CreateInterpret(program);
+                    var source = CodeHelper.CreateBox();
+                    source.dic["x"] = CodeHelper.CreateBoxByNum(2);
+                    data.heap["a"] = source;
+                    var interpreter = new Interpreter(data);
+                    var pause = InterpretWithBudget(interpreter, budget);
+                    Assert.That(pause.errors, Is.Empty);
+                    Assert.That(pause.complete, Is.False);
+                    Assert.That(data.heap.ContainsKey("b"), Is.EqualTo(budget == 5));
+                    Assert.That(data.stack.Count, Is.EqualTo(budget == 5 ? 0 : budget - 2));
+                    var suspended = budget == 5 ? null : data.stack[0];
+                    var result = InterpretWithBudget(interpreter, 64);
+                    Assert.That(result.errors, Is.Empty);
+                    Assert.That(result.ret.num, Is.EqualTo(11));
+                    Assert.That(source.dic["x"].num, Is.EqualTo(2));
+                    if (suspended != null) Assert.That(suspended.dic["x"].num, Is.EqualTo(2));
+                }
+            }
+        }
+
         private sealed class OrderedQuery : SynchronousQueryCmd
         {
             public override string GetName() => "Len";

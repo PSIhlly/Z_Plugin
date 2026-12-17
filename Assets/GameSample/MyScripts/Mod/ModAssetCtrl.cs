@@ -313,7 +313,9 @@ public class ModAssetCtrl : Z_Controller<ModManager>
         SkillParamForm.DataByName[oldName].name = newName;
         foreach (var obj in SkillProductForm.DataByUid.Values)
         {
-            obj.paramDic[newName] = obj.paramDic[oldName];
+            if (obj.paramDic == null || !obj.paramDic.TryGetValue(oldName, out var parameter)) continue;
+            obj.paramDic[newName] = parameter;
+            parameter.name = newName;
             obj.paramDic.Remove(oldName);
             obj.paramDic = obj.paramDic;//refresh
         }
@@ -1359,7 +1361,7 @@ public class ModAssetCtrl : Z_Controller<ModManager>
 
     public TileUnitForm.Data AddTile(int x, int y, int height)
     {
-        Vector3 worldPos = GameManager.PlayerPosToMapPos(new Vector3(x, height, y));
+        Vector3 worldPos = new Vector3(x, height, y);
         return AddTile(MapManager.instance.utilCtrl.RealPos2MapPosInt(worldPos));
     }
 

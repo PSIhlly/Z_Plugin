@@ -63,15 +63,26 @@ namespace Ui.ModStoryEventTriggerWindow
             });
             view.btn_delete.onClick.AddListener(() =>
             {
+                var prm = model.prm;
                 if (!CanDeleteTrigger())
                     return;
-                if (model.prm.deleteTrigger != null)
-                    model.prm.deleteTrigger();
-                else
-                    model.prm.dic.Remove(model.prm.trigger.name);
 
-                Z_EventHelper.Invoke(new EventModifyEvent());
-                Close();
+                var triggerKey = prm.trigger?.name;
+                var displayName = !string.IsNullOrEmpty(triggerKey)
+                    ? TextManager.instance.GetTxt(triggerKey.Split('$')[0])
+                    : null;
+                UiConfirmHelper.ConfirmDelete(displayName, () =>
+                {
+                    if (!active || !ReferenceEquals(model.prm, prm) || !CanDeleteTrigger())
+                        return;
+                    if (prm.deleteTrigger != null)
+                        prm.deleteTrigger();
+                    else
+                        prm.dic.Remove(prm.trigger.name);
+
+                    Z_EventHelper.Invoke(new EventModifyEvent());
+                    Close();
+                });
             });
         }
         public override void OnShow()
@@ -220,10 +231,18 @@ namespace Ui.ModStoryEventTriggerWindow
             });
             view.btn_delete.onClick.AddListener(() =>
             {
-                if (!CanEdit(model.prm))
+                var binding = model.prm;
+                if (!CanEdit(binding))
                     return;
-                parent.ChangeEvents(model.prm, (trigger, index) => trigger.evt.RemoveAt(index));
-                Z_EventHelper.Invoke(new EventModifyEvent());
+
+                var eventName = EventProgramDataForm.DataByUid.GetDv(binding.uid, EventProgramDataForm.defaultData).name;
+                UiConfirmHelper.ConfirmDelete(eventName, () =>
+                {
+                    if (!active || !ReferenceEquals(model.prm, binding) || !CanEdit(binding))
+                        return;
+                    parent.ChangeEvents(binding, (trigger, index) => trigger.evt.RemoveAt(index));
+                    Z_EventHelper.Invoke(new EventModifyEvent());
+                });
             });
             view.btn_edit.onClick.AddListener(() =>
             {

@@ -273,6 +273,8 @@ non-mutating absent-key reads and single-unit refresh. It uses no scene/save or
 shader rendering. Success is `MAP_RELATED_UNIT_REFRESH_REGRESSION_PASS`;
 real Mod/Play entry and view movement still need a smoke check.
 
+`Run-MapRuntimeRegression.ps1 -Fixture ModStoryCmdRegression` checks schema/list/get, nested edits, invalid writes, event compilation, live Boxes, assets and story isolation. It checks that the bilingual `/help` handoff contains no authoring examples, that `/help edit` and `/help event` omit credentials, and compiles the event reference examples against scratch data. It exercises the ModManager TCP session over loopback (wrong token, UTF-8, main-thread pump, loading, active scene, return to Story, pending close). Run `-Fixture ModSceneHistoryRuntimeRegression` for live Object/Tile commands, indexes, UID isolation and undo/redo. Separately smoke-test both command popups, clipboard and scene transitions in Game.unity.
+
 `Run-MapRuntimeRegression.ps1 -Fixture ObjectProductEditorRegression` checks Product-backed creation/deletion, concrete label ownership, transient MapObject list projection and stable row identity across refreshes. After one successful production build, use `-SkipBuild` for additional isolated fixtures to avoid competing writes to the same compiler output; it deliberately assumes the existing binaries match the current source.
 
 The Object editor fixture also checks New Collider scale `1` through the editor
@@ -1026,7 +1028,7 @@ retain duration. Both use bounded displacement/time without mutating vector inpu
 or shared interpreter heapTemp. Deterministic frame steps verify slow-frame caps,
 nonuniform map dimensions, no overshoot, invalid-speed no-ops and removed-instance
 completion. Get/SetPosition absolute/relative checks cover Character Product and
-scene handles, mixed relative origins, the player-coordinate offset, malformed
+scene handles, mixed relative origins, the shared world origin, malformed
 references and interaction scene-handle area-query centers. They retain unobstructed
 sub-centimetre Character steps without changing collision contact dead zones.
 `MapRuntimeRegression.RunMovementTimeStep` is the focused entry for these checks;
@@ -1223,4 +1225,4 @@ Filesystem checks use fixture-owned temporary folders only. Success marker:
 `MOD_STORY_VARIABLE_EDITOR_REGRESSION_PASS`. Also retain `GlobalVariableRegression`
 for command execution, deep Box copies and the `egvf` persistence lifecycle.
 
-World-unit coordinate checks: `SceneProductCommandRegression` repeats grouped Character/Object Get/Set/Move with nonuniform `(2,3,4)` cells and checks direct normalization, yaw, area radius, navigation and mission targets. `CameraCommandsRegression` verifies world offsets and absolute +500 positions on nonuniform cells. `Run-MapRuntimeRegression.ps1 -Fixture StoryTargetSelectionRegression -LineOfSight` checks the same real low-wall LOS at tall and short cell sizes without depending on editable Story 1 programs. It also replays the logged cherry-tree pass-through in both directions with radii 0.2/0.3/0.45 and yaw/slope rotations, checks first-contact normals, preserves outward/embedded escape and ground tangency, and exercises real `CaptureCast`/`IsUnobstructed` on the tree. `MapRuntimeRegression -SceneCommands` retains scene/mission coverage with world-unit expectations. Grid indices, Tile geometry and minimap projection remain cell-based internally.
+World-unit coordinate checks: `SceneProductCommandRegression` repeats grouped Character/Object Get/Set/Move with nonuniform `(2,3,4)` cells and checks direct normalization, yaw, area radius, navigation and mission targets. `CameraCommandsRegression` verifies absolute and relative world coordinates and signed camera bounds on nonuniform cells. `Run-MapRuntimeRegression.ps1 -Fixture StoryTargetSelectionRegression -LineOfSight` checks the same real low-wall LOS at tall and short cell sizes without depending on editable Story 1 programs. It also replays the logged cherry-tree pass-through in both directions with radii 0.2/0.3/0.45 and yaw/slope rotations, checks first-contact normals, preserves outward/embedded escape and ground tangency, and exercises real `CaptureCast`/`IsUnobstructed` on the tree. `MapRuntimeRegression -SceneCommands` retains scene/mission coverage with world-unit expectations. Grid indices, Tile geometry and minimap projection remain cell-based internally.

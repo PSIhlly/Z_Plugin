@@ -5,7 +5,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
-using Ui.Loading;
 using Ui.Mod;
 using Ui.CmdInputArea;
 using Ui.ModStory.ModStoryMission;
@@ -33,14 +32,53 @@ namespace Ui.ModStory
     {
         private const string TestLoadingItem = "modStoryTest";
         private CancellationTokenSource exportCancellation;
-
         public override void OnCreate()
         {
             view.btn_back.onClick.AddListener(() =>
             {
-                Close();
-                Main2StoryManager.instance.UnloadStoryUgc();
-                UiManager.instance.ShowUi<UiModCtrl>();
+                if (model.startingTest || model.exporting)
+                    return;
+
+                var story = GameManager.instance.curStory;
+                if (story == null)
+                {
+                    Close();
+                    Main2StoryManager.instance.UnloadStoryUgc();
+                    UiManager.instance.ShowUi<UiModCtrl>();
+                    return;
+                }
+
+                int storyId = story.id;
+                NotifyManager.instance.AddPopup(
+                    TextManager.instance.GetTxt("exit"),
+                    TextManager.instance.GetTxt("savePopupTitle"),
+                    true,
+                    new List<string>() { TextManager.instance.GetTxt("yes"), TextManager.instance.GetTxt("no") },
+                    new List<Func<bool>>()
+                    {
+                        () =>
+                        {
+                            if (!active || GameManager.instance.curStory == null || GameManager.instance.curStory.id != storyId)
+                                return true;
+                            GameManager.instance.saveCtrl.SaveCoreStory(storyId);
+                            NotifyManager.instance.AddTip(TextManager.instance.GetTxt("save success"));
+                            Close();
+                            Main2StoryManager.instance.UnloadStoryUgc();
+                            UiManager.instance.ShowUi<UiModCtrl>();
+                            return true;
+                        },
+                        () =>
+                        {
+                            if (!active || GameManager.instance.curStory == null || GameManager.instance.curStory.id != storyId)
+                                return true;
+                            GameManager.instance.saveCtrl.ReloadOverview(storyId);
+                            Close();
+                            Main2StoryManager.instance.UnloadStoryUgc();
+                            UiManager.instance.ShowUi<UiModCtrl>();
+                            return true;
+                        }
+                    },
+                    true);
             });
             view.btn_play.onClick.AddListener(() =>
             {
@@ -74,13 +112,19 @@ namespace Ui.ModStory
                 });
 
             });
-            view.btn_save.onClick.AddListener(() =>
+            SetToolsOpen(false);
+            view.btn_tool.onClick.AddListener(() =>
             {
-                GameManager.instance.saveCtrl.SaveCoreStory(GameManager.instance.curStory.id);
-                NotifyManager.instance.AddTip(TextManager.instance.GetTxt("save success"));
+                SetToolsOpen(view.go_tools != null && !view.go_tools.activeSelf);
             });
+            view.btn_closeTool.onClick.AddListener(() =>
+            {
+                SetToolsOpen(false);
+            });
+            view.btn_save.onClick.AddListener(SaveCurrentStory);
             view.btn_modCmd.onClick.AddListener(() =>
             {
+                SetToolsOpen(false);
                 UiManager.instance.ShowUi<UiCmdInputAreaCtrl>(new UiCmdInputAreaParam
                 {
                     scope = ModCmdScope.Story,
@@ -89,32 +133,33 @@ namespace Ui.ModStory
             });
             view.btn_delete.onClick.AddListener(() =>
             {
-                NotifyManager.instance.AddPopup(TextManager.instance.GetTxt("delete"), TextManager.instance.GetTxt("delete confirm"), true,
-                    new List<string>() { TextManager.instance.GetTxt("yes"), TextManager.instance.GetTxt("no") },
-                    new List<Func<bool>>()
-                    {
-                        ()=>
-                        {
-                            int id = GameManager.instance.curStory.id;
-                            Close();
-                            Main2StoryManager.instance.UnloadStoryUgc();
+                SetToolsOpen(false);
+                var story = GameManager.instance.curStory;
+                if (story == null)
+                    return;
 
-                            Main2StoryManager.instance.DeleteStory(id);
-                            UiManager.instance.ShowUi<UiModCtrl>();
-                            return true;
-                        },
-                        ()=>
-                        {
-                            return true;
-                        }
-                    }, true);
+                int id = story.id;
+                UiConfirmHelper.ConfirmDelete(story.name, () =>
+                {
+                    if (!active || GameManager.instance.curStory == null || GameManager.instance.curStory.id != id)
+                        return;
+                    Close();
+                    Main2StoryManager.instance.UnloadStoryUgc();
 
+                    Main2StoryManager.instance.DeleteStory(id);
+                    UiManager.instance.ShowUi<UiModCtrl>();
+                });
             });
             view.btn_check.onClick.AddListener(() =>
             {
+                SetToolsOpen(false);
                 NotifyManager.instance.AddPopup(TextManager.instance.GetTxt("check"), ModManager.instance.checkCtrl.Check(), true, enableScr: true);
             });
-            view.btn_outPut.onClick.AddListener(ExportStoryPackage);
+            view.btn_outPut.onClick.AddListener(() =>
+            {
+                SetToolsOpen(false);
+                ExportStoryPackage();
+            });
 
             view.btn_overview.onClick.AddListener(() =>
             {
@@ -181,9 +226,26 @@ namespace Ui.ModStory
 
         public override void OnHide()
         {
+            SetToolsOpen(false);
             ++model.exportVersion;
             exportCancellation?.Cancel();
             model.exporting = false;
+        }
+
+        private void SetToolsOpen(bool open)
+        {
+            if (view.go_tools == null)
+                return;
+            bool wasOpen = view.go_tools.activeSelf;
+            view.go_tools.SetActive(open);
+            if (open && !wasOpen)
+                UiTransitionRunner.GetOrAdd(view.go_tools).PlayOpen(UiTransitionStyle.PopScale);
+        }
+
+        public void RefreshStoryName()
+        {
+            if (view.txt_storyName != null)
+                view.txt_storyName.text = GameManager.instance.curStory?.name ?? string.Empty;
         }
 
         private async void ExportStoryPackage()
@@ -244,52 +306,97 @@ namespace Ui.ModStory
             }
         }
 
+        private void SaveCurrentStory()
+        {
+            if (model.startingTest || model.exporting || GameManager.instance.curStory == null)
+                return;
+            GameManager.instance.saveCtrl.SaveCoreStory(GameManager.instance.curStory.id);
+            NotifyManager.instance.AddTip(TextManager.instance.GetTxt("save success"));
+        }
+
+        public override void OnUpdate()
+        {
+            if ((Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
+                && Input.GetKeyDown(KeyCode.S)
+                && !UiRuntimeWidgetHelper.HasBlockingNotifyModal())
+            {
+                SaveCurrentStory();
+            }
+        }
+
         public override void OnShow()
         {
+            SetToolsOpen(false);
+            if (model.curUi == null)
+                model.curUi = view.page_ModStoryOverview;
             Refresh();
         }
         public void Refresh()
         {
-            view.txt_style.oriText = GameManager.instance.curProgress.editorStyle.ToString();
+            RefreshStoryName();
+            var progress = GameManager.instance.curProgress;
+            int style = (int)progress.editorStyle;
+            bool showParameter = style >= 2;
+            bool showCharacter = style >= 2;
+            bool showSkill = style >= 3 && progress.enableSkill;
+            bool showItem = style >= 2;
+            bool showMapObject = style >= 2;
+            bool showEffect = style >= 3;
+            bool showMission = style >= 2 && progress.enableMission;
+            bool showMap = style >= 2;
+
+            if (model.curUi == null
+                || (model.curUi == view.page_ModStoryParameter && !showParameter)
+                || (model.curUi == view.page_ModStoryCharacter && !showCharacter)
+                || (model.curUi == view.page_ModStorySkill && !showSkill)
+                || (model.curUi == view.page_ModStoryItem && !showItem)
+                || (model.curUi == view.page_ModStoryMapObject && !showMapObject)
+                || (model.curUi == view.page_ModStoryEffect && !showEffect)
+                || (model.curUi == view.page_ModStoryMission && !showMission)
+                || (model.curUi == view.page_ModStoryMap && !showMap))
+            {
+                model.curUi = view.page_ModStoryOverview;
+            }
+
+            view.txt_style.oriText = progress.editorStyle.ToString();
 
             view.page_ModStoryOverview.SetShow(model.curUi == view.page_ModStoryOverview);
             view.sta_overview.ChangeState(model.curUi == view.page_ModStoryOverview ? 1 : 0);
 
-            view.btn_parameter.gameObject.SetActive((int)GameManager.instance.curProgress.editorStyle >= 2);
+            view.btn_parameter.gameObject.SetActive(showParameter);
             view.page_ModStoryParameter.SetShow(model.curUi == view.page_ModStoryParameter);
             view.sta_parameter.ChangeState(model.curUi == view.page_ModStoryParameter ? 1 : 0);
 
-            view.btn_character.gameObject.SetActive((int)GameManager.instance.curProgress.editorStyle >= 2);
+            view.btn_character.gameObject.SetActive(showCharacter);
             view.page_ModStoryCharacter.SetShow(model.curUi == view.page_ModStoryCharacter);
             view.sta_character.ChangeState(model.curUi == view.page_ModStoryCharacter ? 1 : 0);
 
-            view.btn_skill.gameObject.SetActive((int)GameManager.instance.curProgress.editorStyle >= 3 && GameManager.instance.curProgress.enableSkill);
+            view.btn_skill.gameObject.SetActive(showSkill);
             view.page_ModStorySkill.SetShow(model.curUi == view.page_ModStorySkill);
             view.sta_skill.ChangeState(model.curUi == view.page_ModStorySkill ? 1 : 0);
 
-            view.btn_item.gameObject.SetActive((int)GameManager.instance.curProgress.editorStyle >= 2);
+            view.btn_item.gameObject.SetActive(showItem);
             view.page_ModStoryItem.SetShow(model.curUi == view.page_ModStoryItem);
             view.sta_item.ChangeState(model.curUi == view.page_ModStoryItem ? 1 : 0);
 
-            view.btn_mapObject.gameObject.SetActive((int)GameManager.instance.curProgress.editorStyle >= 2);
+            view.btn_mapObject.gameObject.SetActive(showMapObject);
             view.page_ModStoryMapObject.SetShow(model.curUi == view.page_ModStoryMapObject);
             view.sta_mapObject.ChangeState(model.curUi == view.page_ModStoryMapObject ? 1 : 0);
 
-            view.btn_effect.gameObject.SetActive((int)GameManager.instance.curProgress.editorStyle >= 3);
+            view.btn_effect.gameObject.SetActive(showEffect);
             view.page_ModStoryEffect.SetShow(model.curUi == view.page_ModStoryEffect);
             view.sta_effect.ChangeState(model.curUi == view.page_ModStoryEffect ? 1 : 0);
 
-            view.btn_mission.gameObject.SetActive((int)GameManager.instance.curProgress.editorStyle >= 2 && GameManager.instance.curProgress.enableMission);
+            view.btn_mission.gameObject.SetActive(showMission);
             view.page_ModStoryMission.SetShow(model.curUi == view.page_ModStoryMission);
             view.sta_mission.ChangeState(model.curUi == view.page_ModStoryMission ? 1 : 0);
 
             view.page_ModStoryEvent.SetShow(model.curUi == view.page_ModStoryEvent);
             view.sta_event.ChangeState(model.curUi == view.page_ModStoryEvent ? 1 : 0);
 
-            view.btn_map.gameObject.SetActive((int)GameManager.instance.curProgress.editorStyle >= 2);
+            view.btn_map.gameObject.SetActive(showMap);
             view.page_ModStoryMap.SetShow(model.curUi == view.page_ModStoryMap);
             view.sta_map.ChangeState(model.curUi == view.page_ModStoryMap ? 1 : 0);
-
         }
 
     }

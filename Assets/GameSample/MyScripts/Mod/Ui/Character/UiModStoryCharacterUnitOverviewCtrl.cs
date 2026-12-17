@@ -32,9 +32,18 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit.ModStoryCharacterU
             Z_EventHelper.Register(this);
             view.btn_delete.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteCharacter(model.data.uid);
-                parent.parent.SelPage(0);
+                var data = model.data;
+                if (data == null)
+                    return;
 
+                var uid = data.uid;
+                UiConfirmHelper.ConfirmDelete(data.name, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data) || !CharacterProductForm.DataByUid.ContainsKey(uid))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteCharacter(uid);
+                    parent.parent.SelPage(0);
+                });
             });
             view.ipt_name.onFinishInput+=(s)=>
             {

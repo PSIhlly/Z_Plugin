@@ -33,13 +33,11 @@ namespace Z_Code
             float argument = prm[2].num;
             if (float.IsNaN(argument) || float.IsInfinity(argument) || (!UsesDuration && argument <= 0))
                 return true;
-            var offsetOrPosition = Relative ? vector
-                : SceneUnitCommand.WorldPosition(vector);
             var moves = new List<PendingMove>();
             foreach (var unit in units)
             {
                 if (!SceneUnitCommand.CanMove(unit)) continue;
-                var target = Relative ? unit.data.pos + offsetOrPosition : offsetOrPosition;
+                var target = Relative ? unit.data.pos + vector : vector;
                 float distance = (target - unit.data.pos).magnitude;
                 if (distance <= .00001f) continue;
                 moves.Add(new PendingMove

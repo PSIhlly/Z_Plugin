@@ -3,7 +3,10 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Ui.CmdInputArea;
+using Ui.ModSceneBehaviourUnit;
 using Ui.ModSceneMenu;
+using Ui.ModSceneUnit;
+using Z_Text;
 using UnityEngine;
 using Z_Map;
 using Z_Math;
@@ -45,12 +48,11 @@ namespace Ui.ModSceneMain
             set
             {
                 float.TryParse(value, out float v);
-                var x = Mathf.Clamp(GameManager.PlayerPosToMapPos(v), 0, MapManager.instance.utilCtrl.MapPos2RealPos((Vector3)MapManager.instance.sizeLimit).x);
-                ModManager.instance.sceneCtrl.SetCamera(x, CameraInstance.instance.tarTrs.position.y, CameraInstance.instance.tarTrs.position.z);
+                ModManager.instance.sceneCtrl.SetCamera(v, CameraInstance.instance.tarTrs.position.y, CameraInstance.instance.tarTrs.position.z);
             }
             get
             {
-                return GameManager.MapPosToPlayerPos(new Vector3(CameraInstance.instance.tarTrs.position.x, 0, 0)).x.ToString("0.#");
+                return CameraInstance.instance.tarTrs.position.x.ToString("0.#");
             }
         }
         public string viewY
@@ -58,12 +60,11 @@ namespace Ui.ModSceneMain
             set
             {
                 float.TryParse(value, out float v);
-                var y = Mathf.Clamp(GameManager.PlayerPosToMapPos(v), 0, MapManager.instance.utilCtrl.MapPos2RealPos((Vector3)MapManager.instance.sizeLimit).y);
-                ModManager.instance.sceneCtrl.SetCamera(CameraInstance.instance.tarTrs.position.x, y, CameraInstance.instance.tarTrs.position.z);
+                ModManager.instance.sceneCtrl.SetCamera(CameraInstance.instance.tarTrs.position.x, v, CameraInstance.instance.tarTrs.position.z);
             }
             get
             {
-                return GameManager.MapPosToPlayerPos(new Vector3(0, CameraInstance.instance.tarTrs.position.y, 0)).y.ToString("0.#");
+                return CameraInstance.instance.tarTrs.position.y.ToString("0.#");
             }
         }
         public string viewZ
@@ -71,13 +72,12 @@ namespace Ui.ModSceneMain
             set
             {
                 float.TryParse(value, out float v);
-                var z = Mathf.Clamp(GameManager.PlayerPosToMapPos(v), 0, MapManager.instance.utilCtrl.MapPos2RealPos((Vector3)MapManager.instance.sizeLimit).z);
-                ModManager.instance.sceneCtrl.SetCamera(CameraInstance.instance.tarTrs.position.x, CameraInstance.instance.tarTrs.position.y, z);
+                ModManager.instance.sceneCtrl.SetCamera(CameraInstance.instance.tarTrs.position.x, CameraInstance.instance.tarTrs.position.y, v);
 
             }
             get
             {
-                return GameManager.MapPosToPlayerPos(new Vector3(0, 0, CameraInstance.instance.tarTrs.position.z)).z.ToString("0.#");
+                return CameraInstance.instance.tarTrs.position.z.ToString("0.#");
             }
         }
     }
@@ -109,8 +109,7 @@ namespace Ui.ModSceneMain
             });
             view.btn_view.onClick.AddListener(() =>
             {
-                var pos = GameManager.PlayerPosToMapPos(Vector3.zero);
-                ModManager.instance.sceneCtrl.SetCamera(pos.x, pos.y, pos.z);
+                ModManager.instance.sceneCtrl.SetCamera(0, 0, 0);
                 Refresh();
             });
             view.ipt_viewPosSetX.onInput = (v) =>
@@ -156,6 +155,92 @@ namespace Ui.ModSceneMain
             model.designType = DesignType.MapObject;
             Refresh();
             RefreshCopy();
+        }
+
+        public override void OnUpdate()
+        {
+            if (UiRuntimeWidgetHelper.HasBlockingNotifyModal())
+                return;
+
+            var cmdUi = UiManager.instance.GetUi<UiCmdInputAreaCtrl>();
+            if (cmdUi != null && cmdUi.active)
+                return;
+
+            var menuUi = UiManager.instance.GetUi<UiModSceneMenuCtrl>();
+            bool menuOpen = menuUi != null && menuUi.active;
+
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                var unitUi = UiManager.instance.GetUi<UiModSceneUnitCtrl>();
+                if (unitUi != null && unitUi.active)
+                {
+                    unitUi.Close();
+                    return;
+                }
+                var behaviourUi = UiManager.instance.GetUi<UiModSceneBehaviourUnitCtrl>();
+                if (behaviourUi != null && behaviourUi.active)
+                {
+                    behaviourUi.Close();
+                    return;
+                }
+                if (menuOpen)
+                {
+                    menuUi.Close();
+                    return;
+                }
+                if (ModManager.instance.sceneCtrl.copyMode)
+                {
+                    ModManager.instance.sceneCtrl.SetCopyMode(false);
+                    return;
+                }
+                if (view.page_ModTool != null && view.page_ModTool.model.show)
+                {
+                    view.page_ModTool.SetToolOpen(false);
+                    return;
+                }
+                UiManager.instance.ShowUi<UiModSceneMenuCtrl>();
+                return;
+            }
+
+            if (menuOpen || UiRuntimeWidgetHelper.IsTypingInInputField())
+                return;
+
+            bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            bool alt = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
+
+            if (ctrl && !alt)
+            {
+                if (Input.GetKeyDown(KeyCode.S))
+                {
+                    ModManager.instance.sceneCtrl.CommitPendingOperation();
+                    MapManager.instance.ClearEnteredScene();
+                    GameManager.instance.saveCtrl.SaveSceneMap(ModManager.instance.GetSceneCoreFileName());
+                    ModManager.instance.sceneCtrl.MarkSaved();
+                    NotifyManager.instance.AddTip(TextManager.instance.GetTxt("save success"));
+                    return;
+                }
+                if (Input.GetKeyDown(KeyCode.Z))
+                {
+                    if (shift)
+                        ModManager.instance.sceneCtrl.Redo();
+                    else
+                        ModManager.instance.sceneCtrl.Undo();
+                    return;
+                }
+                if (Input.GetKeyDown(KeyCode.Y))
+                {
+                    ModManager.instance.sceneCtrl.Redo();
+                    return;
+                }
+            }
+
+            if (!ctrl && !shift && !alt && Input.GetKeyDown(KeyCode.R))
+            {
+                var scene = ModManager.instance.sceneCtrl;
+                scene.angle = (scene.angle + 90) % 360;
+                view.page_ModTool?.Refresh();
+            }
         }
 
         public void RefreshCopy()

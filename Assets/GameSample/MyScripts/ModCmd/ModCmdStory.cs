@@ -35,7 +35,6 @@ public partial class ModCmd
         public MethodInfo removeData;
         public MethodInfo getJoByData;
         public MethodInfo getDataByJo;
-        public MethodInfo reset;
     }
 
     private static Dictionary<string, FormApi> forms;
@@ -137,25 +136,18 @@ public partial class ModCmd
             return false;
         }
 
-        var merged = (JObject)form.getJoByData.Invoke(null, new object[] { target });
+        var table = Lookup(target.GetType().DeclaringType.Name);
+        var current = table.Read(target);
+        var merged = (JObject)current.DeepClone();
+        // Older named commands accept a complete saved row but never re-key it.
+        patch.Remove(form.keyName);
+        if (target is EventProgramDataForm.Data && patch["code"] != null)
+            foreach (var derived in Compiled) patch.Remove(derived);
+        if (patch["protoUid"] != null && JToken.DeepEquals(patch["protoUid"], current["protoUid"])) patch.Remove("protoUid");
         MergePreservingMissing(merged, patch);
 
-        // The command name identifies the existing row. Its key must remain stable even if JSON contains it.
         var key = (int)form.key.GetValue(target);
-        merged[form.keyName] = key;
-        var replacement = form.getDataByJo.Invoke(null, new object[] { merged });
-        var replacementName = GetName(form, replacement);
-        var replacementProtoUid = GetProtoUid(form, replacement);
-
-        if (HasNameConflict(form, replacementName, replacementProtoUid, key))
-        {
-            result = form.protoUid == null
-                ? $"{form.commandName} '{replacementName}' already exists."
-                : $"{form.commandName} '{replacementName}' already exists for protoUid {replacementProtoUid}.";
-            return false;
-        }
-
-        form.reset.Invoke(target, new object[] { replacement });
+        ApplyPatch(table, target, current, merged, patch.Properties().Select(p => p.Name).ToList());
         result = $"Set {form.commandName} '{name}' ({form.keyName} {key}).";
         return true;
     }
@@ -183,13 +175,6 @@ public partial class ModCmd
                 string.Equals(GetName(form, data), name, StringComparison.Ordinal));
     }
 
-    private static bool HasNameConflict(FormApi form, string name, int protoUid, int exceptKey)
-    {
-        return GetData(form).Any(data =>
-            (int)form.key.GetValue(data) != exceptKey &&
-            (form.protoUid == null || GetProtoUid(form, data) == protoUid) &&
-            string.Equals(GetName(form, data), name, StringComparison.Ordinal));
-    }
 
     private static IEnumerable<object> GetData(FormApi form)
     {
@@ -229,23 +214,10 @@ public partial class ModCmd
             return forms;
 
         forms = new Dictionary<string, FormApi>(StringComparer.OrdinalIgnoreCase);
-        foreach (var type in GetLoadableTypes())
-        {
-            if (!type.IsAbstract || !type.IsSealed || !type.Name.EndsWith("ProductForm", StringComparison.Ordinal))
-                continue;
-
-            var commandName = type.Name.Substring(0, type.Name.Length - "ProductForm".Length);
-            if (commandName.Length == 0)
-                continue;
-
-            var dataType = type.GetNestedType("Data", BindingFlags.Public | BindingFlags.NonPublic);
-            if (dataType == null || dataType == typeof(ProductForm.Data) || !typeof(ProductForm.Data).IsAssignableFrom(dataType))
-                continue;
-
-            var api = CreateApi(type, dataType, commandName);
-            if (api != null && !forms.ContainsKey(commandName))
-                forms.Add(commandName, api);
-        }
+        RegisterAlias("Character", typeof(CharacterProductForm));
+        RegisterAlias("Item", typeof(ItemProductForm));
+        RegisterAlias("Skill", typeof(SkillProductForm));
+        RegisterAlias("Object", typeof(ObjectProductForm));
 
         RegisterAlias("SceneObject", typeof(ObjectProductForm));
         RegisterAlias("Effect", typeof(EffectForm));
@@ -283,38 +255,16 @@ public partial class ModCmd
             addData = formType.GetMethod("AddData", staticFlags, null, new[] { dataType }, null),
             removeData = formType.GetMethod("RemoveData", staticFlags, null, new[] { typeof(int) }, null),
             getJoByData = formType.GetMethod("GetJoByData", staticFlags, null, new[] { dataType }, null),
-            getDataByJo = formType.GetMethod("GetDataByJo", staticFlags, null, new[] { typeof(JObject) }, null),
-            reset = dataType.GetMethod("Reset", instanceFlags, null, new[] { dataType }, null)
+            getDataByJo = formType.GetMethod("GetDataByJo", staticFlags, null, new[] { typeof(JObject) }, null)
         };
 
         return api.key == null || api.name == null || api.defaultData == null || api.dataByKey == null ||
                api.addData == null || api.removeData == null || api.getJoByData == null ||
-               api.getDataByJo == null || api.reset == null
+               api.getDataByJo == null
             ? null
             : api;
     }
 
-    private static IEnumerable<Type> GetLoadableTypes()
-    {
-        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-        {
-            Type[] types;
-            try
-            {
-                types = assembly.GetTypes();
-            }
-            catch (ReflectionTypeLoadException exception)
-            {
-                types = exception.Types;
-            }
-
-            foreach (var type in types)
-            {
-                if (type != null)
-                    yield return type;
-            }
-        }
-    }
 
     private static bool TryParse(
         string command,
@@ -389,7 +339,7 @@ public partial class ModCmd
 
         try
         {
-            patch = JObject.Parse(json);
+            patch = ParseJson(json) as JObject ?? throw new FormatException("Expected a JSON object.");
             return true;
         }
         catch (JsonException exception)

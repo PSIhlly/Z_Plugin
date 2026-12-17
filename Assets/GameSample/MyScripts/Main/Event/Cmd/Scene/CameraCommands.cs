@@ -30,10 +30,7 @@ namespace Z_Code
             if (camera == null || !camera.isActiveAndEnabled || camera.cam == null)
                 return true;
             var start = camera.ClampPosition(camera.tarTrs.position);
-            // Only absolute coordinates carry the player-facing origin offset.
-            var destination = relative
-                ? start + vector
-                : GameManager.PlayerPosToMapPos(vector);
+            var destination = relative ? start + vector : vector;
             if (!IsFinite(destination))
                 return true;
             var target = camera.ClampPosition(destination);

@@ -66,7 +66,26 @@ namespace Ui.ModSceneBehaviourUnit
             {
                 Close();
             });
-            view.btn_delete.onClick.AddListener(DeleteUnit);
+            view.btn_delete.onClick.AddListener(() =>
+            {
+                var data = model.data;
+                var map = MapManager.instance.data;
+                if (!(data?.unit is MapUnit))
+                {
+                    Close();
+                    return;
+                }
+
+                UiConfirmHelper.ConfirmDelete(data.name, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data)
+                        || !ReferenceEquals(MapManager.instance.data, map)
+                        || !UnitForm.DataByUid.TryGetValue(data.uid, out var current)
+                        || !ReferenceEquals(current, data))
+                        return;
+                    DeleteUnit();
+                });
+            });
             parameters = new UiContainer<UiParamCtrl>(this, view.go_param);
             triggers = new UiContainer<UiEventTriggerCtrl>(this, view.go_trigger);
             globalTriggers = new Ui.TriggerEventChoose.GlobalVariableTriggerList(this, view.go_triggerEventChoose);

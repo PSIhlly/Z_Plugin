@@ -30,6 +30,7 @@ public class GameMapData : MapInfo, IZ_Listener<GlobalVariableChangedEvent>
     protected override void ReadMap(JObject json)
     {
         ReleasePending();
+        StoryCoordinateMigration.UpgradeScene(json);
         var saved = json["pendingUnits"] as JArray;
         savedPlayMap = DynamicGlobalSettings.playing && saved != null;
         try
@@ -62,6 +63,7 @@ public class GameMapData : MapInfo, IZ_Listener<GlobalVariableChangedEvent>
     public override JObject GetJsonData()
     {
         var json = base.GetJsonData();
+        StoryCoordinateMigration.MarkCurrent(json);
         if (!DynamicGlobalSettings.playing) return json;
         // Presence of the array marks the normal rows as already admitted, even if
         // there are currently no pending units and a variable subsequently falls.

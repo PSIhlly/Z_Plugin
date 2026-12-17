@@ -247,6 +247,11 @@ public class GameManager : Z_MonoManager<GameManager>
             {
                 innerAssetDic["defaultObjectTexture"] = texData;
             }
+            const string mapTypeIconPrefix = "MapTypeIcon$";
+            if (texData.name != null && texData.name.StartsWith(mapTypeIconPrefix))
+            {
+                innerAssetDic["mapTypeIcon_" + texData.name.Substring(mapTypeIconPrefix.Length)] = texData;
+            }
             
         }
         for (int i = 0; i < res.gos.Count; i++)
@@ -314,24 +319,5 @@ public class GameManager : Z_MonoManager<GameManager>
         };*/
 
 
-    }
-    private static int playerPosToMapPosOffset = 500;
-    // These legacy names convert the player-facing origin only. Both sides use
-    // world units; grid/cell size is handled separately by MapUtilController.
-    public static float PlayerPosToMapPos(float v)
-    {
-        return (v + playerPosToMapPosOffset);
-    }
-    public static float MapPosToPlayerPos(float v)
-    {
-        return (v - playerPosToMapPosOffset);
-    }
-    public static Vector3 PlayerPosToMapPos(Vector3 playerPos)
-    {
-        return playerPos + Vector3.one * playerPosToMapPosOffset;
-    }
-    public static Vector3 MapPosToPlayerPos(Vector3 mapPos)
-    {
-        return mapPos - Vector3.one * playerPosToMapPosOffset;
     }
 }

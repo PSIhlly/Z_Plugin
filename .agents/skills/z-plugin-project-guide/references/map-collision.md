@@ -16,7 +16,7 @@ Read `<project-root>/Docs/MoveAndInteractSystem.md` with UTF-8 before algorithm 
 - `Assets/Z_Level3/Z_Map/Core/Character/CharacterUnit.cs`.
 - `Assets/Z_Level3/Z_Map/Core/Object/ObjectUnit.cs`.
 
-GameSample author-facing positions, relative vectors, speed and distances use world units. Absolute positions retain the +500/-500 origin offset only, including scene-entry targets, missions and Mod input. Keep `MapUtilController.MapPos2RealPos`/`RealPos2MapPos` for actual grid-index and Tile geometry work, including cell-based camera bounds and minimap projection. Existing numeric authoring values follow this world-unit contract; do not rescale saved Unit geometry or rewrite event source/bytecode as a side effect.
+GameSample author-facing positions, relative vectors, speed and distances use world units. Absolute positions in Mod, Play, commands, Forms, missions and Unity share the same zero origin. MapManager.sizeLimit is the full span in cells: inclusive limits are ±cellExtents (default -500..500); cameras use ±worldExtents. The initial 10×10 map is at Y=0 and X/Z=-5..4. Signed column heights including -1 are valid: never use -1 as a missing floor or truncate fractional negative coordinates toward zero for ground/overlap bounds. Keep `MapUtilController.MapPos2RealPos`/`RealPos2MapPos` for actual grid-index and Tile geometry work, including cell-based camera bounds and minimap projection. Existing numeric authoring values follow this world-unit contract; do not rescale saved Unit geometry or rewrite event source/bytecode as a side effect.
 
 ## Shared movement and interaction pipeline
 

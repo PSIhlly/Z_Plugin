@@ -152,9 +152,12 @@ namespace Ui.ModSceneMain.ModTool
             conType = new UiScrViewContainer<UiToolTypeItemCtrl>(this, view.go_toolTypeItem, view.scr_toolType);
             conLab = new UiScrViewContainer<UiLabCtrl>(this, view.go_lab, view.scr_labs);
 
+            var shelfTrs = view.go_toolContentPos.transform.parent != null
+                ? view.go_toolContentPos.transform.parent
+                : uiHolder.transform;
             var to = parent.view.go_toolPos.transform.position - view.go_toolContentPos.transform.position;
-            var showAct = new Action(uiHolder, new PositionSetEvent(uiHolder.transform, uiHolder.transform.position, uiHolder.transform.position + to, 0.2f));
-            var hideAct = new Action(uiHolder, new PositionSetEvent(uiHolder.transform, uiHolder.transform.position + to, uiHolder.transform.position, 0.2f));
+            var showAct = new Action(uiHolder, new PositionSetEvent(shelfTrs, shelfTrs.position, shelfTrs.position + to, 0.2f));
+            var hideAct = new Action(uiHolder, new PositionSetEvent(shelfTrs, shelfTrs.position + to, shelfTrs.position, 0.2f));
 
             var showGroup = new ActionGroup(showAct, StopType.MoveToEnd, false);
             var hideGroup = new ActionGroup(hideAct, StopType.MoveToEnd, false);
@@ -236,6 +239,7 @@ namespace Ui.ModSceneMain.ModTool
                 SetCurData(null);
             aniCon.Stop(open ? 1 : 0);
             aniCon.Play(open ? 0 : 1);
+            RefreshTypeSelectionStates();
         }
 
         public override void OnShow()
@@ -454,7 +458,29 @@ namespace Ui.ModSceneMain.ModTool
         public void SetCurData(MapBaseForm.Data data)
         {
             model.curData = data;
-            Refresh();
+            RefreshDataSelectionStates();
+        }
+        void RefreshDataSelectionStates()
+        {
+            if (uiHolder?.subUiHolderLst == null) return;
+            foreach (var sub in uiHolder.subUiHolderLst)
+            {
+                if (sub != null && sub.ctrl is UiToolItemCtrl item && item.model != null)
+                {
+                    item.view.sta_.ChangeState(model.curData == item.model.data ? 1 : 0);
+                }
+            }
+        }
+        void RefreshTypeSelectionStates()
+        {
+            if (uiHolder?.subUiHolderLst == null) return;
+            foreach (var sub in uiHolder.subUiHolderLst)
+            {
+                if (sub != null && sub.ctrl is UiToolTypeItemCtrl item && item.model != null)
+                {
+                    item.view.sta_.ChangeState(model.show && model.curType == item.model.data ? 1 : 0);
+                }
+            }
         }
     }
     public partial class UiToolItemModel
@@ -528,7 +554,18 @@ namespace Ui.ModSceneMain.ModTool
         {
             view.btn_.onClick.AddListener(() =>
             {
-                parent.SetCurType(model.data);
+                if (parent.model.show && parent.model.curType == model.data)
+                {
+                    parent.SetToolOpen(false);
+                }
+                else
+                {
+                    if (parent.model.curType != model.data)
+                    {
+                        parent.SetCurType(model.data);
+                    }
+                    parent.SetToolOpen(true);
+                }
             });
         }
         public override void OnShow()
@@ -536,10 +573,16 @@ namespace Ui.ModSceneMain.ModTool
             model.data = param.data;
             view.sta_exist.ChangeState(1);
             view.txt_.text = TextManager.instance.GetTxt(model.data.NameKey);
-            view.img_.BindTexData(TexAssetForm.DataById.GetDk(model.data.icon,GlobalDefaultHelper.DefaultTexId));
+            int iconId = model.data.icon;
+            if (iconId == 0 && GameManager.instance != null && GameManager.instance.innerAssetDic != null
+                && GameManager.instance.innerAssetDic.TryGetValue("mapTypeIcon_" + model.data.NameKey, out var innerIcon))
+            {
+                iconId = innerIcon.id;
+            }
+            view.img_.BindTexData(TexAssetForm.DataById.GetDk(iconId, GlobalDefaultHelper.DefaultTexId));
 
 
-            view.sta_.ChangeState(parent.model.curType == model.data ? 1 : 0);
+            view.sta_.ChangeState(parent.model.show && parent.model.curType == model.data ? 1 : 0);
         }
 
 

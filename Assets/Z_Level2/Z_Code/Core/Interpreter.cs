@@ -79,6 +79,14 @@ namespace Z_Code
             return true;
         }
 
+        // A combined operation may run only if every original instruction fits.
+        public bool TryConsumeAdditional(int count)
+        {
+            if (RemainingInstructions < count) return false;
+            RemainingInstructions -= count;
+            return true;
+        }
+
         public bool TryEnterSubProgram()
         {
             if (subProgramDepth >= MaxSubProgramDepth)
@@ -562,6 +570,11 @@ namespace Z_Code
 
                 try
                 {
+#if !INTERPRETER_DEBUG
+                    if ((parsedOp == Op.PushNum || parsedOp == Op.Get) &&
+                        TryCompareAndBranch(zCode, instructionPc, parsedOp, budget))
+                        continue;
+#endif
                     switch (parsedOp)
                     {
                         case Op.PushNum:
@@ -604,64 +617,17 @@ namespace Z_Code
                             break;
                         }
                         case Op.Equal:
-                        {
-                            Pop2(out var left, out var right);
-                            left = GetBox(left);
-                            right = GetBox(right);
-                            if (left.str == null && right.str == null)
-                            {
-                                PushResult(RentTemporaryBox(num: left.num == right.num ? 1 : 0));
-                            }
-                            else
-                            {
-                                PushResult(RentTemporaryBox(num: GetResolvedString(left) == GetResolvedString(right) ? 1 : 0));
-                            }
-
-                            data.p++;
-                            break;
-                        }
+                        case Op.NotEqual:
                         case Op.Greater:
-                        {
-                            Pop2(out var left, out var right);
-                            PushResult(RentTemporaryBox(num: GetNum(left) > GetNum(right) ? 1 : 0));
-                            data.p++;
-                            break;
-                        }
                         case Op.Less:
-                        {
-                            Pop2(out var left, out var right);
-                            PushResult(RentTemporaryBox(num: GetNum(left) < GetNum(right) ? 1 : 0));
-                            data.p++;
-                            break;
-                        }
                         case Op.NotGreater:
-                        {
-                            Pop2(out var left, out var right);
-                            PushResult(RentTemporaryBox(num: GetNum(left) <= GetNum(right) ? 1 : 0));
-                            data.p++;
-                            break;
-                        }
                         case Op.NotLess:
                         {
                             Pop2(out var left, out var right);
-                            PushResult(RentTemporaryBox(num: GetNum(left) >= GetNum(right) ? 1 : 0));
-                            data.p++;
-                            break;
-                        }
-                        case Op.NotEqual:
-                        {
-                            Pop2(out var left, out var right);
                             left = GetBox(left);
                             right = GetBox(right);
-                            if (left.str == null && right.str == null)
-                            {
-                                PushResult(RentTemporaryBox(num: left.num != right.num ? 1 : 0));
-                            }
-                            else
-                            {
-                                PushResult(RentTemporaryBox(num: GetResolvedString(left) != GetResolvedString(right) ? 1 : 0));
-                            }
-
+                            bool match = Compare(parsedOp, left, right.num, right.str);
+                            PushResult(RentTemporaryBox(num: match ? 1 : 0));
                             data.p++;
                             break;
                         }
@@ -858,6 +824,65 @@ namespace Z_Code
             return FinishSlice(true);
         }
 
+        // The compiler emits the right operand first. Only combine previously
+        // decoded, side-effect-free loads and a comparison immediately consumed
+        // by IfFalseJump. Missing variables still need GetBox's initialization.
+        private bool TryCompareAndBranch(List<string> code, int pc, Op first, InterpretBudget budget)
+        {
+            if (pc + 6 >= code.Count || !opcodeCacheValid[pc + 5] || opcodeCache[pc + 5] != Op.IfFalseJump ||
+                !opcodeCacheValid[pc + 2] || opcodeCache[pc + 2] != Op.Get ||
+                !opcodeCacheValid[pc + 4] || !integerCacheValid[pc + 6] ||
+                (uint)integerCache[pc + 6] > (uint)code.Count || budget.RemainingInstructions < 3)
+                return false;
+
+            var operation = opcodeCache[pc + 4];
+            if (operation != Op.Equal && operation != Op.NotEqual &&
+                (operation < Op.Greater || operation > Op.NotLess)) return false;
+
+            string leftName = code[pc + 3];
+            if (string.IsNullOrEmpty(leftName) || !data.heap.TryGetValue(leftName, out var left) || left == null)
+                return false;
+            float rightNumber;
+            string rightString = null;
+            if (first == Op.PushNum)
+            {
+                if (!numberCacheValid[pc + 1]) return false;
+                rightNumber = numberCache[pc + 1];
+            }
+            else
+            {
+                string rightName = code[pc + 1];
+                if (string.IsNullOrEmpty(rightName) || !data.heap.TryGetValue(rightName, out var right) || right == null)
+                    return false;
+                rightNumber = right.num;
+                rightString = right.str;
+            }
+
+            if (!budget.TryConsumeAdditional(3)) return false;
+            bool condition = Compare(operation, left, rightNumber, rightString);
+            executionPc = pc + 5;
+            data.p = condition ? pc + 7 : integerCache[pc + 6];
+            return true;
+        }
+
+        private static bool Compare(Op operation, BoxDataForm.Data left, float rightNumber, string rightString)
+        {
+            switch (operation)
+            {
+                case Op.Equal:
+                case Op.NotEqual:
+                    bool equal = left.str == null && rightString == null
+                        ? left.num == rightNumber
+                        : GetResolvedString(left) == (rightString ?? rightNumber.ToString(CultureInfo.InvariantCulture));
+                    return operation == Op.Equal ? equal : !equal;
+                case Op.Greater: return left.num > rightNumber;
+                case Op.Less: return left.num < rightNumber;
+                case Op.NotGreater: return left.num <= rightNumber;
+                case Op.NotLess: return left.num >= rightNumber;
+                default: throw new ArgumentOutOfRangeException(nameof(operation));
+            }
+        }
+
         private SliceResult? ExecuteCall(string funcName, InterpretBudget budget, int instructionPc,
             bool discardReturn)
         {
@@ -890,7 +915,7 @@ namespace Z_Code
                 }
 
                 if (cmd is SynchronousQueryCmd query && parameterCount == expectedParameterCount && form.retNames?.Count == 1)
-                    return ExecuteQuery(query, funcName, instructionPc, parameterCount, discardReturn);
+                    return ExecuteQuery(query, funcName, instructionPc, parameterCount, discardReturn, budget);
 
                 var parameters = new BoxDataForm.Data[expectedParameterCount];
                 int missingParameterCount = expectedParameterCount - parameterCount;
@@ -994,7 +1019,8 @@ namespace Z_Code
             return null;
         }
 
-        private SliceResult? ExecuteQuery(SynchronousQueryCmd query, string funcName, int pc, int count, bool discardReturn)
+        private SliceResult? ExecuteQuery(SynchronousQueryCmd query, string funcName, int pc, int count, bool discardReturn,
+            InterpretBudget budget)
         {
             var buffer = queryArguments;
             if (buffer == null || buffer.Length < count) buffer = new BoxDataForm.Data[count];
@@ -1020,8 +1046,26 @@ namespace Z_Code
                     return FinishSlice(true);
                 }
                 PopMany(count + 1);
-                if (!discardReturn) Push(result);
                 data.p += 2;
+                if (!discardReturn)
+                {
+#if !INTERPRETER_DEBUG
+                    // Query owns its fresh result tree. A direct local assignment
+                    // can take it before it ever escapes on a suspended stack.
+                    var code = cachedZCode;
+                    if (pc + 4 < code.Count && string.IsNullOrEmpty(result.valName) &&
+                        TryReadOpcode(code, pc + 2, out var load, out _) && load == Op.Get &&
+                        TryReadOpcode(code, pc + 4, out var store, out _) && store == Op.Assign &&
+                        !string.IsNullOrEmpty(code[pc + 3]) && !budget.HasTimedOut && budget.TryConsumeAdditional(2))
+                    {
+                        data.heap[code[pc + 3]] = result;
+                        executionPc = pc + 4;
+                        data.p = pc + 5;
+                        return null;
+                    }
+#endif
+                    Push(result);
+                }
                 return null;
             }
             finally
@@ -1475,7 +1519,10 @@ namespace Z_Code
 
         private string GetStr(BoxDataForm.Data box)
         {
-            return GetResolvedString(GetBox(box));
+            var value = GetBox(box);
+            if (value.str == null && value.num >= 0 && value.num < 256 && value.num == (int)value.num)
+                return CodeHelper.GetIndexKey((int)value.num);
+            return GetResolvedString(value);
         }
 
         private static string GetResolvedString(BoxDataForm.Data box)

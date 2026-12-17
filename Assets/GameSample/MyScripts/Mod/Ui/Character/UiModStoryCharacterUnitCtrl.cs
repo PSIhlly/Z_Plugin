@@ -34,6 +34,13 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit
 
             view.btn_back.onClick.AddListener(() =>
             {
+                // 外观详情页没有独立返回按钮，统一由此处先退回外观列表
+                var appearance = view.page_ModStoryCharacterUnitAppearance;
+                if (model.selPage == 2 && appearance != null && appearance.model.selPage != 0)
+                {
+                    appearance.SelPage(0);
+                    return;
+                }
                 parent.SelPage(0);
             });
             view.btn_overview.onClick.AddListener(() =>

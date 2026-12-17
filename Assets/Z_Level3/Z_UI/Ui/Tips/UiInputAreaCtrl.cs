@@ -53,11 +53,41 @@ namespace Ui.Notify
             {
                 model.info = param.info;
             }
-            view.ipt_.Set(param.info.defaultText);
-            
-            Refresh();
+            view.ipt_.Set(model.info.defaultText);
+            view.btn_close.gameObject.SetActive(model.info.canClose);
 
+            Refresh();
+            FocusInputField();
+            TimeManager.instance.AddCurLateUpdateAction(FocusInputField, gameObject);
         }
+
+        private void FocusInputField()
+        {
+            if (!active || view?.ipt_ == null)
+                return;
+            view.ipt_.Select();
+            view.ipt_.ActivateInputField();
+            int len = view.ipt_.text != null ? view.ipt_.text.Length : 0;
+            view.ipt_.caretPosition = len;
+            view.ipt_.selectionAnchorPosition = len;
+            view.ipt_.selectionFocusPosition = len;
+        }
+
+        public override void OnUpdate()
+        {
+            if (model.info == null)
+                return;
+            if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter))
+            {
+                if (model.info.func(view.ipt_.text))
+                    Close();
+            }
+            else if (model.info.canClose && Input.GetKeyDown(KeyCode.Escape))
+            {
+                Close();
+            }
+        }
+
         public void Refresh()
         {
             view.txt_title.text = model.info.title;

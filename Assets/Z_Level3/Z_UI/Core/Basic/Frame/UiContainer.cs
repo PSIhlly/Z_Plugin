@@ -37,6 +37,7 @@ namespace Z_Ui.Base
             }
         }
         List<UiHolder> curUis;
+        public UiHolder FirstUi => curUis != null && curUis.Count > 0 ? curUis[0] : null;
         Dictionary<UiParam, UiHolder> prm2Ui;
         int curRenderId;
         int visitId;

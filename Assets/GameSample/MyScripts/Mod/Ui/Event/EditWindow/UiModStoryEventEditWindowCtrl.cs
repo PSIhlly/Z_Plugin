@@ -43,6 +43,9 @@ namespace Ui.ModStoryEventEditWindow
         private string compiledSource;
         private bool entriesDirty, listDirty = true;
         public int CompileCount { get; private set; }
+        private Btn btnMoveUp;
+        private Btn btnMoveDown;
+        private Btn btnDuplicate;
 
         public override void OnCreate()
         {
@@ -133,17 +136,27 @@ namespace Ui.ModStoryEventEditWindow
             });
             view.btn_del.onClick.AddListener(() =>
             {
-                var parentList = FindParentList(model.curEntry, model.selItem);
-                if (parentList != null)
-                {
-                    parentList.Remove(model.selItem);
-                    MarkEntriesDirty();
-                }
+                var entry = model.curEntry;
+                var selItem = model.selItem;
+                if (selItem == null || FindParentList(entry, selItem) == null)
+                    return;
 
-                model.selItem = null;
-                model.selUnit = null;
-                Refresh();
-                RefreshUnitDetail();
+                UiConfirmHelper.ConfirmDelete(null, () =>
+                {
+                    if (!active || !ReferenceEquals(model.curEntry, entry) || !ReferenceEquals(model.selItem, selItem))
+                        return;
+                    var parentList = FindParentList(entry, selItem);
+                    if (parentList != null)
+                    {
+                        parentList.Remove(selItem);
+                        MarkEntriesDirty();
+                    }
+
+                    model.selItem = null;
+                    model.selUnit = null;
+                    Refresh();
+                    RefreshUnitDetail();
+                });
             });
             view.btn_insert.onClick.AddListener(() =>
             {
@@ -185,6 +198,106 @@ namespace Ui.ModStoryEventEditWindow
 
                 });
             });
+
+            CreateRowActionButtons();
+        }
+
+        private void CreateRowActionButtons()
+        {
+            if (view.btn_insert == null || view.btn_del == null)
+                return;
+            var insertRoot = view.btn_insert.transform.parent as RectTransform;
+            var delRoot = view.btn_del.transform.parent as RectTransform;
+            if (insertRoot == null || insertRoot.parent == null)
+                return;
+
+            float stepY = delRoot != null
+                ? -Mathf.Max(70f, Mathf.Abs(insertRoot.anchoredPosition.y - delRoot.anchoredPosition.y))
+                : -76f;
+
+            btnMoveUp = CloneRowActionButton(insertRoot, "btn_moveUp", "eventMoveUp", insertRoot.anchoredPosition + new Vector2(0f, stepY), () => MoveSelectedItem(-1));
+            btnMoveDown = CloneRowActionButton(insertRoot, "btn_moveDown", "eventMoveDown", insertRoot.anchoredPosition + new Vector2(0f, stepY * 2f), () => MoveSelectedItem(1));
+            btnDuplicate = CloneRowActionButton(insertRoot, "btn_duplicate", "eventDuplicate", insertRoot.anchoredPosition + new Vector2(0f, stepY * 3f), DuplicateSelectedItem);
+        }
+
+        private static Btn CloneRowActionButton(RectTransform templateRoot, string objName, string labelKey, Vector2 anchoredPos, Action onClick)
+        {
+            var existing = templateRoot.parent.Find(objName);
+            if (existing != null)
+                return existing.GetComponentInChildren<Btn>(true);
+
+            var clone = UnityEngine.Object.Instantiate(templateRoot.gameObject, templateRoot.parent);
+            clone.name = objName;
+            var rt = clone.GetComponent<RectTransform>();
+            rt.anchoredPosition = anchoredPos;
+
+            var btn = clone.GetComponentInChildren<Btn>(true);
+            if (btn != null)
+            {
+                btn.onClick.RemoveAllListeners();
+                btn.onClick.AddListener(() => onClick());
+            }
+            var txt = clone.GetComponentInChildren<Txt>(true);
+            if (txt != null)
+                txt.oriText = labelKey;
+            else
+            {
+                var tmp = clone.GetComponentInChildren<TMP_Text>(true);
+                if (tmp != null)
+                    tmp.text = TextManager.instance.GetTxt(labelKey);
+            }
+            return btn;
+        }
+
+        private void MoveSelectedItem(int delta)
+        {
+            if (model.selItem == null)
+                return;
+            var parentList = FindParentList(model.curEntry, model.selItem);
+            if (parentList == null)
+                return;
+            int idx = parentList.IndexOf(model.selItem);
+            int targetIdx = idx + delta;
+            if (idx < 0 || targetIdx < 0 || targetIdx >= parentList.Count)
+                return;
+
+            var item = parentList[idx];
+            parentList.RemoveAt(idx);
+            parentList.Insert(targetIdx, item);
+            MarkEntriesDirty();
+            Refresh();
+            RefreshSelection();
+        }
+
+        private void DuplicateSelectedItem()
+        {
+            if (model.selItem == null)
+                return;
+            var parentList = FindParentList(model.curEntry, model.selItem);
+            if (parentList == null)
+                return;
+            int idx = parentList.IndexOf(model.selItem);
+            if (idx < 0)
+                return;
+
+            var snippet = model.dcpr.Decompile(new List<SyntaxNode>() { model.selItem });
+            if (!TryCompileSyntax(snippet, out var clones) || clones == null || clones.Count == 0)
+                return;
+
+            var parentNode = model.selItem.parentNode;
+            int insertAt = idx + 1;
+            SyntaxNode lastInserted = null;
+            foreach (var clone in clones)
+            {
+                clone.parentNode = parentNode;
+                parentList.Insert(insertAt++, clone);
+                lastInserted = clone;
+            }
+            model.selItem = lastInserted;
+            model.selUnit = lastInserted;
+            MarkEntriesDirty();
+            Refresh();
+            RefreshSelection();
         }
         internal static string BuildCommandStatementCode(GameCmdDataForm.Data command, string code)
         {
@@ -411,14 +524,17 @@ namespace Ui.ModStoryEventEditWindow
                 foreach (var node in model.curEntry)
                     PlanRow(node, 0, model.curEntry);
                 PlanRow(null, 0, model.curEntry);
+                int lineNo = 0;
                 for (int i = 0; i < itemCon.paramLst.Count; i++)
                 {
                     var item = (UiItemParam)itemCon.paramLst[i];
+                    int displayLineNo = item.node != null ? ++lineNo : 0;
                     lineCon.Add(new UiLineParam()
                     {
                         row = item,
                         node = item.node,
                         index = i,
+                        lineNumber = displayLineNo,
                     });
                 }
                 listDirty = false;
@@ -542,9 +658,16 @@ namespace Ui.ModStoryEventEditWindow
 
             view.sta_unit.ChangeState(model.selUnit == null ? 0 : 1);
 
-            if (model.selUnit != null)
+            if (model.selItem != null)
             {
-
+                var parentList = FindParentList(model.curEntry, model.selItem);
+                int idx = parentList != null ? parentList.IndexOf(model.selItem) : -1;
+                if (btnMoveUp != null)
+                    btnMoveUp.interactable = parentList != null && idx > 0;
+                if (btnMoveDown != null)
+                    btnMoveDown.interactable = parentList != null && idx >= 0 && idx < parentList.Count - 1;
+                if (btnDuplicate != null)
+                    btnDuplicate.interactable = parentList != null && idx >= 0;
             }
         }
         public void SelUnit(SyntaxNode node, SyntaxNode itemNode)

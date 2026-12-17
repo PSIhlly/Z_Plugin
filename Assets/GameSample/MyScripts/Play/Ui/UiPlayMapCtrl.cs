@@ -69,6 +69,7 @@ namespace Ui.PlayMap
             view.btn_bg.onClick.AddListener(() => {
                 Close();
             });
+            UiRuntimeWidgetHelper.AttachCloseButton(rect, Close, new Vector2(-40f, -32f), 56f);
         }
         public override void OnEnable()
         {
@@ -106,6 +107,11 @@ namespace Ui.PlayMap
         }
         public override void OnUpdate()
         {
+            if (Input.GetKeyDown(KeyCode.Escape) && !UiRuntimeWidgetHelper.HasBlockingNotifyModal())
+            {
+                Close();
+                return;
+            }
             Refresh();
         }
         public void Refresh()
@@ -321,7 +327,7 @@ namespace Ui.PlayMap
             if (!hasHeight)
                 return;
 
-            view.txt_curHeight.text = GameManager.MapPosToPlayerPos(MapManager.instance.utilCtrl.MapPos2RealPos(new Vector3(0, model.y, 0)).y).ToString("0.##");
+            view.txt_curHeight.text = MapManager.instance.utilCtrl.MapPos2RealPos(new Vector3(0, model.y, 0)).y.ToString("0.##");
             if (displayedSceneUid == model.cur && displayedHeight == model.y)
                 return;
 

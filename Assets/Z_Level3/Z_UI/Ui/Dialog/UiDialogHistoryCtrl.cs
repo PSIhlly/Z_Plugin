@@ -61,6 +61,17 @@ namespace Ui.DialogHistory
             });
         }
 
+        public override void OnUpdate()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                Z_EventHelper.Invoke(new ShowTypeEvent()
+                {
+                    showType = ShowType.Normal
+                });
+            }
+        }
+
         public override void OnShow()
         {
             con.Clear();

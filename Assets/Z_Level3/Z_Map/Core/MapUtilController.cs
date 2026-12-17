@@ -75,7 +75,7 @@ namespace Z_Map
         public bool InArea(Vector3 pos, float boundaryDistance)
         {
             int x = (int)Math.Round(pos.x / _super.data.mainData.mapUnitSize.x);
-            int y = (int)(pos.y / _super.data.mainData.mapUnitSize.y);
+            int y = Mathf.FloorToInt(pos.y / _super.data.mainData.mapUnitSize.y);
             int z = (int)Math.Round(pos.z / _super.data.mainData.mapUnitSize.z);
 
             // 距水平外边界指定距离以内时视为不在区域；Object移动传0，不使用固定内缩距离。
@@ -112,14 +112,14 @@ namespace Z_Map
             //当前y层没有tile时，取下方最近的tile
             if (_super.data.mapXZ2Y.ContainsKey((x, z)))
             {
-                int floorY = -1;
+                int floorY = int.MinValue;
                 foreach (var yLevel in _super.data.mapXZ2Y[(x, z)])
                 {
                     if (yLevel < y && yLevel > floorY)
                         floorY = yLevel;
                 }
-                if (floorY > -1 && _super.data.maps.ContainsKey((x, floorY, z)))
-                    return _super.data.maps[(x, floorY, z)].unit;
+                if (floorY != int.MinValue && _super.data.maps.TryGetValue((x, floorY, z), out var floor))
+                    return floor.unit;
             }
             return null;
         }
@@ -262,7 +262,7 @@ namespace Z_Map
             if (!_super.enable)
                 return false;
             int x = (int)Math.Round(pos.x / _super.data.mainData.mapUnitSize.x);
-            int y = (int)(pos.y / _super.data.mainData.mapUnitSize.y);
+            int y = Mathf.FloorToInt(pos.y / _super.data.mainData.mapUnitSize.y);
             int z = (int)Math.Round(pos.z / _super.data.mainData.mapUnitSize.z);
             return IsNearBoundaryEdge(pos, x, y, z, boundaryDistance);
         }
@@ -325,7 +325,7 @@ namespace Z_Map
                 return pos;
 
             //groundFirst
-            int floor = -1;
+            int floor = int.MinValue;
             if (GlobalSettings.ENABLE_GRAVITY)
             {
                 if (_super.data.mapXZ2Y.ContainsKey((mapPos.x, mapPos.z)))
@@ -341,7 +341,7 @@ namespace Z_Map
                 }
             }
 
-            if (floor > -1)
+            if (floor != int.MinValue)
             {
                 return new Vector3(pos.x,  floor* _super.data.mainData.mapUnitSize.y, pos.z);
             }
@@ -451,25 +451,13 @@ namespace Z_Map
             return true;
         }
 
-        public bool InLimit(Vector3Int pos)
+        public bool InLimit(Vector3Int pos) => InLimit((pos.x, pos.y, pos.z));
+        public bool InLimit((int x, int y, int z) pos)
         {
-            if (pos.x < 0 || pos.x > _super.sizeLimit.x)
-                return false;
-            if (pos.y < 0 || pos.y > _super.sizeLimit.y)
-                return false;
-            if (pos.z < 0 || pos.z > _super.sizeLimit.z)
-                return false;
-            return true;
-        }
-        public bool InLimit((int, int, int) pos)
-        {
-            if (pos.Item1 < 0 || pos.Item1 > _super.sizeLimit.x)
-                return false;
-            if (pos.Item2 < 0 || pos.Item2 > _super.sizeLimit.y)
-                return false;
-            if (pos.Item3 < 0 || pos.Item3 > _super.sizeLimit.z)
-                return false;
-            return true;
+            var limit = _super.cellExtents;
+            return pos.x >= -limit.x && pos.x <= limit.x
+                && pos.y >= -limit.y && pos.y <= limit.y
+                && pos.z >= -limit.z && pos.z <= limit.z;
         }
         // Read the original pool body every time; never shrink an already fitted
         // live Collider when a WangTile mask changes or a pooled Instance returns.
@@ -738,11 +726,11 @@ namespace Z_Map
                     : i == 3 ? Vector3.right : i == 4 ? Vector3.forward : Vector3.back) * radius;
                 var first = from + offset; var last = to + offset;
                 sphere.positions[i] = first;
-                // Match Graph.GetRoughOverlapIntPos's truncation and +1 padding.
-                minX = Math.Min(minX, Math.Min((int)first.x, (int)last.x));
-                minZ = Math.Min(minZ, Math.Min((int)first.z, (int)last.z));
-                maxX = Math.Max(maxX, Math.Max((int)first.x + 1, (int)last.x + 1));
-                maxZ = Math.Max(maxZ, Math.Max((int)first.z + 1, (int)last.z + 1));
+                // Match Graph.GetRoughOverlapIntPos on either side of zero.
+                minX = Math.Min(minX, Mathf.FloorToInt(Mathf.Min(first.x, last.x)));
+                minZ = Math.Min(minZ, Mathf.FloorToInt(Mathf.Min(first.z, last.z)));
+                maxX = Math.Max(maxX, Mathf.FloorToInt(Mathf.Max(first.x, last.x)) + 1);
+                maxZ = Math.Max(maxZ, Mathf.FloorToInt(Mathf.Max(first.z, last.z)) + 1);
             }
             // Y never changes the queried column; enumerate it once, but retain
             // every registered Tile height whose Collider can reach the sweep.

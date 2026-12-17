@@ -28,7 +28,7 @@ namespace Z_Code
         protected override BoxDataForm.Data Query(ReadOnlySpan<BoxDataForm.Data> prm)
         {
             var unit = SceneUnitCommand.Resolve(prm[0].str);
-            var position = unit == null ? Vector3.zero : GameManager.MapPosToPlayerPos(unit.data.pos);
+            var position = unit == null ? Vector3.zero : unit.data.pos;
             return SceneUnitCommand.BoxVector(position);
         }
     }
@@ -56,14 +56,12 @@ namespace Z_Code
             var units = SceneUnitCommand.ResolveAll(prm[0].str);
             if (!units.Exists(SceneUnitCommand.CanMove)) return true;
             var vector = SceneUnitCommand.ReadVector(prm[1]);
-            var offsetOrPosition = Relative ? vector
-                : SceneUnitCommand.WorldPosition(vector);
             var data = new Z_UnitSystem.Form.UnitForm.Data[units.Count];
             var positions = new Vector3[units.Count];
             for (int i = 0; i < units.Count; i++)
             {
                 data[i] = units[i].data;
-                positions[i] = Relative ? units[i].data.pos + offsetOrPosition : offsetOrPosition;
+                positions[i] = Relative ? units[i].data.pos + vector : vector;
             }
             for (int i = 0; i < units.Count; i++)
                 if (SceneUnitCommand.CanMove(units[i]) && SceneUnitCommand.IsLive(units[i], data[i]))

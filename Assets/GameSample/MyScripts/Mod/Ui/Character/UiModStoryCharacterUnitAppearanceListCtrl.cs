@@ -6,7 +6,9 @@ using System.Text;
 using System.Threading.Tasks;
 using Z_Ui.Base;
 using Z_Texture;
+using Z_DataSystem;
 using Z_DataSystem.Form;
+using Z_Time;
 using UnityEngine;
 using Z_DesignStyle;
 using Z_Map.Analysis;
@@ -66,7 +68,7 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit.ModStoryCharacterU
     }
     public partial class UiBigItemCtrl
     {
-
+        Timer animTimer;
         public override void OnCreate()
         {
 
@@ -86,32 +88,82 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit.ModStoryCharacterU
             model.data = param.data;
             Refresh();
         }
+        public override void OnHide()
+        {
+            CancelAnim();
+        }
         public void Refresh()
         {
+            CancelAnim();
             view.sta_exist.ChangeState(model.data == null ? 0 : 1);
-            if (model.data != null)
-            {
-                view.txt_.text = model.data.name;
-                var icon = GlobalDefaultHelper.DefaultTexId;
-                switch (parent.model.data.faceType)
-                {
-                    case FaceType.Fixed:
-                    case FaceType.Flexible:
-                        if (model.data.animClip[AnimDirecton.Fixed].Count > 0)
-                        {
-                            icon = model.data.animClip[AnimDirecton.Fixed][0].partTex.GetDv(BodyPartType.UpperPart, icon);
-                        }
-                        break;
-                    case FaceType.FourDirection:
-                        if (model.data.animClip[AnimDirecton.Up].Count > 0)
-                        {
-                            icon = model.data.animClip[AnimDirecton.Up][0].partTex.GetDv(BodyPartType.UpperPart, icon);
-                        }
-                        break;
-                }
+            if (model.data == null)
+                return;
+            var anim = model.data;
+            var ch = parent.model.data;
+            view.txt_.text = anim.name;
 
-                view.img_.BindTexData(TexAssetForm.DataById[icon]);
+            // 默认播放动画：多向角色只预览任意一个已配置的方向。
+            var dir = GetPreviewDir(anim, ch.faceType);
+            if (!dir.HasValue || anim.animClip == null || !anim.animClip.TryGetValue(dir.Value, out var clip)
+                || clip == null || clip.Count == 0)
+            {
+                view.img_.BindTexDataOrHide(null);
+                return;
             }
+            var texIds = new List<int>(clip.Count);
+            for (int i = 0; i < clip.Count; i++)
+            {
+                var frame = clip[i];
+                int texId = GlobalDefaultHelper.DefaultTexId;
+                if (frame != null && frame.partTex != null
+                    && frame.partTex.TryGetValue(BodyPartType.UpperPart, out var partTexId))
+                    texId = partTexId;
+                texIds.Add(texId);
+            }
+
+            float interval = anim.animTimeInterval;
+            var sample = TextureAnimation.GetSample(texIds, interval, TimeManager.GetAnimationTime());
+            int shown = sample.index;
+            BindFrame(texIds[shown]);
+            if (!sample.animated)
+                return;
+            animTimer = TimeManager.instance.StartFrameTimer(() =>
+            {
+                if (!ReferenceEquals(model.data, anim) || !ReferenceEquals(parent.model.data, ch))
+                    return true;
+                var next = TextureAnimation.GetSample(texIds, interval, TimeManager.GetAnimationTime());
+                if (next.index != shown)
+                {
+                    shown = next.index;
+                    BindFrame(texIds[shown]);
+                }
+                return false;
+            }, view.img_);
+        }
+        private void CancelAnim()
+        {
+            TimeManager.instance.CancelTimer(animTimer);
+            animTimer = null;
+        }
+        private void BindFrame(int texId)
+        {
+            TexAssetForm.Data tex = null;
+            if (texId != 0 && texId != GlobalDefaultHelper.DefaultTexId)
+                TexAssetForm.DataById.TryGetValue(texId, out tex);
+            view.img_.BindTexDataOrHide(tex);
+        }
+        private static AnimDirecton? GetPreviewDir(CharacterAnimForm.Data anim, FaceType faceType)
+        {
+            var order = faceType == FaceType.FourDirection
+                ? new[] { AnimDirecton.Up, AnimDirecton.Down, AnimDirecton.Left, AnimDirecton.Right, AnimDirecton.Fixed }
+                : new[] { AnimDirecton.Fixed, AnimDirecton.Up, AnimDirecton.Down, AnimDirecton.Left, AnimDirecton.Right };
+            for (int i = 0; i < order.Length; i++)
+            {
+                if (anim.animClip != null && anim.animClip.TryGetValue(order[i], out var clip)
+                    && clip != null && clip.Count > 0)
+                    return order[i];
+            }
+            return null;
         }
     }
 

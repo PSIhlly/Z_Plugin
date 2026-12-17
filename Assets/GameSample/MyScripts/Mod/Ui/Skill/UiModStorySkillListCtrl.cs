@@ -33,7 +33,19 @@ namespace Ui.ModStory.ModStorySkill.ModStorySkillList
             labCon = new UiScrViewContainer<UiLabCtrl>(this, view.go_lab, view.scr_labs);
             itemCon = new UiScrViewContainer<UiBigItemCtrl>(this, view.go_bigItem, view.scr_bigItems);
             view.ipt_lab.onFinishInput += RenameCurrentLab;
-            view.btn_deleteLab.onClick.AddListener(DeleteCurrentLab);
+            view.btn_deleteLab.onClick.AddListener(() =>
+            {
+                if (!TryGetCurrentLab(out var currentLab))
+                    return;
+
+                var labId = currentLab.id;
+                UiConfirmHelper.ConfirmDelete(LabForm.GetDisplayName(labId), () =>
+                {
+                    if (!active || model.labId != labId)
+                        return;
+                    DeleteCurrentLab();
+                });
+            });
 
         }
         public override void OnShow()

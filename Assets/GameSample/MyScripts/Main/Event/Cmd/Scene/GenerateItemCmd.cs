@@ -30,7 +30,6 @@ namespace Z_Code
             var map = MapManager.instance;
             var game = GameManager.instance;
             var pools = InstancePoolManager.instance;
-            position = GameManager.PlayerPosToMapPos(position);
             if (map.data == null || map.utilCtrl == null || map.updateCtrl == null
                 || game.utilCtrl == null || pools.pools == null || pools.defaultRoot == null
                 || map.utilCtrl.GetPlacementTile(position) == null || !HasModelPrefabs(source))

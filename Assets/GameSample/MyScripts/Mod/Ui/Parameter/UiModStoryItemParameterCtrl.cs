@@ -77,10 +77,20 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryItemParameter
             });
             view.btn_delete.onClick.AddListener(() =>
             {
-                if (model.data == null)
+                var data = model.data;
+                if (data == null)
                     return;
-                ModManager.instance.assetCtrl.DeleteItemArg(model.data.name);
-                parent.Refresh();
+
+                var argName = data.name;
+                UiConfirmHelper.ConfirmDelete(argName, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data)
+                        || !ItemParamForm.DataByUid.TryGetValue(data.uid, out var registered)
+                        || !ReferenceEquals(registered, data))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteItemArg(argName);
+                    parent.Refresh();
+                });
             });
             view.btn_value.onClick.AddListener(() =>
             {

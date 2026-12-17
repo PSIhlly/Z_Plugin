@@ -36,7 +36,7 @@ namespace Z_Code
                 data.speed = GetNavigationSpeed(productData, data.speed);
                 data.pathDis = 999;
                 data.alertDis = 999;
-                data.destination = GameManager.PlayerPosToMapPos(new Vector3(components1["x"].num, components1["height"].num, components1["y"].num));
+                data.destination = new Vector3(components1["x"].num, components1["height"].num, components1["y"].num);
 
                 productData.enableNav = true;
             }

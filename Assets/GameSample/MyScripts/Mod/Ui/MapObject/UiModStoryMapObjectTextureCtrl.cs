@@ -59,6 +59,8 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectTexture
 
         public void Refresh()
         {
+            view.sta_appearance.ChangeState(model.selPage == 0 ? 1 : 0);
+            view.sta_config.ChangeState(model.selPage == 1 ? 1 : 0);
 
             view.page_ModStoryMapObjectTextureAppearance.SetShow(model.selPage == 0, new UiModStoryMapObjectTextureAppearanceParam()
             {

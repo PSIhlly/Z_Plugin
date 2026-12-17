@@ -30,7 +30,6 @@ namespace Z_Code
             var components0 = prm[0].GetOrCreateDictionary();
             var components1 = prm[1].GetOrCreateDictionary();
             // The command returns a yaw, so height must not influence the facing.
-            // World-space delta: the player-facing origin offset cancels out.
             var delta = new Vector3(
                 components1["x"].num - components0["x"].num,
                 0f,

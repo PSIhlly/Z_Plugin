@@ -1,7 +1,7 @@
 param(
     [string]$ProjectRoot = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path,
     [string]$UnityEditor = "D:/WorkSoftWare/Unity/2022.3.61t4/Editor/Tuanjie.exe",
-    [ValidateSet('MapRuntimeRegression', 'MapRelatedUnitRefreshRegression', 'NavigationRouteCacheRegression', 'NavigationObjectStateRegression', 'MissionRuntimeRegression', 'GlobalVariableRegression', 'GlobalVariableSceneTriggerRegression', 'ModStoryVariableEditorRegression', 'MinimapRuntimeRegression', 'MapTextureRuntimeRegression', 'WangTileStoryCacheRegression', 'FadeCommandsRegression', 'PauseTasksRegression', 'TileFrontVisibilityRegression', 'WangTileSlopeNeighbourRegression', 'DisFadeRoutingRegression', 'DisFadeBatchingRegression', 'InstancePoolNameRegression', 'ModSceneHistoryRuntimeRegression', 'MapFadeShaderRegression', 'MapShadowBiasRegression', 'MapShadowReceiverRegression', 'MapEdgeTransitionRegression', 'StoryPackageImportRegression', 'CodeInterpreterRuntimeRegression', 'LenCommandRegression', 'InterpreterTimeoutRegression', 'CharacterReferenceRegression', 'CharacterPartyRegression', 'CharacterRemovalRegression', 'UnifiedDestroyRegression', 'ObjectProductRuntimeRegression', 'ObjectCollisionTilesRegression', 'CubeCollisionRegression', 'ObjectDirectionGeometryRegression', 'AssetPickerSelectionRegression', 'EmptyMediaAssetsRegression', 'SceneObjectReferenceRegression', 'SceneProductCommandRegression', 'ObjectProductEditorRegression', 'StoryTargetSelectionRegression', 'StoryProjectileDamageRegression', 'SceneEventChooseListRegression', 'SceneBehaviourTriggerRegression', 'CameraCommandsRegression', 'SkillUseCommandsRegression', 'IsStunCommandRegression', 'PartyHealthRegression', 'GifDecoderRegression', 'GenerateItemRegression', 'PlayAssetTextRegression', 'CanvasToastRegression', 'FormCopyRegression', 'UiTreeContainerRegression')]
+    [ValidateSet('MapRuntimeRegression', 'MapRelatedUnitRefreshRegression', 'NavigationRouteCacheRegression', 'NavigationObjectStateRegression', 'MissionRuntimeRegression', 'GlobalVariableRegression', 'GlobalVariableSceneTriggerRegression', 'ModStoryVariableEditorRegression', 'MinimapRuntimeRegression', 'MapTextureRuntimeRegression', 'WangTileStoryCacheRegression', 'FadeCommandsRegression', 'PauseTasksRegression', 'TileFrontVisibilityRegression', 'WangTileSlopeNeighbourRegression', 'DisFadeRoutingRegression', 'DisFadeBatchingRegression', 'InstancePoolNameRegression', 'ModSceneHistoryRuntimeRegression', 'MapFadeShaderRegression', 'MapShadowBiasRegression', 'MapShadowReceiverRegression', 'MapEdgeTransitionRegression', 'StoryPackageImportRegression', 'CodeInterpreterRuntimeRegression', 'LenCommandRegression', 'InterpreterTimeoutRegression', 'CharacterReferenceRegression', 'CharacterPartyRegression', 'CharacterRemovalRegression', 'UnifiedDestroyRegression', 'ObjectProductRuntimeRegression', 'ObjectCollisionTilesRegression', 'CubeCollisionRegression', 'ObjectDirectionGeometryRegression', 'AssetPickerSelectionRegression', 'EmptyMediaAssetsRegression', 'SceneObjectReferenceRegression', 'SceneProductCommandRegression', 'ObjectProductEditorRegression', 'ModStoryCmdRegression', 'StoryTargetSelectionRegression', 'StoryProjectileDamageRegression', 'SceneEventChooseListRegression', 'SceneBehaviourTriggerRegression', 'CameraCommandsRegression', 'SkillUseCommandsRegression', 'IsStunCommandRegression', 'PartyHealthRegression', 'GifDecoderRegression', 'GenerateItemRegression', 'PlayAssetTextRegression', 'CanvasToastRegression', 'FormCopyRegression', 'UiTreeContainerRegression')]
     [string]$Fixture = 'MapRuntimeRegression',
     [switch]$CharacterPlayLifecycle,
     [switch]$SceneCommands,
@@ -35,6 +35,7 @@ $includedSources = @($runtimeProject.SelectNodes("//*[local-name()='Compile']") 
 $missingSources = @(@($bindingRelative,
     'Assets/GameSample/Forms/ExcelCs/ShowConditionForm.cs',
     'Assets/GameSample/MyScripts/Main/SceneShowCondition.cs',
+    'Assets/GameSample/MyScripts/Main/Scene/StoryCoordinateMigration.cs',
     'Assets/GameSample/MyScripts/Mod/Ui/Scene/ShowConditionEditor.cs',
     'Assets/GameSample/MyScripts/Main/Event/GameEventUnitSubscriptions.cs',
     'Assets/Z_Level3/Z_UI/Core/Basic/Frame/UiTreeContainer.cs',
@@ -195,7 +196,7 @@ if ($Fixture -eq 'MapFadeShaderRegression') {
     Copy-Item -LiteralPath (Join-Path $ProjectRoot 'Assets/Z_Level0/Z_Shader/Func/DisDark/DisFadeRenderRouting.cs') -Destination "$testProject/Assets/DisFadeRenderRouting.cs"
     Copy-Item -LiteralPath (Join-Path $ProjectRoot $bindingRelative) -Destination "$testProject/Assets/DisFadeMaterialBinding.cs"
 }
-if ($Fixture -in @('MapFadeShaderRegression', 'MapShadowBiasRegression', 'MapShadowReceiverRegression', 'MapTextureRuntimeRegression', 'TileFrontVisibilityRegression', 'DisFadeRoutingRegression', 'DisFadeBatchingRegression', 'ObjectDirectionGeometryRegression', 'GenerateItemRegression')) {
+if ($Fixture -in @('MapFadeShaderRegression', 'MapShadowBiasRegression', 'MapShadowReceiverRegression', 'MapTextureRuntimeRegression', 'TileFrontVisibilityRegression', 'DisFadeRoutingRegression', 'DisFadeBatchingRegression', 'ObjectDirectionGeometryRegression', 'GenerateItemRegression', 'ModSceneHistoryRuntimeRegression')) {
     Copy-Item -LiteralPath $shaderPath -Destination "$testProject/Assets/DisFadeCode.shader"
     # Copy only cached shader headers into isolated embedded packages. No package
     # downloads, production package edits or duplicate runtime C# assemblies.
@@ -324,6 +325,7 @@ $successMarker = switch ($Fixture) {
     'StoryTargetSelectionRegression' { if ($LineOfSight) { 'LINE_OF_SIGHT_WORLD_UNITS_REGRESSION_PASS' } else { 'STORY_TARGET_SELECTION_REGRESSION_PASS' } }
     'StoryProjectileDamageRegression' { 'STORY_PROJECTILE_DAMAGE_REGRESSION_PASS' }
     'ObjectProductEditorRegression' { 'OBJECT_PRODUCT_EDITOR_REGRESSION_PASS' }
+    'ModStoryCmdRegression' { 'MOD_STORY_CMD_REGRESSION_PASS' }
     'AssetPickerSelectionRegression' { 'ASSET_PICKER_SELECTION_REGRESSION_PASS' }
     'EmptyMediaAssetsRegression' { 'EMPTY_MEDIA_ASSETS_REGRESSION_PASS' }
     'CodeInterpreterRuntimeRegression' { 'CODE_INTERPRETER_RUNTIME_REGRESSION_PASS' }

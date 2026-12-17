@@ -2,6 +2,8 @@ using Form;
 using System;
 using System.Collections.Generic;
 using Z_Code;
+using TMPro;
+using UnityEngine;
 using Z_Code.Form;
 using Z_Text;
 using Z_Ui.Base;
@@ -211,10 +213,13 @@ namespace Ui.ModStoryEventEditWindow
         public UiItemParam row;
         public SyntaxNode node;
         public int index;
+        public int lineNumber;
     }
 
     public partial class UiLineCtrl
     {
+        private TextMeshProUGUI lineNumberLabel;
+
         public override void OnCreate()
         {
             if (param == null)
@@ -222,6 +227,7 @@ namespace Ui.ModStoryEventEditWindow
                 gameObject.SetActive(false);
                 return;
             }
+            EnsureLineNumberLabel();
             view.btn_.onClick.AddListener(() =>
             {
                 if (param?.row != null)
@@ -230,6 +236,27 @@ namespace Ui.ModStoryEventEditWindow
                 }
                 else param?.item?.OnLineClick();
             });
+        }
+
+        private void EnsureLineNumberLabel()
+        {
+            if (lineNumberLabel != null || view.btn_ == null)
+                return;
+            var go = new GameObject("LineNumber", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            var rt = go.GetComponent<RectTransform>();
+            rt.SetParent(view.btn_.transform, false);
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 0.5f);
+            rt.offsetMin = new Vector2(6f, 0f);
+            rt.offsetMax = new Vector2(46f, 0f);
+
+            lineNumberLabel = go.GetComponent<TextMeshProUGUI>();
+            lineNumberLabel.font = UiRuntimeWidgetHelper.FindTemplateFont(parent != null ? parent.gameObject.transform : gameObject.transform);
+            lineNumberLabel.fontSize = 22f;
+            lineNumberLabel.alignment = TextAlignmentOptions.MidlineRight;
+            lineNumberLabel.color = new Color(0.78f, 0.68f, 0.50f, 0.85f);
+            lineNumberLabel.raycastTarget = false;
         }
 
         public override void OnShow()
@@ -242,6 +269,14 @@ namespace Ui.ModStoryEventEditWindow
             view.sta_.ChangeState(param.node != null && parent.model.selItem == param.node
                 ? 2
                 : param.index % 2);
+            if (lineNumberLabel != null)
+            {
+                bool isSelected = param.node != null && parent.model.selItem == param.node;
+                lineNumberLabel.text = param.lineNumber > 0 ? param.lineNumber.ToString("D2") : string.Empty;
+                lineNumberLabel.color = isSelected
+                    ? new Color(1.0f, 0.90f, 0.55f, 1f)
+                    : new Color(0.76f, 0.66f, 0.48f, 0.78f);
+            }
         }
     }
 }

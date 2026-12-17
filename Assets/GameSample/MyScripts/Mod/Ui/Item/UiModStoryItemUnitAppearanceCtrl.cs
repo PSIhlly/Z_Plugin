@@ -47,12 +47,20 @@ namespace Ui.ModStory.ModStoryItem.ModStoryItemUnit.ModStoryItemUnitAppearance
             });
 
             view.btn_deleteUnit.onClick.AddListener(() => {
-                if (model.id >= 0)
+                var data = model.data;
+                var unitId = model.id;
+                if (data == null || unitId < 0)
+                    return;
+
+                var uid = data.uid;
+                UiConfirmHelper.ConfirmDelete(null, () =>
                 {
-                    ModManager.instance.assetCtrl.DeleteItemModelUnitTex(model.data.uid, model.id);
+                    if (!active || !ReferenceEquals(model.data, data) || model.id != unitId)
+                        return;
+                    ModManager.instance.assetCtrl.DeleteItemModelUnitTex(uid, unitId);
                     model.id = -1;
                     Refresh();
-                }
+                });
             });
             view.ipt_height.onFinishInput += (s) =>
             {

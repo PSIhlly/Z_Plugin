@@ -56,6 +56,9 @@ public interface ExternalModSceneController
     public void Track(UnitForm.Data data);
     public void TrackAdded(UnitForm.Data data);
     public void CommitPendingOperation();
+    public bool isDirty { get; }
+    public void MarkDirty();
+    public void MarkSaved();
     public void Undo();
     public void Redo();
     public bool copyMode { get; }
@@ -187,8 +190,9 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
         _layer = 0;
         _designType = DesignType.MapObject;
         eventLayerBrushTipShown = false;
-        CameraInstance.instance.Register(Vector3.zero, Z_Math.Graph.ElementwiseMultiply(mapMgr.sizeLimit, mapMgr.data.mainData.mapUnitSize), MapCameraOrthographicSizeMin, MapCameraOrthographicSizeMax, MapCameraOrthographicSize);
-        CameraInstance.instance.tarTrs.position = GameManager.PlayerPosToMapPos(Vector3.zero);
+        var bounds = mapMgr.worldExtents;
+        CameraInstance.instance.Register(-bounds, bounds, MapCameraOrthographicSizeMin, MapCameraOrthographicSizeMax, MapCameraOrthographicSize);
+        CameraInstance.instance.tarTrs.position = Vector3.zero;
         switch (DynamicGlobalSettings.cameraMode)
         {
             case CameraMode.Overhead:
@@ -214,6 +218,7 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
         NotifyObjectMarkVisibility();
         waitForActive = false;
         UiManager.instance.ShowUi<UiModSceneMainCtrl>();
+        UiManager.instance.PlaySceneCurtainReveal();
     }
     public void End()
     {
@@ -230,6 +235,7 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
         UiManager.instance.CloseAll();
         GameManager.instance.RegisterInputDefault();
         UiManager.instance.ShowUi<UiModStoryCtrl>();
+        UiManager.instance.PlaySceneCurtainReveal(0.24f);
 
     }
     public T TryGetUnit<T>(List<RaycastHit> hits)
@@ -748,17 +754,45 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
         operation?.Dispose();
     }
 
+    public bool isDirty => enable && history != null && history.isDirty;
+
+    internal bool IsEditing(int sceneUid) => enable && !DynamicGlobalSettings.playing && mapMgr.enable
+        && history != null && history.IsCurrent(sceneUid);
+
+    internal void ApplyCommandEdit(object target, Newtonsoft.Json.Linq.JObject after)
+    {
+        PrepareRowReplacement();
+        history.ApplyEdit(target, after);
+    }
+
+    public void MarkDirty()
+    {
+        if (enable)
+            history?.MarkDirty();
+    }
+
+    public void MarkSaved()
+    {
+        history?.MarkSaved();
+    }
+
     public void Undo() => RestoreOperation(false);
     public void Redo() => RestoreOperation(true);
 
-    private void RestoreOperation(bool redo)
+    private void PrepareRowReplacement()
     {
         CommitPendingOperation();
         ResetPointer();
+        selectedUnit = null;
         // These models reference old Unit Data. Main/Tool remain open and retain
         // their current mode, brush, layer, offsets and camera selections.
         UiManager.instance.CloseUi<UiModSceneUnitCtrl>();
         UiManager.instance.CloseUi<UiModSceneBehaviourUnitCtrl>();
+    }
+
+    private void RestoreOperation(bool redo)
+    {
+        PrepareRowReplacement();
         if (history != null && mapMgr.data != null)
             mapMgr.SetPos(CameraInstance.instance.tarTrs.position);
         bool restored = history != null && (redo ? history.TryRedo() : history.TryUndo());
@@ -837,7 +871,7 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
     }
     public void SetCamera(float x, float y, float z)
     {
-        CameraInstance.instance.tarTrs.position = new Vector3(x, y, z);
+        CameraInstance.instance.tarTrs.position = CameraInstance.instance.ClampPosition(new Vector3(x, y, z));
         Z_EventHelper.Invoke(new CameraMoveEvent());
     }
     #region op

@@ -87,7 +87,7 @@ public static class CameraCommandsRegression
         foreach (var form in new[] { typeof(GameCmdDataForm), typeof(GameCmdTypeDataForm), typeof(CmdLabForm),
             typeof(BoxDataForm), typeof(ProgramDataForm), typeof(SceneForm), typeof(CharacterUnitForm),
             typeof(ObjectUnitForm), typeof(ItemUnitForm), typeof(TileUnitForm), typeof(EventInterpretDataForm),
-            typeof(ProgressForm), typeof(CommonTextForm), typeof(ModTextForm) })
+            typeof(CharacterProductForm), typeof(ProgressForm), typeof(CommonTextForm), typeof(ModTextForm) })
             RegisterForm(form);
         foreach (var type in new[] { typeof(MoveCameraCmd), typeof(MoveCameraToCmd), typeof(RestoreCameraCmd), typeof(NewVectorCmd) })
             type.GetMethod("Init", HiddenStatic | BindingFlags.DeclaredOnly).Invoke(null, null);
@@ -127,7 +127,7 @@ public static class CameraCommandsRegression
         child.AddComponent<Camera>().orthographic = true;
         camera = root.AddComponent<CameraInstance>();
         typeof(Z_MonoSingleton<CameraInstance>).GetField("_instance", HiddenStatic).SetValue(null, camera);
-        camera.Register(Vector3.zero, Vector3.one * 10000, 4, 15, 5);
+        camera.Register(-map.worldExtents, map.worldExtents, 4, 15, 5);
     }
 
     private static void MetadataAndCompilation()
@@ -166,7 +166,7 @@ public static class CameraCommandsRegression
             execution, 0, -1, 0, null, new List<BoxDataForm.Data>(), 0);
         var result = data.Interpret();
         Check(result.complete && result.errors.Count == 0 && result.ret.num == 42, "instant movement continues in the same interpreter pass");
-        Equal(camera.tarTrs.position, new Vector3(503, 507, 501), "source NewVector maps x/y/height with absolute +500 only once");
+        Equal(camera.tarTrs.position, new Vector3(3, 7, 1), "source NewVector maps x/y/height directly into world space");
     }
 
     private static void CoordinatesAndInstantMoves()
@@ -174,16 +174,20 @@ public static class CameraCommandsRegression
         Reset(new Vector3(100, 200, 300));
         var task = Execute(new MoveCameraCmd(), Vector(new Vector3(2, 4, 3)), Number(0));
         Check(task.IsComplete() && task.error == null && !camera.followsPlayer, "zero duration takes manual control synchronously");
-        Equal(camera.tarTrs.position, new Vector3(102, 204, 303), "relative vector uses world units without a +500 offset");
+        Equal(camera.tarTrs.position, new Vector3(102, 204, 303), "relative vector uses world units without translation");
         Execute(new MoveCameraCmd(), Vector(new Vector3(-1, -2, -3)), Number(-1));
         Equal(camera.tarTrs.position, new Vector3(101, 202, 300), "negative duration positions immediately relative to the current camera");
         Execute(new MoveCameraToCmd(), Vector(new Vector3(2, 4, 3)), Number(0));
-        Equal(camera.tarTrs.position, new Vector3(502, 504, 503), "absolute coordinates retain +500 without applying nonuniform cell scaling");
+        Equal(camera.tarTrs.position, new Vector3(2, 4, 3), "absolute coordinates do not apply nonuniform cell scaling");
         camera.tarTrs.position = new Vector3(7, 8, 9);
         Execute(new MoveCameraToCmd(), Vector(new Vector3(2, 4, 3)), Number(0));
-        Equal(camera.tarTrs.position, new Vector3(502, 504, 503), "absolute positioning does not add the current camera origin");
+        Equal(camera.tarTrs.position, new Vector3(2, 4, 3), "absolute positioning does not add the current camera origin");
+        Execute(new MoveCameraToCmd(), Vector(new Vector3(-2, -4, -3)), Number(0));
+        Equal(camera.tarTrs.position, new Vector3(-2, -4, -3), "negative camera coordinates");
         Execute(new MoveCameraCmd(), Vector(Vector3.one * 10000), Number(0));
-        Equal(camera.tarTrs.position, Vector3.one * 10000, "manual target respects registered camera limits");
+        Equal(camera.tarTrs.position, new Vector3(1000, 1500, 2000), "positive camera limits");
+        Execute(new MoveCameraToCmd(), Vector(Vector3.one * -10000), Number(0));
+        Equal(camera.tarTrs.position, new Vector3(-1000, -1500, -2000), "negative camera limits");
 
         foreach (CmdBase command in new CmdBase[] { new MoveCameraCmd(), new MoveCameraToCmd() })
         {

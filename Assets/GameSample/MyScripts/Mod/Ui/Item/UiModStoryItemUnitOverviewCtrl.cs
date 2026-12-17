@@ -30,9 +30,18 @@ namespace Ui.ModStory.ModStoryItem.ModStoryItemUnit.ModStoryItemUnitOverview
             Z_EventHelper.Register(this);
             view.btn_delete.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteItem(model.data.uid);
-                parent.parent.SelPage(0);
+                var data = model.data;
+                if (data == null)
+                    return;
 
+                var uid = data.uid;
+                UiConfirmHelper.ConfirmDelete(data.name, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data) || !ItemProductForm.DataByUid.ContainsKey(uid))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteItem(uid);
+                    parent.parent.SelPage(0);
+                });
             });
             view.ipt_name.onFinishInput+=(s)=>
             {

@@ -68,8 +68,29 @@ namespace Z_Ui.Base
         {
 
         }
+        public virtual UiTransitionStyle TransitionStyle => UiTransitionStyle.Default;
         public virtual void Close()
         {
+            if (gameObject == null)
+                return;
+            var style = UiTransitionPolicy.Resolve(this);
+            if (style != UiTransitionStyle.None && style != UiTransitionStyle.FastFade && gameObject.activeInHierarchy)
+            {
+                UiTransitionRunner.GetOrAdd(gameObject).PlayClose(style, () =>
+                {
+                    if (gameObject != null)
+                        gameObject.SetActive(false);
+                });
+                return;
+            }
+            CloseImmediate();
+        }
+        public void CloseImmediate()
+        {
+            if (gameObject == null)
+                return;
+            if (gameObject.TryGetComponent<UiTransitionRunner>(out var runner))
+                runner.SnapReset();
             gameObject.SetActive(false);
         }
         public void SetShow(bool active, UiParam param = null)
@@ -77,13 +98,36 @@ namespace Z_Ui.Base
             if (uiHolder != null && uiHolder.gameObject != null)
             {
                 SetParam(param);
-                if (active && this.active)
+                if (active)
                 {
-                    OnShow();
+                    var wasClosing = uiHolder.gameObject.TryGetComponent<UiTransitionRunner>(out var existingRunner) && existingRunner.IsClosing;
+                    var wasActive = this.active && !wasClosing;
+                    if (wasClosing)
+                    {
+                        existingRunner.SnapReset();
+                        OnShow();
+                    }
+                    else if (wasActive)
+                    {
+                        OnShow();
+                    }
+                    else
+                    {
+                        uiHolder.gameObject.SetActive(true);
+                    }
+
+                    if (!wasActive)
+                    {
+                        var style = UiTransitionPolicy.Resolve(this);
+                        if (style != UiTransitionStyle.None)
+                        {
+                            UiTransitionRunner.GetOrAdd(uiHolder.gameObject).PlayOpen(style);
+                        }
+                    }
                 }
                 else
                 {
-                    uiHolder.gameObject.SetActive(active);
+                    Close();
                 }
             }
         }

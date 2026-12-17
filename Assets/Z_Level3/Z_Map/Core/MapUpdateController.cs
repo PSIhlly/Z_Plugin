@@ -1171,7 +1171,7 @@ namespace Z_Map
 
         private void UpdateView(bool forceFresh)
         {
-            if (forceFresh || (curCenterPos - lastCenterPos).sqrMagnitude >= 1f
+            if (!hasView || forceFresh || (curCenterPos - lastCenterPos).sqrMagnitude >= 1f
                 || lastViewIsometric != (DynamicGlobalSettings.cameraMode == CameraMode.Isometric))
             {
                 viewCenter = _super.utilCtrl.RealPos2MapPosInt(curCenterPos);

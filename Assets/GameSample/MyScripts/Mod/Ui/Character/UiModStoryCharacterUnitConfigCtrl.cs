@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Ui.AnimChoose;
+using Z_DataSystem;
 using Z_DataSystem.Form;
 using Z_DesignStyle;
 using Z_Text;
@@ -21,7 +22,7 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit.ModStoryCharacterU
 
         public CharacterProductForm.Data data;
     }
-    public partial class UiModStoryCharacterUnitConfigCtrl
+    public partial class UiModStoryCharacterUnitConfigCtrl : IZ_Listener<AssetEvent>
     {
         private UiContainer<UiPassTypeCtrl> passTypeCon;
 
@@ -71,7 +72,7 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit.ModStoryCharacterU
                 {
                     model.data.speedParamName = item.content;
                     Refresh();
-                });
+                }, new EntryItem() { content = "" });
             });
 
             view.btn_unique.onClick.AddListener(() =>
@@ -142,14 +143,23 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit.ModStoryCharacterU
         }
         public override void OnShow()
         {
+            this.Unregister<AssetEvent>();
+            this.Register<AssetEvent>();
             model.data = param.data;
             Refresh();
         }
         public override void OnHide()
         {
+            this.Unregister<AssetEvent>();
             eventChooseList?.Clear();
             globalTriggers?.Clear();
             conditionControls?.Bind(null);
+        }
+
+        public void OnEvent(AssetEvent evt)
+        {
+            if (active && model.data != null)
+                Refresh();
         }
 
         public void Refresh()
@@ -198,7 +208,8 @@ namespace Ui.ModStory.ModStoryCharacter.ModStoryCharacterUnit.ModStoryCharacterU
 
             view.txt_passive1.text = model.data.skill.ContainsKey(SkillType.Passive) && SkillProductForm.DataByUid.ContainsKey(model.data.skill[SkillType.Passive]) ? SkillProductForm.DataByUid[model.data.skill[SkillType.Passive]].name : "";
 
-            view.txt_passive2.text = model.data.skill.ContainsKey(SkillType.Passive) && SkillProductForm.DataByUid.ContainsKey(model.data.skill[SkillType.Passive]) ? SkillProductForm.DataByUid[model.data.skill[SkillType.Passive]].name : "";
+            if (view.btn_passive2 != null && view.btn_passive2.transform.parent != null)
+                view.btn_passive2.transform.parent.gameObject.SetActive(false);
 
             view.go_skills.SetActive(GameManager.instance.curProgress.enableSkill);
 

@@ -19,7 +19,7 @@ namespace Z_Ui.Base
         }
         public override void OnPointerUp(PointerEventData eventData)
         {
-            base.OnPointerDown(eventData);
+            base.OnPointerUp(eventData);
             onClickUp?.Invoke();
         }
     }

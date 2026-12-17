@@ -51,10 +51,18 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectPassType
             });
             view.btn_delete.onClick.AddListener(() =>
             {
-                if (model.data == null)
+                var data = model.data;
+                if (data == null)
                     return;
-                ModManager.instance.assetCtrl.DeletePassType(model.data.id);
-                parent.Refresh();
+
+                var id = data.id;
+                UiConfirmHelper.ConfirmDelete(data.name, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data) || !PassTypeForm.DataById.ContainsKey(id))
+                        return;
+                    ModManager.instance.assetCtrl.DeletePassType(id);
+                    parent.Refresh();
+                });
             });
             view.ipt_name.onFinishInput += value =>
             {

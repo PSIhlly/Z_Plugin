@@ -82,9 +82,6 @@ namespace Z_Code
             return box;
         }
 
-        public static Vector3 WorldPosition(Vector3 position) =>
-            GameManager.PlayerPosToMapPos(position);
-
         public static void Move(MapUnit unit, Vector3 step)
         {
             // Unit.Move consumes a displacement; never multiply by Character Speed.

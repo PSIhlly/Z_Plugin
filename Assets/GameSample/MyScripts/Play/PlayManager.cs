@@ -2,6 +2,7 @@ using Form;
 using System.Collections.Generic;
 using Ui.ModStory.ModStoryEffect.ModStoryEffectUnit;
 using Ui.Start;
+using Ui.Story;
 using Z_DesignStyle;
 using Z_Ui;
 using Z_Ui.Loading;
@@ -151,7 +152,7 @@ public class PlayManager : Z_MonoManager<PlayManager>
             {
                 Main2StoryManager.instance.ChangeScene(GameManager.instance.curProgress.targetScene.Item1, () =>
                 {
-                    GameManager.instance.curProgress.pos = (GameManager.PlayerPosToMapPos(GameManager.instance.curProgress.targetScene.Item2));
+                    GameManager.instance.curProgress.pos = GameManager.instance.curProgress.targetScene.Item2;
                 });
                 GameManager.instance.curProgress.eventState = EventState.Normal;
                 return;
@@ -224,7 +225,7 @@ public class PlayManager : Z_MonoManager<PlayManager>
             await Main2StoryManager.instance.LoadScenePlayAsync(GameManager.instance.curProgress.targetScene.Item1, () =>
             {
                 if (firstEnter)
-                    GameManager.instance.curProgress.pos = GameManager.PlayerPosToMapPos(GameManager.instance.curProgress.targetScene.Item2);
+                    GameManager.instance.curProgress.pos = GameManager.instance.curProgress.targetScene.Item2;
             });
             sceneStarted = true;
         }
@@ -355,7 +356,10 @@ public class PlayManager : Z_MonoManager<PlayManager>
         }
         else
         {
-            UiManager.instance.ShowUi<UiStartCtrl>();
+            UiManager.instance.ShowUi<UiStoryCtrl>(new UiStoryParam()
+            {
+                datas = new List<StoryForm.Data>(StoryForm.DataById.Values)
+            });
         }
 
     }

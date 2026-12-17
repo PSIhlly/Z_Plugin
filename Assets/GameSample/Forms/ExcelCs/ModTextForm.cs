@@ -966,6 +966,72 @@ namespace Form
 
                 {1000411,new Data(1000411,"adEvent","Ad Event","广告事件")},
 
+                {1000412,new Data(1000412,"delete confirm format","Confirm deleting \"{0}\"?","确定删除“{0}”吗？")},
+
+                {1000413,new Data(1000413,"eventMoveUp","Move Up","上移")},
+
+                {1000414,new Data(1000414,"eventMoveDown","Move Down","下移")},
+
+                {1000415,new Data(1000415,"eventDuplicate","Duplicate","复制行")},
+
+                {1000416,new Data(1000416,"frontTexture","Front Texture","前景贴图")},
+
+                {1000417,new Data(1000417,"hide in largeMap","Hide on World Map","大地图中隐藏")},
+
+                {1000418,new Data(1000418,"enable minimap","Enable Minimap","启用小地图")},
+
+                {1000419,new Data(1000419,"minimap","Minimap","小地图")},
+
+                {1000420,new Data(1000420,"global var  change event","Global Var Change Event","全局变量变化事件")},
+
+                {1000421,new Data(1000421,"global var change event","Global Var Change Event","全局变量变化事件")},
+
+                {1000422,new Data(1000422,"labelNamePlaceholder","Label name...","标签名称...")},
+
+                {1000423,new Data(1000423,"enable equip","Enable Equip","启用装备")},
+
+                {1000424,new Data(1000424,"enable skill","Enable Skill","启用技能")},
+
+                {1000425,new Data(1000425,"enable large map","Enable Large Map","启用大地图")},
+
+                {1000426,new Data(1000426,"pauseOnShowUi","Pause on UI","弹窗时暂停")},
+
+                {1000427,new Data(1000427,"enable mission","Enable Mission","启用任务")},
+
+                {1000428,new Data(1000428,"triggerEvent","Trigger Event","触发事件")},
+
+                {1000429,new Data(1000429,"show","Show","默认显示")},
+
+                {1000430,new Data(1000430,"guide scene","Guide Scene","引导场景")},
+
+                {1000431,new Data(1000431,"guide position","Guide Position","引导坐标")},
+
+                {1000432,new Data(1000432,"groundType","Pass Type","通行区域")},
+
+                {1000433,new Data(1000433,"isWangTile","WangTile","自动拼接")},
+
+                {1000434,new Data(1000434,"colliderScale","Collider Scale","碰撞缩放")},
+
+                {1000435,new Data(1000435,"passType","Pass Type","通行类型")},
+
+                {1000436,new Data(1000436,"enableFrontPart","Enable Front Layer","启用前景层")},
+
+                {1000437,new Data(1000437,"initScene","Initial Scene","初始场景")},
+
+                {1000438,new Data(1000438,"InitPosition","Initial Position","初始坐标")},
+
+                {1000439,new Data(1000439,"min parameter","Min Param","下限参数")},
+
+                {1000440,new Data(1000440,"max parameter","Max Param","上限参数")},
+
+                {1000441,new Data(1000441,"storyChannelLocal","Local","本地")},
+
+                {1000442,new Data(1000442,"storyChannelNative","Official","原生")},
+
+                {1000443,new Data(1000443,"storyChannelOnline","Online","网络")},
+
+                {1000444,new Data(1000444,"storyChannelComingSoon","This channel is not open yet.","该渠道暂未开放")},
+
                 };
                 _DatasHashSet=new HashSet<Data>();
                 
@@ -1770,6 +1836,72 @@ namespace Form
                         {"SetCustomText",_DataById[1000410]},
     
                         {"adEvent",_DataById[1000411]},
+    
+                        {"delete confirm format",_DataById[1000412]},
+    
+                        {"eventMoveUp",_DataById[1000413]},
+    
+                        {"eventMoveDown",_DataById[1000414]},
+    
+                        {"eventDuplicate",_DataById[1000415]},
+    
+                        {"frontTexture",_DataById[1000416]},
+    
+                        {"hide in largeMap",_DataById[1000417]},
+    
+                        {"enable minimap",_DataById[1000418]},
+    
+                        {"minimap",_DataById[1000419]},
+    
+                        {"global var  change event",_DataById[1000420]},
+    
+                        {"global var change event",_DataById[1000421]},
+    
+                        {"labelNamePlaceholder",_DataById[1000422]},
+    
+                        {"enable equip",_DataById[1000423]},
+    
+                        {"enable skill",_DataById[1000424]},
+    
+                        {"enable large map",_DataById[1000425]},
+    
+                        {"pauseOnShowUi",_DataById[1000426]},
+    
+                        {"enable mission",_DataById[1000427]},
+    
+                        {"triggerEvent",_DataById[1000428]},
+    
+                        {"show",_DataById[1000429]},
+    
+                        {"guide scene",_DataById[1000430]},
+    
+                        {"guide position",_DataById[1000431]},
+    
+                        {"groundType",_DataById[1000432]},
+    
+                        {"isWangTile",_DataById[1000433]},
+    
+                        {"colliderScale",_DataById[1000434]},
+    
+                        {"passType",_DataById[1000435]},
+    
+                        {"enableFrontPart",_DataById[1000436]},
+    
+                        {"initScene",_DataById[1000437]},
+    
+                        {"InitPosition",_DataById[1000438]},
+    
+                        {"min parameter",_DataById[1000439]},
+    
+                        {"max parameter",_DataById[1000440]},
+    
+                        {"storyChannelLocal",_DataById[1000441]},
+    
+                        {"storyChannelNative",_DataById[1000442]},
+    
+                        {"storyChannelOnline",_DataById[1000443]},
+    
+                        {"storyChannelComingSoon",_DataById[1000444]},
     
                     
                     };

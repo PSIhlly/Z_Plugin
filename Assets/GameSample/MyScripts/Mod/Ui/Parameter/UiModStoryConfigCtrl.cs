@@ -66,7 +66,7 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
             {
                 var items = new EntryItem();
                 foreach (CameraMode tp in Enum.GetValues(typeof(CameraMode)))
-                    items.Add(tp.ToString(), id: (int)tp);
+                    items.Add(TextManager.instance.GetTxt(tp.ToString()), id: (int)tp);
 
                 NotifyManager.instance.AddChoose(TextManager.instance.GetTxt("Choose perspective"),
                     true, (item) =>
@@ -89,6 +89,8 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
             {
                 GameManager.instance.curProgress.enableSkill = !GameManager.instance.curProgress.enableSkill;
                 Refresh();
+                parent?.Refresh();
+                parent?.parent?.Refresh();
             });
 
             view.btn_minimap.onClick.AddListener(() =>
@@ -107,6 +109,7 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
             {
                 GameManager.instance.curProgress.enableMission = !GameManager.instance.curProgress.enableMission;
                 Refresh();
+                parent?.parent?.Refresh();
             });
 
             view.btn_antiOcclusion.onClick.AddListener(() =>
@@ -129,30 +132,60 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
 
             view.btn_deleteActiveTeamer.onClick.AddListener(() =>
             {
-                if (GameManager.instance.curProgress.characterUid == model.selActiveTeamerUid)
+                var uid = model.selActiveTeamerUid;
+                if (uid == 0)
+                    return;
+
+                var name = CharacterProductForm.DataByUid.TryGetValue(uid, out var ch) ? ch.name : null;
+                UiConfirmHelper.ConfirmDelete(name, () =>
                 {
-                    GameManager.instance.curProgress.characterUid = 0;
-                }
-                GameManager.instance.curProgress.teamActive.Remove(model.selActiveTeamerUid);
-                model.selActiveTeamerUid = 0;
-                Refresh();
+                    if (!active || model.selActiveTeamerUid != uid)
+                        return;
+                    if (GameManager.instance.curProgress.characterUid == uid)
+                    {
+                        GameManager.instance.curProgress.characterUid = 0;
+                    }
+                    GameManager.instance.curProgress.teamActive.Remove(uid);
+                    model.selActiveTeamerUid = 0;
+                    Refresh();
+                });
             });
             view.btn_deleteTeamer.onClick.AddListener(() =>
             {
-                if (GameManager.instance.curProgress.characterUid == model.selTeamerUid)
+                var uid = model.selTeamerUid;
+                if (uid == 0)
+                    return;
+
+                var name = CharacterProductForm.DataByUid.TryGetValue(uid, out var ch) ? ch.name : null;
+                UiConfirmHelper.ConfirmDelete(name, () =>
                 {
-                    GameManager.instance.curProgress.characterUid = 0;
-                }
-                GameManager.instance.curProgress.teamActive.Remove(model.selTeamerUid);
-                GameManager.instance.curProgress.team.Remove(model.selTeamerUid);
-                model.selTeamerUid = 0;
-                Refresh();
+                    if (!active || model.selTeamerUid != uid)
+                        return;
+                    if (GameManager.instance.curProgress.characterUid == uid)
+                    {
+                        GameManager.instance.curProgress.characterUid = 0;
+                    }
+                    GameManager.instance.curProgress.teamActive.Remove(uid);
+                    GameManager.instance.curProgress.team.Remove(uid);
+                    model.selTeamerUid = 0;
+                    Refresh();
+                });
             });
             view.btn_deleteItem.onClick.AddListener(() =>
             {
-                GameManager.instance.curProgress.bag.Remove(model.selItemUid);
-                model.selItemUid = 0;
-                Refresh();
+                var uid = model.selItemUid;
+                if (uid == 0)
+                    return;
+
+                var name = ItemProductForm.DataByUid.TryGetValue(uid, out var item) ? item.name : null;
+                UiConfirmHelper.ConfirmDelete(name, () =>
+                {
+                    if (!active || model.selItemUid != uid)
+                        return;
+                    GameManager.instance.curProgress.bag.Remove(uid);
+                    model.selItemUid = 0;
+                    Refresh();
+                });
             });
             view.btn_onAdEvent.onClick.AddListener(() =>
             {
@@ -323,7 +356,7 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
                 if (data != null)
                 {
                     view.txt_.text = data.name;
-                    view.img_.BindTexData(TexAssetForm.DataById[data.avatarTex]);
+                    view.img_.BindTexData(TexAssetForm.DataById.GetDv(data.avatarTex, TexAssetForm.DataById.GetDv(GlobalDefaultHelper.DefaultTexId, null)));
                 }
             }
         }
@@ -378,7 +411,7 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
                 if (data != null)
                 {
                     view.txt_.text = data.name;
-                    view.img_.BindTexData(TexAssetForm.DataById[data.avatarTex]);
+                    view.img_.BindTexData(TexAssetForm.DataById.GetDv(data.avatarTex, TexAssetForm.DataById.GetDv(GlobalDefaultHelper.DefaultTexId, null)));
                 }
             }
         }
@@ -518,7 +551,7 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
                 if (data != null)
                 {
                     view.txt_.text = data.name;
-                    view.img_.BindTexData(TexAssetForm.DataById[data.iconTexName]);
+                    view.img_.BindTexData(TexAssetForm.DataById.GetDv(data.iconTexName, TexAssetForm.DataById.GetDv(GlobalDefaultHelper.DefaultTexId, null)));
                 }
             }
         }

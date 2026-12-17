@@ -19,7 +19,7 @@ namespace Z_Code
         protected override bool ExecuteInternal(BoxDataForm.Data[] prm, InterpretAsyncTask asyncTask)
         {
             var components1 = prm[1].GetOrCreateDictionary();
-            var pos = GameManager.PlayerPosToMapPos(new Vector3(components1["x"].num, components1["height"].num, components1["y"].num));
+            var pos = new Vector3(components1["x"].num, components1["height"].num, components1["y"].num);
             PlayManager.instance.effectCtrl.FloatingText(prm[0].ToString(), pos);
 
             return true;

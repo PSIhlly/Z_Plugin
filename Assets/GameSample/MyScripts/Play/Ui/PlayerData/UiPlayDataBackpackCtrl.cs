@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 using Z_Ui.Base;
 using Z_Texture;
 using Z_DataSystem.Form;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
 using Z_Text;
 using Z_Ui.Notify;
 
@@ -21,6 +24,7 @@ namespace Ui.PlayDataBackpack
     {
         public ItemProductForm.Data sel;
         public int? labId;
+        public string searchKeyword = string.Empty;
     }
     public partial class UiPlayDataBackpackCtrl : IZ_Listener<StoryItemEvent>
     {
@@ -28,6 +32,7 @@ namespace Ui.PlayDataBackpack
         UiScrViewContainer<UiGameItemCtrl> itemCon;
         UiScrViewContainer<UiLabCtrl> labCon;
         UiScrViewContainer<UiGameArgsCtrl> gameArgCon;
+        private TMP_InputField searchInput;
         public override void OnCreate()
         {
             view.btn_back.onClick.AddListener(() =>
@@ -41,20 +46,42 @@ namespace Ui.PlayDataBackpack
             });
             view.btn_drop.onClick.AddListener(() =>
             {
-                if (model.sel.amount > 1)
+                var selected = model.sel;
+                if (selected == null)
+                    return;
+
+                int itemUid = selected.uid;
+                string itemName = selected.name;
+                if (selected.amount > 1)
                 {
                     NotifyManager.instance.AddInputArea(TextManager.instance.GetTxt("input drop amount"), true, (res) =>
                     {
-                        if (int.TryParse(res, out var amount))
+                        if (!int.TryParse(res, out var amount) || amount <= 0)
+                            return false;
+                        if (!active || !GameManager.instance.curProgress.bag.Contains(itemUid) ||
+                            !ItemProductForm.DataByUid.TryGetValue(itemUid, out var latest) || latest.amount <= 0)
+                            return true;
+
+                        int dropAmount = Math.Min(amount, latest.amount);
+                        UiConfirmHelper.ConfirmDrop(latest.name, dropAmount, () =>
                         {
-                            PlayManager.instance.infoCtrl.LostItem(model.sel.uid, amount);
-                        }
+                            if (!GameManager.instance.curProgress.bag.Contains(itemUid) ||
+                                !ItemProductForm.DataByUid.TryGetValue(itemUid, out var current) || current.amount <= 0)
+                                return;
+                            PlayManager.instance.infoCtrl.LostItem(itemUid, Math.Min(dropAmount, current.amount));
+                        });
                         return true;
                     }, "1");
                 }
                 else
                 {
-                    PlayManager.instance.infoCtrl.LostItem(model.sel.uid, 1);
+                    UiConfirmHelper.ConfirmDrop(itemName, 1, () =>
+                    {
+                        if (!GameManager.instance.curProgress.bag.Contains(itemUid) ||
+                            !ItemProductForm.DataByUid.TryGetValue(itemUid, out var current) || current.amount <= 0)
+                            return;
+                        PlayManager.instance.infoCtrl.LostItem(itemUid, 1);
+                    });
                 }
 
             });
@@ -91,13 +118,92 @@ namespace Ui.PlayDataBackpack
             itemCon = new UiScrViewContainer<UiGameItemCtrl>(this, view.go_gameItem, view.scr_gameItems);
             labCon = new UiScrViewContainer<UiLabCtrl>(this, view.go_lab, view.scr_labs);
             gameArgCon = new UiScrViewContainer<UiGameArgsCtrl>(this, view.go_gameArgs, view.scr_gameArgs);
+
+            UiRuntimeWidgetHelper.TintButton(view.btn_use, new Color(1.0f, 0.87f, 0.58f, 1f), new Color(0.18f, 0.11f, 0.05f, 1f));
+            UiRuntimeWidgetHelper.TintButton(view.btn_equip, new Color(1.0f, 0.87f, 0.58f, 1f), new Color(0.18f, 0.11f, 0.05f, 1f));
+            UiRuntimeWidgetHelper.TintButton(view.btn_unequip, new Color(0.86f, 0.80f, 0.70f, 1f), new Color(0.18f, 0.11f, 0.05f, 1f));
+            UiRuntimeWidgetHelper.TintButton(view.btn_drop, new Color(0.82f, 0.36f, 0.32f, 1f), new Color(0.98f, 0.94f, 0.88f, 1f));
+
+            var searchParent = view.scr_gameItems != null ? view.scr_gameItems.transform.parent as RectTransform : rect;
+            searchInput = UiRuntimeWidgetHelper.AttachSearchInput(
+                searchParent,
+                "searchPlaceholder",
+                keyword =>
+                {
+                    model.searchKeyword = keyword != null ? keyword.Trim() : string.Empty;
+                    Refresh();
+                },
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
+                new Vector2(0.5f, 0.5f),
+                new Vector2(-150f, 178f),
+                new Vector2(820f, 48f));
+            ApplySearchBarParchmentTheme(searchInput);
+        }
+
+        private static void ApplySearchBarParchmentTheme(TMP_InputField input)
+        {
+            if (input == null)
+                return;
+
+            var bg = input.GetComponent<Image>();
+            if (bg != null)
+                bg.color = new Color(0.95f, 0.91f, 0.80f, 0.96f);
+
+            var outline = input.GetComponent<Outline>();
+            if (outline != null)
+            {
+                outline.effectColor = new Color(0.55f, 0.39f, 0.18f, 0.92f);
+                outline.effectDistance = new Vector2(2f, -2f);
+            }
+
+            if (input.placeholder is TMP_Text placeholder)
+                placeholder.color = new Color(0.48f, 0.38f, 0.26f, 0.85f);
+
+            if (input.textComponent != null)
+                input.textComponent.color = new Color(0.18f, 0.11f, 0.06f, 1f);
+
+            input.caretColor = new Color(0.45f, 0.28f, 0.10f, 1f);
+            input.selectionColor = new Color(0.76f, 0.58f, 0.25f, 0.35f);
+
+            var clearBtn = input.transform.Find("ClearButton");
+            if (clearBtn != null)
+            {
+                var clearBg = clearBtn.GetComponent<Image>();
+                if (clearBg != null)
+                    clearBg.color = new Color(0.68f, 0.53f, 0.34f, 0.85f);
+                var clearTmp = clearBtn.GetComponentInChildren<TMP_Text>(true);
+                if (clearTmp != null)
+                    clearTmp.color = new Color(0.99f, 0.96f, 0.90f, 1f);
+            }
         }
         public override void OnShow()
         {
             this.Register<StoryItemEvent>();
             model.labId = HasUnclassified() ? LabForm.NoneId : (int?)null;
             model.sel = null;
+            model.searchKeyword = string.Empty;
+            if (searchInput != null)
+            {
+                searchInput.SetTextWithoutNotify(string.Empty);
+                var clearBtn = searchInput.transform.Find("ClearButton");
+                if (clearBtn != null)
+                    clearBtn.gameObject.SetActive(false);
+            }
             Refresh();
+        }
+
+        public override void OnUpdate()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape) && !UiRuntimeWidgetHelper.HasBlockingNotifyModal())
+            {
+                if (searchInput != null && searchInput.isFocused)
+                {
+                    searchInput.DeactivateInputField();
+                    return;
+                }
+                Close();
+            }
         }
         public override void OnHide()
         {
@@ -158,17 +264,24 @@ namespace Ui.PlayDataBackpack
             labCon.Refresh();
 
             itemCon.Clear();
+            string keyword = model.searchKeyword;
+            bool hasKeyword = !string.IsNullOrEmpty(keyword);
             foreach (var uid in GameManager.instance.curProgress.bag.OrderBy(u => u))
             {
                 var data = ItemProductForm.DataByUid[uid];
-                if (model.labId == null || data.labId == model.labId.Value)
+                if (model.labId != null && data.labId != model.labId.Value)
+                    continue;
+                if (hasKeyword)
                 {
-                    itemCon.Add(new UiGameItemParam()
-                    {
-                        data = data
-                    });
+                    bool matchName = !string.IsNullOrEmpty(data.name) && data.name.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0;
+                    bool matchDesc = !string.IsNullOrEmpty(data.desc) && data.desc.IndexOf(keyword, StringComparison.OrdinalIgnoreCase) >= 0;
+                    if (!matchName && !matchDesc)
+                        continue;
                 }
-
+                itemCon.Add(new UiGameItemParam()
+                {
+                    data = data
+                });
             }
             itemCon.Refresh();
 
@@ -269,8 +382,13 @@ namespace Ui.PlayDataBackpack
         public void Refresh()
         {
             view.sta_exist.ChangeState(1);
+            bool isSelected = parent.model.sel != null && model.data != null && parent.model.sel.uid == model.data.uid;
+            view.sta_.ChangeState(isSelected ? 1 : 0);
 
-            view.txt_.text = model.data.name;
+            bool isEquipped = PlayManager.instance.infoCtrl.GetTeamEquipedCharacter(model.data.uid, out _) != null;
+            view.txt_.text = isEquipped
+                ? TextManager.instance.GetTxt("equippedTag") + " " + model.data.name
+                : model.data.name;
             view.txt_count.text = model.data.amount.ToString();
             view.img_.BindTexData(TexAssetForm.DataById[model.data.iconTexName]);
 

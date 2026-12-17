@@ -23,11 +23,25 @@ public sealed class ModSceneHistory
     private int depth;
     private int generation;
     private bool applying;
+    private int cleanUndoIndex;
+    private bool manualDirty;
 
     public int undoCount => undo.Count;
     public int redoCount => redo.Count;
     public int pendingRowCount => pending.Count;
     public int lastCapturedRowCount { get; private set; }
+    public bool isDirty => manualDirty || undo.Count != cleanUndoIndex;
+
+    public void MarkSaved()
+    {
+        cleanUndoIndex = undo.Count;
+        manualDirty = false;
+    }
+
+    public void MarkDirty()
+    {
+        manualDirty = true;
+    }
 
     public ModSceneHistory(MapManager map, int sceneUid = 0)
     {
@@ -37,6 +51,7 @@ public sealed class ModSceneHistory
     }
 
     private bool isCurrentScene => map.data != null && ReferenceEquals(map.data, sceneMap);
+    internal bool IsCurrent(int uid) => uid == sceneUid && isCurrentScene;
     private bool canTrack => depth > 0 && !applying && isCurrentScene;
 
     public IDisposable BeginOperation(Func<bool> shouldRecord = null)
@@ -97,6 +112,8 @@ public sealed class ModSceneHistory
         lastCapturedRowCount = 0;
         undo.Clear();
         redo.Clear();
+        cleanUndoIndex = 0;
+        manualDirty = false;
     }
 
     private void EndOperation(int startedGeneration)
@@ -123,9 +140,15 @@ public sealed class ModSceneHistory
             }
             if (rows.Count == 0)
                 return;
+            if (cleanUndoIndex > undo.Count)
+                cleanUndoIndex = -1;
             undo.Add(rows);
             if (undo.Count > Capacity)
+            {
                 undo.RemoveAt(0);
+                if (cleanUndoIndex >= 0)
+                    cleanUndoIndex--;
+            }
             redo.Clear();
         }
         finally { pending.Clear(); }
@@ -133,6 +156,35 @@ public sealed class ModSceneHistory
 
     public bool TryUndo() => Apply(undo, redo, false);
     public bool TryRedo() => Apply(redo, undo, true);
+
+    // Use the same row replacement path as undo/redo: assigning a Unit's
+    // properties alone would leave the old instance, tile links and caches.
+    internal void ApplyEdit(object target, JObject after)
+    {
+        if (applying || depth != 0 || !isCurrentScene)
+            throw new InvalidOperationException("Finish the current scene operation first.");
+        (Table table, int uid) key;
+        if (ReferenceEquals(target, map.data.mainData))
+            key = (Table.Main, map.data.mainData.uid);
+        else if (target is UnitForm.Data unit && TryGetTable(unit, out var table)
+            && UnitForm.DataByUid.TryGetValue(unit.uid, out var live) && ReferenceEquals(live, unit))
+            key = (table, unit.uid);
+        else throw new InvalidOperationException("Stale scene row.");
+
+        using (BeginOperation())
+        {
+            Track(key, false);
+            var change = new RowChange { key = key, before = pending[key], after = after };
+            if (JToken.DeepEquals(change.before, after)) return;
+            var changes = new[] { change };
+            try { ModSceneHistoryRestore.Apply(map, changes, true); }
+            catch
+            {
+                ModSceneHistoryRestore.Apply(map, changes, false);
+                throw;
+            }
+        }
+    }
 
     private bool Apply(List<List<RowChange>> source, List<List<RowChange>> target, bool forward)
     {

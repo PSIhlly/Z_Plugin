@@ -10,6 +10,7 @@ using Z_DataSystem.Form;
 using Ui.PlayDataCharacter.PlayDataCharacterData;
 using Ui.PlayDataCharacter.PlayDataCharacterEquip;
 using Ui.PlayDataCharacter.PlayDataCharacterSkill;
+using UnityEngine;
 using Z_DesignStyle;
 
 namespace Ui.PlayDataCharacter
@@ -104,6 +105,50 @@ namespace Ui.PlayDataCharacter
                 data = model.sel
             });
         }
+        public override void OnUpdate()
+        {
+            if (UiRuntimeWidgetHelper.HasBlockingNotifyModal() || UiRuntimeWidgetHelper.IsTypingInInputField())
+                return;
+
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                Close();
+                return;
+            }
+
+            if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A))
+                SwitchCharacter(-1);
+            else if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D))
+                SwitchCharacter(1);
+            else if (Input.GetKeyDown(KeyCode.Alpha1))
+                SelectModule(1);
+            else if (Input.GetKeyDown(KeyCode.Alpha2) && GameManager.instance.curProgress.enableEquip)
+                SelectModule(2);
+            else if (Input.GetKeyDown(KeyCode.Alpha3) && GameManager.instance.curProgress.enableSkill)
+                SelectModule(3);
+        }
+
+        private void SelectModule(int nextModule)
+        {
+            if (model.module == nextModule)
+                return;
+            model.module = nextModule;
+            Refresh();
+        }
+
+        private void SwitchCharacter(int delta)
+        {
+            var team = GameManager.instance.curProgress?.team;
+            if (team == null || team.Count <= 1)
+                return;
+            var ordered = team.OrderBy(u => u).ToList();
+            int currentIdx = model.sel != null ? ordered.IndexOf(model.sel.uid) : 0;
+            if (currentIdx < 0) currentIdx = 0;
+            int nextIdx = (currentIdx + delta + ordered.Count) % ordered.Count;
+            if (CharacterProductForm.DataByUid.TryGetValue(ordered[nextIdx], out var nextCh))
+                Sel(nextCh);
+        }
+
         public void Sel(CharacterProductForm.Data data)
         {
             model.sel = data;

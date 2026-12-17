@@ -272,9 +272,9 @@ namespace Z_Math
             for (int i = 0; i < len; i++)
             {
                 Vector3 p = points[i];
-                int px = (int)p.x;
-                int py = (int)p.y;
-                int pz = (int)p.z;
+                int px = Mathf.FloorToInt(p.x);
+                int py = Mathf.FloorToInt(p.y);
+                int pz = Mathf.FloorToInt(p.z);
                 if (px < minX) minX = px;
                 if (py < minY) minY = py;
                 if (pz < minZ) minZ = pz;

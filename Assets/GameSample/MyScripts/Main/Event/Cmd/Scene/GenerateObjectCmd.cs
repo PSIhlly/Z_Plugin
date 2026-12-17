@@ -50,7 +50,7 @@ namespace Z_Code
             if (value?.dic == null || !value.dic.TryGetValue("x", out var x)
                 || !value.dic.TryGetValue("y", out var y) || !value.dic.TryGetValue("height", out var height)
                 || !IsNumber(x) || !IsNumber(y) || !IsNumber(height)) return false;
-            position = GameManager.PlayerPosToMapPos(new Vector3(x.num, height.num, y.num));
+            position = new Vector3(x.num, height.num, y.num);
             return true;
         }
 

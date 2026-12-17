@@ -11,6 +11,7 @@ using Z_Text;
 using Z_Ui.Notify;
 using Z_Code.Form;
 using Z_String;
+using Z_DataSystem;
 using Z_DataSystem.Form;
 using Z_DesignStyle;
 namespace Ui.ModStory.ModStoryItem.ModStoryItemUnit.ModStoryItemUnitConfig
@@ -25,7 +26,7 @@ namespace Ui.ModStory.ModStoryItem.ModStoryItemUnit.ModStoryItemUnitConfig
 
         public ItemProductForm.Data data;
     }
-    public partial class UiModStoryItemUnitConfigCtrl
+    public partial class UiModStoryItemUnitConfigCtrl : IZ_Listener<AssetEvent>
     {
 
         private EventChoose.UiSceneEventChooseList eventChooseList;
@@ -60,7 +61,7 @@ namespace Ui.ModStory.ModStoryItem.ModStoryItemUnit.ModStoryItemUnitConfig
                 {
                     items.Add(TextManager.instance.GetTxt(part.ToString()), null, (int)part);
                 }
-                NotifyManager.instance.AddChoose(TextManager.instance.GetTxt("chooseEquipPart"), false, (res) =>
+                NotifyManager.instance.AddChoose(TextManager.instance.GetTxt("chooseEquipPart"), true, (res) =>
                 {
                     model.data.equip = (EquipPartType)res.id;
                     Refresh();
@@ -75,14 +76,23 @@ namespace Ui.ModStory.ModStoryItem.ModStoryItemUnit.ModStoryItemUnitConfig
         }
         public override void OnShow()
         {
+            this.Unregister<AssetEvent>();
+            this.Register<AssetEvent>();
             model.data = param.data;
             Refresh();
         }
         public override void OnHide()
         {
+            this.Unregister<AssetEvent>();
             eventChooseList?.Clear();
             globalTriggers?.Clear();
             conditionControls?.Bind(null);
+        }
+
+        public void OnEvent(AssetEvent evt)
+        {
+            if (active && model.data != null)
+                Refresh();
         }
 
         public void Refresh()
@@ -90,6 +100,8 @@ namespace Ui.ModStory.ModStoryItem.ModStoryItemUnit.ModStoryItemUnitConfig
             view.go_equipToggle.SetActive(GameManager.instance.curProgress.enableEquip);
             view.sta_canEquipped.ChangeState(model.data.canEquipe? 1 : 0);
             view.sta_equip.ChangeState(model.data.canEquipe ? 1 : 0);
+            if (view.txt_part != null)
+                view.txt_part.text = TextManager.instance.GetTxt(model.data.equip.ToString());
             
 
             view.sta_isConsume.ChangeState(model.data.isConsume ? 1 : 0);

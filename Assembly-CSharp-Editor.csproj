@@ -66,6 +66,7 @@
     <Compile Include="Assets\Z_Level3\Z_UI\Core\Editor\UiHolderEditor.cs" />
     <Compile Include="Assets\Z_Level3\Z_UI\Core\Editor\ImgEditor.cs" />
     <Compile Include="Assets\Z_Level4\Z_Editor\Editor\QuickModifyComponent\QuickModifyComponent.cs" />
+    <Compile Include="Assets\Z_Level3\Z_UI\Core\Editor\UiFontAtlasUpgradeTool.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine">

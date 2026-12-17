@@ -5,7 +5,7 @@ using Form;
 using Item;
 using Z_Texture;
 using Z_Ui;
-using Ui.Start;
+using Ui.Story;
 using Ui.Mod;
 using Ui.Lounge;
 
@@ -22,7 +22,10 @@ namespace Ui.EnterMain
             });
             view.btn_play.onClick.AddListener(() =>
             {
-                UiManager.instance.ShowUi<UiStartCtrl>();
+                UiManager.instance.ShowUi<UiStoryCtrl>(new UiStoryParam()
+                {
+                    datas = new List<StoryForm.Data>(StoryForm.DataById.Values)
+                });
                 Close();
             });
 

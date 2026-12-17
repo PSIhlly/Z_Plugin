@@ -51,15 +51,27 @@ namespace Ui.ModAssetSelectWindow
             this.Register();
             view.btn_delete.onClick.AddListener(() =>
             {
-                if (model.sel != null)
+                var selected = model.sel;
+                if (selected == null)
+                    return;
+
+                if (GlobalDefaultHelper.IsEmptyAsset(selected) || string.IsNullOrEmpty(selected.name))
                 {
+                    NotifyManager.instance.AddTip(TextManager.instance.GetTxt("cantDeleteDefaultAsset"));
+                    return;
+                }
+
+                UiConfirmHelper.ConfirmDelete(selected.name, () =>
+                {
+                    if (!active || !ReferenceEquals(model.sel, selected))
+                        return;
                     if (!TryDeleteSelectedAsset())
                     {
                         NotifyManager.instance.AddTip(TextManager.instance.GetTxt("cantDeleteDefaultAsset"));
                         return;
                     }
                     Refresh();
-                }
+                });
             });
             view.btn_replace.onClick.AddListener(Replace);
 
@@ -105,7 +117,19 @@ namespace Ui.ModAssetSelectWindow
                 }
             };
             view.ipt_labelName.onFinishInput += RenameCurrentLab;
-            view.btn_labelDelete.onClick.AddListener(DeleteCurrentLab);
+            view.btn_labelDelete.onClick.AddListener(() =>
+            {
+                if (!TryGetCurrentLab(out var currentLab))
+                    return;
+
+                var labId = currentLab.id;
+                UiConfirmHelper.ConfirmDelete(LabForm.GetDisplayName(labId), () =>
+                {
+                    if (!active || model.curLabId != labId)
+                        return;
+                    DeleteCurrentLab();
+                });
+            });
 
             itemCon = new UiScrViewContainer<UiItemCtrl>(this, view.go_item, view.scr_items);
             labCon = new UiScrViewContainer<UiLabCtrl>(this, view.go_lab, view.scr_labs);

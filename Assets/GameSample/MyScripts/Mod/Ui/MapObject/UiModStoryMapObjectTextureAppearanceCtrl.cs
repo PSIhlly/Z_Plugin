@@ -38,8 +38,18 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectTexture.ModStoryMapObje
             frontCon = new UiScrViewContainer<UiFrontItemCtrl>(this, view.go_frontItem, view.scr_frontItems);
             view.btn_delete.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteTex(model.data.id);
-                parent.parent.SelType(1);
+                var data = model.data;
+                if (data == null)
+                    return;
+
+                var id = data.id;
+                UiConfirmHelper.ConfirmDelete(data.name, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data) || !MapTextureForm.DataById.ContainsKey(id))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteTex(id);
+                    parent.parent.SelType(1);
+                });
             });
             view.btn_label.onClick.AddListener(() =>
             {
@@ -61,9 +71,20 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectTexture.ModStoryMapObje
             };
             view.btn_deleteTex.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteTexId(model.data.id, model.id);
-                model.id = -1;
-                Refresh();
+                var data = model.data;
+                var texIndex = model.id;
+                if (data == null || texIndex < 0)
+                    return;
+
+                var id = data.id;
+                UiConfirmHelper.ConfirmDelete(null, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data) || model.id != texIndex)
+                        return;
+                    ModManager.instance.assetCtrl.DeleteTexId(id, texIndex);
+                    model.id = -1;
+                    Refresh();
+                });
             });
             view.btn_image.onClick.AddListener(() =>
             {
@@ -71,9 +92,20 @@ namespace Ui.ModStory.ModStoryMapObject.ModStoryMapObjectTexture.ModStoryMapObje
             });
             view.btn_deleteFrontTex.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteFrontPartTexId(model.data.id, model.frontId);
-                model.frontId = -1;
-                Refresh();
+                var data = model.data;
+                var frontIndex = model.frontId;
+                if (data == null || frontIndex < 0)
+                    return;
+
+                var id = data.id;
+                UiConfirmHelper.ConfirmDelete(null, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data) || model.frontId != frontIndex)
+                        return;
+                    ModManager.instance.assetCtrl.DeleteFrontPartTexId(id, frontIndex);
+                    model.frontId = -1;
+                    Refresh();
+                });
             });
             view.btn_frontImage.onClick.AddListener(() =>
             {

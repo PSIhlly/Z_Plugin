@@ -32,8 +32,7 @@ namespace Ui.ModSceneUnit
             {
                 if (!float.TryParse(value, out float v))
                     return;
-                var x = GameManager.PlayerPosToMapPos(v);
-                var newPos = new Vector3(x, data.pos.y, data.pos.z);
+                var newPos = new Vector3(v, data.pos.y, data.pos.z);
                 if (MapManager.instance.utilCtrl.InArea(newPos))
                 {
                     ApplyMove(newPos, data.euler);
@@ -41,7 +40,7 @@ namespace Ui.ModSceneUnit
             }
             get
             {
-                return GameManager.MapPosToPlayerPos(data.pos).x.ToString("0.##");
+                return data.pos.x.ToString("0.##");
             }
         }
         public string posY
@@ -54,14 +53,14 @@ namespace Ui.ModSceneUnit
                 TileUnitForm.Data belongMap = ((MapUnit)data.unit).belongTile.data;
 
 
-                float minV = GameManager.MapPosToPlayerPos(belongMap.pos.y);
+                float minV = belongMap.pos.y;
 
                 if (v < minV)
                 {
                     v = minV;
                     NotifyManager.instance.AddTip(TextManager.instance.GetTxt("minYTip"));
                 }
-                var newPos = new Vector3(data.pos.x,GameManager.PlayerPosToMapPos(v), data.pos.z);
+                var newPos = new Vector3(data.pos.x, v, data.pos.z);
 
                 if (MapManager.instance.utilCtrl.InArea(newPos))
                 {
@@ -70,7 +69,7 @@ namespace Ui.ModSceneUnit
             }
             get
             {
-                return GameManager.MapPosToPlayerPos(data.pos).y.ToString("0.##");
+                return data.pos.y.ToString("0.##");
             }
         }
         public string posZ
@@ -79,9 +78,8 @@ namespace Ui.ModSceneUnit
             {
                 if (!float.TryParse(value, out float v))
                     return;
-                var z = GameManager.PlayerPosToMapPos(v);
 
-                var newPos = new Vector3(data.pos.x, data.pos.y, z);
+                var newPos = new Vector3(data.pos.x, data.pos.y, v);
                 if (MapManager.instance.utilCtrl.InArea(newPos))
                 {
                     ApplyMove(newPos, data.euler);
@@ -89,7 +87,7 @@ namespace Ui.ModSceneUnit
             }
             get
             {
-                return GameManager.MapPosToPlayerPos(data.pos).z.ToString("0.##");
+                return data.pos.z.ToString("0.##");
             }
         }
         public string angle
@@ -184,19 +182,33 @@ namespace Ui.ModSceneUnit
             });
             view.btn_delete.onClick.AddListener(() =>
             {
-                FinishTextOperation();
-                editingInput = null;
-                using (ModManager.instance.sceneCtrl.BeginOperation())
+                var data = model.data;
+                var map = MapManager.instance.data;
+                if (data == null)
+                    return;
+
+                UiConfirmHelper.ConfirmDelete(data.name, () =>
                 {
-                    ModManager.instance.sceneCtrl.Track(model.data);
-                    if (model.data is ItemUnitForm.Data itemData)
-                        MapManager.instance.RemoveItem(itemData);
-                    else if (model.data is ObjectUnitForm.Data objData)
-                        MapManager.instance.RemoveObject(objData);
-                    else if (model.data is CharacterUnitForm.Data characterData)
-                        MapManager.instance.RemoveCharacter(characterData);
-                }
-                Close();
+                    if (!active || !ReferenceEquals(model.data, data)
+                        || !ReferenceEquals(MapManager.instance.data, map)
+                        || !UnitForm.DataByUid.TryGetValue(data.uid, out var current)
+                        || !ReferenceEquals(current, data))
+                        return;
+
+                    FinishTextOperation();
+                    editingInput = null;
+                    using (ModManager.instance.sceneCtrl.BeginOperation())
+                    {
+                        ModManager.instance.sceneCtrl.Track(data);
+                        if (data is ItemUnitForm.Data itemData)
+                            MapManager.instance.RemoveItem(itemData);
+                        else if (data is ObjectUnitForm.Data objData)
+                            MapManager.instance.RemoveObject(objData);
+                        else if (data is CharacterUnitForm.Data characterData)
+                            MapManager.instance.RemoveCharacter(characterData);
+                    }
+                    Close();
+                });
             });
 
             view.btn_aligh.onClick.AddListener(() =>
@@ -208,9 +220,9 @@ namespace Ui.ModSceneUnit
                     return;
                 using (ModManager.instance.sceneCtrl.BeginOperation())
                 {
-                    model.posX = GameManager.MapPosToPlayerPos(tile.data.pos.x).ToString();
-                    model.posY = GameManager.MapPosToPlayerPos(tile.data.pos.y).ToString();
-                    model.posZ = GameManager.MapPosToPlayerPos(tile.data.pos.z).ToString();
+                    model.posX = tile.data.pos.x.ToString();
+                    model.posY = tile.data.pos.y.ToString();
+                    model.posZ = tile.data.pos.z.ToString();
                 }
                 Refresh();
 

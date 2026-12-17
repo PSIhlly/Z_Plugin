@@ -33,8 +33,18 @@ namespace Ui.ModStory.ModStoryMission.ModStoryMissionUnit
             });
             view.btn_delete.onClick.AddListener(() =>
             {
-                ModManager.instance.assetCtrl.DeleteMission(model.data.name);
-                parent.SelPage(0);
+                var data = model.data;
+                if (data == null)
+                    return;
+
+                var missionName = data.name;
+                UiConfirmHelper.ConfirmDelete(missionName, () =>
+                {
+                    if (!active || !ReferenceEquals(model.data, data) || !MissionForm.DataByName.ContainsKey(missionName))
+                        return;
+                    ModManager.instance.assetCtrl.DeleteMission(missionName);
+                    parent.SelPage(0);
+                });
             });
             view.btn_show.onClick.AddListener(() =>
             {
@@ -83,6 +93,8 @@ namespace Ui.ModStory.ModStoryMission.ModStoryMissionUnit
             {
                 ModManager.instance.assetCtrl.ChooseScene(TextManager.instance.GetTxt("Choose scene"), (data) =>
                 {
+                    if (data == null)
+                        return;
                     model.data.targetSceneId = data.uid;
                     Refresh();
                 });
@@ -106,7 +118,9 @@ namespace Ui.ModStory.ModStoryMission.ModStoryMissionUnit
                 view.ipt_desc.Set(model.data.desc);
                 view.sta_show.ChangeState(model.data.show ? 1 : 0);
 
-                view.txt_guideScene.text = model.data.name;
+                view.txt_guideScene.text = SceneForm.DataByUid.TryGetValue(model.data.targetSceneId, out var guideScene)
+                    ? guideScene.name
+                    : string.Empty;
                 view.ipt_guidePosSetX.Set(model.data.targetPos.x.ToString("0.##"));
                 view.ipt_guidePosSetY.Set(model.data.targetPos.y.ToString("0.##"));
                 view.ipt_guidePosSetZ.Set(model.data.targetPos.z.ToString("0.##"));

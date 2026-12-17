@@ -1,10 +1,11 @@
 using Form;
+using System;
 using UnityEngine;
 using Z_Code.Form;
 
 namespace Z_Code
 {
-    public class IsStunCmd : CmdBase
+    public class IsStunCmd : SynchronousQueryCmd
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         static void Init()
@@ -13,17 +14,14 @@ namespace Z_Code
         }
 
         public override string GetName() => "IsStun";
-        public override CmdBase GetNew() => new IsStunCmd();
-
-        protected override bool ExecuteInternal(BoxDataForm.Data[] prm, InterpretAsyncTask asyncTask)
+        protected override BoxDataForm.Data Query(ReadOnlySpan<BoxDataForm.Data> prm)
         {
             var character = CharacterProductForm.ResolveReference(prm[0].str);
             var progress = GameManager.instance.curProgress;
             bool stunned = character != null && progress != null
                 && character.recoveryTime > progress.seconds;
 
-            asyncTask.res = new[] { CodeHelper.CreateBoxByNum(stunned ? 1 : 0) };
-            return true;
+            return CodeHelper.CreateBoxByNum(stunned ? 1 : 0);
         }
     }
 }

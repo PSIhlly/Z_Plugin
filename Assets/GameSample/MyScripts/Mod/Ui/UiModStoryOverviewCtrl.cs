@@ -36,6 +36,7 @@ namespace Ui.ModStory.ModStoryOverview
             {
                 GameManager.instance.curStory.name = s;
                 Refresh();
+                parent?.RefreshStoryName();
             };
             view.ipt_introduction.onFinishInput += (s) =>
             {
@@ -72,7 +73,11 @@ namespace Ui.ModStory.ModStoryOverview
             catch (Exception ex)
             {
                 Debug.Log(ex);
-                TexAssetForm.DataById[GlobalDefaultHelper.ExternDefaultTexId].GetSprite();
+                if (TexAssetForm.DataById.TryGetValue(GlobalDefaultHelper.ExternDefaultTexId, out var fallbackTex)
+                    || TexAssetForm.DataById.TryGetValue(GlobalDefaultHelper.DefaultTexId, out fallbackTex))
+                {
+                    view.img_image.BindTexData(fallbackTex);
+                }
             }
             view.ipt_introduction.Set(GameManager.instance.curStory.desc);
             view.ipt_name.Set(GameManager.instance.curStory.name);

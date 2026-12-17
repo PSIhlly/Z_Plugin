@@ -14,18 +14,10 @@ using Z_Map.Form;
 
 public partial class ModCmd
 {
-    private static bool IsSceneCommand(string command)
+    private static SceneForm.Data RequireScene()
     {
-        if (string.IsNullOrWhiteSpace(command))
-            return false;
-
-        int index = 0;
-        SkipWhiteSpace(command, ref index);
-        int commandStart = index;
-        while (index < command.Length && !char.IsWhiteSpace(command[index]))
-            index++;
-        string commandName = command.Substring(commandStart, index - commandStart);
-        return IsSceneCommandName(commandName);
+        return ModManager.instance.editingScene
+            ?? throw new InvalidOperationException("Open a ModScene first. Only the current scene can be edited.");
     }
 
     private static bool IsSceneCommandName(string commandName)
@@ -58,16 +50,11 @@ public partial class ModCmd
         if (!isSceneCommand)
             return false;
 
+        RequireScene();
         if (!TryReadSceneArguments(command, ref index, out List<string> arguments, out result))
             return false;
 
         ModManager modManager = ModManager.instance;
-        if (modManager.assetCtrl == null || modManager.sceneCtrl == null || MapManager.instance.data == null)
-        {
-            result = "A Mod scene must be active before executing an AddScene command.";
-            return false;
-        }
-
         if (isAddTile)
         {
             if (arguments.Count != 3
@@ -109,6 +96,7 @@ public partial class ModCmd
                 return false;
             }
 
+            GameManager.instance.saveCtrl.EnsureScenePrefab(data);
             if (modManager.assetCtrl.AddItem(data, position, angle) == null)
             {
                 result = $"Failed to add ItemProduct '{name}' at the Mod scene camera target.";
@@ -123,6 +111,7 @@ public partial class ModCmd
                 return false;
             }
 
+            GameManager.instance.saveCtrl.EnsureScenePrefab(data, editorPlacement: true);
             if (modManager.assetCtrl.AddObject(data, position, angle) == null)
             {
                 result = $"Failed to add ObjectProduct '{name}' at the Mod scene camera target.";

@@ -132,6 +132,7 @@ public static class ModSceneHistoryRuntimeRegression
         try
         {
             Initialize();
+            SharedEditorCommands();
             CapacityAndRedoBranch();
             NestedTransactionsAndNoOps();
             ControllerPointerTransactions();
@@ -316,11 +317,11 @@ public static class ModSceneHistoryRuntimeRegression
         ObjectUnitForm.AddData(ownedObject);
         ObjectUnitForm.AddData(new ObjectUnitForm.Data(ForeignObjectUid, true, "foreign object", foreign.name,
             new Vector3(14, 0, 12), Vector3.zero, Vector3.one, UpdateType.ShowOnly, new List<int>(), "", false, 0));
-        ownedObject.unit.paramInfo = new Dictionary<string, GameParamForm.Data>
-            { ["attack"] = new GameParamForm.Data(-1, "attack", default, "0", "10", "100") };
         ownedObject.unit.productInfo = (0, -1);
         ownedObject.unit.evtDic = new Dictionary<string, EventTriggerForm.Data>
             { ["onInteractEvent"] = new EventTriggerForm.Data(-1, "onInteractEvent", new List<int> { 201 }, default) };
+        // Product/event writes invalidate cached parameters. Persist a real override.
+        ownedObject.unit.SetParamOverride("attack", new GameParamForm.Data(-1, "attack", default, "0", "10", "100"));
         var characterData = new CharacterUnitForm.Data(CharacterUid, false, Vector3.zero, 0, 0, 100, false,
             characterProduct.name, character.name, new Vector3(12, 0, 12), Vector3.zero, Vector3.one * 2,
             UpdateType.ShowOnly, new List<int>(), MapUnit.GetProductInfoString(new JObject(), (characterProductUid, -1)),
@@ -334,6 +335,10 @@ public static class ModSceneHistoryRuntimeRegression
         DynamicGlobalSettings.playing = false;
         DynamicGlobalSettings.cameraMode = CameraMode.Overhead;
         map.Begin(mapData, useUnityPhysicsSimulation: false);
+        map.SetPos(Vector3.zero);
+        map.updateCtrl.UpdateInfo(simulateCharacters: false);
+        Check((bool)typeof(MapUpdateController).GetField("hasView", PrivateInstance).GetValue(map.updateCtrl),
+            "the first view refresh cannot be skipped at the zero origin");
         map.SetPos(new Vector3(12, 0, 12));
         // Synchronize save-time caches before any history baseline is taken.
         mapData.GetJsonData();
@@ -665,6 +670,80 @@ public static class ModSceneHistoryRuntimeRegression
         tile.texDic[slot] = value;
     }
 
+    private static void SharedEditorCommands()
+    {
+        RegisterForm(typeof(StoryForm));
+        var mod = CreateManager<ModManager>();
+        mod.assetCtrl = new ModAssetCtrl(mod);
+        var editor = new ModSceneController(mod);
+        mod.sceneCtrl = editor;
+        typeof(ModSceneController).GetField("enable", PrivateInstance).SetValue(editor, true);
+        typeof(ModSceneController).GetField("history", PrivateInstance).SetValue(editor, history);
+        typeof(ModSceneController).GetField("waitForActive", PrivateInstance).SetValue(editor, true);
+        game.curStory = new StoryForm.Data(1, "story", "", "", "test");
+        StoryForm.AddData(game.curStory);
+        string RunCommand(string command, bool expected = true, ModCmdScope scope = ModCmdScope.Story)
+        {
+            var ok = ModCmd.TryExecute(command, scope, out var result);
+            Check(ok == expected, command + ": " + result);
+            return result;
+        }
+        RunCommand("/set Story 1 desc \"updated\"", true, ModCmdScope.Scene);
+        Check(game.curStory.desc == "updated", "scene input edits Story");
+        RunCommand("/list ObjectUnit@" + otherSceneUid, false);
+        RunCommand("/set TileUnit 60000 mapPos \"12|0|12\"", false);
+        RunCommand("/patch ObjectUnit " + ObjectUid + " {\"extra\":\"bad\"}", false);
+        Check(history.undoCount == 0, "rejected edits leave history clean");
+        RunCommand("/patch ObjectUnit@" + sceneUid + " " + ObjectUid + " {\"pos\":\"11|0|12\"}");
+        Check(OwnedObject().unit.belongTile == Tile(11, 12).unit && history.isDirty, "command moved live object");
+        Check(RunCommand("/get ObjectUnit " + ObjectUid + " pos") == "11|0|12", "read before save");
+        Check(history.TryUndo() && !history.isDirty && history.TryRedo() && history.TryUndo(), "single undoable edit");
+        CheckRegisteredEntities();
+        RunCommand("/set TileUnit 60000 mapPos \"9|0|10\"");
+        Check(Tile(9, 10).uid == 60000 && Tile(9, 10).pos.x == 9 && !map.data.maps.ContainsKey((10,0,10)),
+            "tile moved with live map indexes");
+        Check(history.TryUndo() && Tile(10, 10).uid == 60000, "tile index restored");
+        RunCommand("AddSceneTile 5 5 0");
+        Check(Tile(5, 5).pos == new Vector3(5, 0, 5), "world-space AddSceneTile");
+        Check(history.TryUndo(), "legacy AddScene from Story");
+        RunCommand("AddSceneTile 0 0 0");
+        Check(Tile(0, 0).pos == Vector3.zero && history.TryUndo(), "origin is a valid placement");
+        RunCommand("AddSceneTile -3 -5 -1");
+        var lower = map.utilCtrl.GetTile(-3, 0, -5);
+        Check(lower != null && lower.data.pos == new Vector3(-3, -1, -5)
+            && RunCommand("/get TileUnit " + lower.data.uid + " pos") == "-3|-1|-5",
+            "negative floor lookup and Form agree with x/y/height input");
+        Check(history.TryUndo() && map.utilCtrl.GetTile(-3, 0, -5) == null, "negative placement undo");
+        Check(map.utilCtrl.InLimit((-500, 500, -500)) && map.utilCtrl.InLimit(new Vector3Int(500, -500, 500))
+            && !map.utilCtrl.InLimit((-501, 0, 0)) && !map.utilCtrl.InLimit((0, 501, 0))
+            && !map.utilCtrl.InLimit((0, 0, -501)), "symmetric cell limits");
+        game.saveCtrl = new GameSaveController(game);
+        game.utilCtrl = new GameUtilController(game);
+        CreateManager<CameraInstance>().tarTrs.position = new Vector3(11, 0, 11);
+        var product = new ObjectProductForm.Data(-1, "late object", 0, 0, 0, StaticModel(0), false,
+            new Dictionary<string, EventTriggerForm.Data>(), new Dictionary<string, MapObjectParamForm.Data>(),
+            0, FaceType.Fixed, new Dictionary<AnimDirecton, List<int>>(), false, false, true);
+        ObjectProductForm.AddData(product);
+        string objectPrefab = GlobalDefaultHelper.GetRuntimeMapObjectPrefabName(product.uid);
+        Check(pool.GetPrefab(objectPrefab) == null, "late template has no prebuilt pool");
+        RunCommand("AddSceneObject \"late object\"");
+        Check(pool.GetPrefab(objectPrefab) != null && history.TryUndo(), "late object placement and undo");
+        var lateItem = ItemProductForm.GetDataByJo(new JObject());
+        lateItem.uid = -1;
+        lateItem.name = "late item";
+        lateItem.model = StaticModel(0);
+        lateItem.paramDic = new Dictionary<string, ItemParamForm.Data>();
+        ItemProductForm.AddData(lateItem);
+        RunCommand("AddSceneItem \"late item\"", true, ModCmdScope.Scene);
+        Check(pool.GetPrefab(GlobalDefaultHelper.GetRuntimeMapItemPrefabName(lateItem.uid)) != null && history.TryUndo(),
+            "late item placement and undo");
+        history.Clear();
+        typeof(ModSceneController).GetField("enable", PrivateInstance).SetValue(editor, false);
+        RunCommand("/list TileUnit", false);
+        game.curStory = null;
+        StoryForm.Clear();
+    }
+
     private static void CapacityAndRedoBranch()
     {
         for (int i = 1; i <= 12; i++)
@@ -749,7 +828,7 @@ public static class ModSceneHistoryRuntimeRegression
             Scene().triggeredOnceEvts[99].Add("after");
             staleUnitTrigger.evt.Add(202);
             OwnedObject().unit.evtDic = OwnedObject().unit.evtDic;
-            staleParam.v = "30";
+            OwnedObject().unit.paramInfo["attack"].v = "30";
         }
         Check(history.undoCount == 1, "in-place dictionaries/nested Form/list edits are recorded");
         Check(history.TryUndo(), "nested data undo succeeds");
@@ -1347,7 +1426,7 @@ public static class ModSceneHistoryRuntimeRegression
         ItemProductForm.AddData(product);
         var itemPrefab = Prefab<ItemInstance>(GlobalDefaultHelper.GetRuntimeMapItemPrefabName(product.uid));
         AddBody(itemPrefab, Vector3.up * .1f, Vector3.one * .2f);
-        itemPrefab.transform.GetChild(0).gameObject.AddComponent<MeshRenderer>();
+        itemPrefab.transform.GetChild(0).gameObject.AddComponent<MeshRenderer>().sharedMaterial = new Material(Shader.Find("DisFadeCode"));
         pool.AddPool(itemPrefab);
         var characterPrefab = Prefab<CharacterInstance>(GlobalDefaultHelper.GetRuntimePrefabName("character"));
         var collider = characterPrefab.AddComponent<SphereCollider>();
@@ -1480,7 +1559,7 @@ public static class ModSceneHistoryRuntimeRegression
         MapObjectForm.AddData(objectRow);
         var prefab = Prefab<ObjectInstance>(GlobalDefaultHelper.GetRuntimeMapObjectPrefabName(product.uid));
         AddBody(prefab, Vector3.up * .5f, Vector3.one);
-        prefab.transform.GetChild(0).gameObject.AddComponent<MeshRenderer>();
+        prefab.transform.GetChild(0).gameObject.AddComponent<MeshRenderer>().sharedMaterial = new Material(Shader.Find("DisFadeCode"));
         pool.AddPool(prefab);
         Vector3Int previousViewSize = map.data.mainData.viewSize;
         // Include both candidate owner layers in the fixture's visible range;
@@ -1534,7 +1613,7 @@ public static class ModSceneHistoryRuntimeRegression
                 Check(restored.pos == position && restored.unit.belongTile == expectedOwner,
                     "entity rebind keeps the same requested height and lower owner");
                 var editor = new UiModSceneUnitModel { data = restored };
-                editor.posY = GameManager.MapPosToPlayerPos(8.25f).ToString();
+                editor.posY = 8.25f.ToString();
                 Check(restored.pos.y == 8.25f && restored.unit.belongTile == upper.unit,
                     "Object coordinate editor also allows height above its owner and the highest Tile");
                 Check(history.TryUndo() && ObjectUnitForm.DataByUid[uid].pos == position
@@ -1584,7 +1663,7 @@ public static class ModSceneHistoryRuntimeRegression
                         && ((MapUnit)UnitForm.DataByUid[uid].unit).belongTile == expectedOwner,
                         brush.name + " redo reconstructs requested position and lower owner");
                     var editor = new UiModSceneUnitModel { data = UnitForm.DataByUid[uid] };
-                    editor.posY = GameManager.MapPosToPlayerPos(8.25f).ToString();
+                    editor.posY = 8.25f.ToString();
                     Check(UnitForm.DataByUid[uid].pos.y == 8.25f
                         && ((MapUnit)UnitForm.DataByUid[uid].unit).belongTile == upper.unit,
                         brush.name + " coordinate editor also removes its owner-relative upper height cap");
@@ -1656,8 +1735,8 @@ public static class ModSceneHistoryRuntimeRegression
 
             map.data.mainData.mapUnitSize = new Vector3(2, 1.5f, 3);
             tool.posY = "2.5";
-            Check(controller.posY == 3.75f && tool.posY == "2.5",
-                "unbounded Object height input still converts logical layers to world height");
+            Check(controller.posY == 2.5f && tool.posY == "2.5",
+                "ModTool height is a world offset independent of the logical layer size");
             Check(map.utilCtrl.GetPlacementTile(new Vector3(20, 1.5f, 30)) == Tile(10, 10).unit
                 && map.utilCtrl.GetPlacementTile(new Vector3(20, 4.875f, 30)) == upper.unit,
                 "nearest-lower Object ownership uses the existing map cell coordinate conversion");
@@ -1698,9 +1777,9 @@ public static class ModSceneHistoryRuntimeRegression
             new Dictionary<string, EventTriggerForm.Data>(), new Dictionary<string, MapObjectParamForm.Data>(),
             0, FaceType.Fixed, new Dictionary<AnimDirecton, List<int>> { [AnimDirecton.Fixed] = new List<int> { disconnectedId } }, true, false, true);
         ObjectProductForm.AddData(product);
-        var prefab = Prefab<ObjectInstance>("history-Wang-object");
+        var prefab = Prefab<ObjectInstance>(GlobalDefaultHelper.GetRuntimeMapObjectPrefabName(product.uid));
         AddBody(prefab, Vector3.up * .5f, Vector3.one);
-        prefab.transform.GetChild(0).gameObject.AddComponent<MeshRenderer>();
+        prefab.transform.GetChild(0).gameObject.AddComponent<MeshRenderer>().sharedMaterial = new Material(Shader.Find("DisFadeCode"));
         pool.AddPool(prefab);
         var register = typeof(GameMapController).GetMethod("RegisterObjectWangTileAnimationTexture", PrivateStatic);
         register.Invoke(null, new object[] { product.uid, AnimDirecton.Fixed, 0, disconnectedId });
@@ -1725,7 +1804,7 @@ public static class ModSceneHistoryRuntimeRegression
         typeof(ModSceneController).GetField("waitForActive", PrivateInstance)
             .SetValue(ModManager.instance.sceneCtrl, true);
         var model = new UiModSceneUnitModel { data = moving };
-        model.posX = GameManager.MapPosToPlayerPos(13).ToString();
+        model.posX = "13";
         Check(ShownTexture(leftUnit.ins) == disconnected && history.lastCapturedRowCount == 2,
             "ordinary Object movement refreshes its old Wang neighbour and captures only the moved row");
         Check(history.TryUndo() && ShownTexture(leftUnit.ins) == connected

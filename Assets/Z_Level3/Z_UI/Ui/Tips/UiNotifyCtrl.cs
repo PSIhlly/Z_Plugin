@@ -41,6 +41,10 @@ namespace Ui.Notify
         UiContainer<UiMultipleChooseCtrl> multipleChooseCon;
         UiContainer<UiPopupCtrl> popupCon;
         UiContainer<UiInputAreaCtrl> inputAreaCon;
+        private int lastChooseAnimId = -1;
+        private int lastMultiChooseAnimId = -1;
+        private int lastPopupAnimId = -1;
+        private int lastInputAreaAnimId = -1;
         public override void OnCreate()
         {
             tipCon = new UiContainer<UiTipCtrl>(this, view.sub_Tip.gameObject);
@@ -124,15 +128,23 @@ namespace Ui.Notify
             commentCon.Refresh();
             //choose
             chooseCon.Clear();
+            int curChooseId = -1;
             if (model.chooseInfos.Count > 0)
             {
                 var cur = model.chooseInfos[model.chooseInfos.Count - 1];
+                curChooseId = cur.id;
                 chooseCon.Add(new UiChooseParam()
                 {
                     info = cur
                 });
             }
             chooseCon.Refresh();
+            if (curChooseId != lastChooseAnimId)
+            {
+                lastChooseAnimId = curChooseId;
+                if (curChooseId >= 0 && chooseCon.FirstUi != null)
+                    UiTransitionRunner.GetOrAdd(chooseCon.FirstUi.gameObject).PlayOpen(UiTransitionStyle.PopScale);
+            }
             //quickchoose
             quickChooseCon.Clear();
             if (model.quickChooseInfos.Count > 0)
@@ -147,22 +159,32 @@ namespace Ui.Notify
 
             //multipleChoose
             multipleChooseCon.Clear();
+            int curMultiChooseId = -1;
             if (model.multipleChooseInfos.Count > 0)
             {
                 var cur = model.multipleChooseInfos[model.multipleChooseInfos.Count - 1];
+                curMultiChooseId = cur.id;
                 multipleChooseCon.Add(new UiMultipleChooseParam()
                 {
                     info = cur
                 });
             }
             multipleChooseCon.Refresh();
+            if (curMultiChooseId != lastMultiChooseAnimId)
+            {
+                lastMultiChooseAnimId = curMultiChooseId;
+                if (curMultiChooseId >= 0 && multipleChooseCon.FirstUi != null)
+                    UiTransitionRunner.GetOrAdd(multipleChooseCon.FirstUi.gameObject).PlayOpen(UiTransitionStyle.PopScale);
+            }
 
             //popup:
             popupCon.Clear();
             view.go_block.SetActive(false);
+            int curPopupId = -1;
             if (model.popupInfos.Count > 0)
             {
                 var cur = model.popupInfos[model.popupInfos.Count - 1];
+                curPopupId = cur.id;
                 popupCon.Add(new UiPopupParam()
                 {
                     info = cur
@@ -171,13 +193,20 @@ namespace Ui.Notify
 
             }
             popupCon.Refresh();
+            if (curPopupId != lastPopupAnimId)
+            {
+                lastPopupAnimId = curPopupId;
+                if (curPopupId >= 0 && popupCon.FirstUi != null)
+                    UiTransitionRunner.GetOrAdd(popupCon.FirstUi.gameObject).PlayOpen(UiTransitionStyle.PopScale);
+            }
 
             //InputArea:
             inputAreaCon.Clear();
-            view.go_block.SetActive(false);
+            int curInputAreaId = -1;
             if (model.inputAreaInfos.Count > 0)
             {
                 var cur = model.inputAreaInfos[model.inputAreaInfos.Count - 1];
+                curInputAreaId = cur.id;
                 inputAreaCon.Add(new UiInputAreaParam()
                 {
                     info = cur
@@ -186,6 +215,12 @@ namespace Ui.Notify
 
             }
             inputAreaCon.Refresh();
+            if (curInputAreaId != lastInputAreaAnimId)
+            {
+                lastInputAreaAnimId = curInputAreaId;
+                if (curInputAreaId >= 0 && inputAreaCon.FirstUi != null)
+                    UiTransitionRunner.GetOrAdd(inputAreaCon.FirstUi.gameObject).PlayOpen(UiTransitionStyle.PopScale);
+            }
         }
 
         public void Add(TipInfo info)

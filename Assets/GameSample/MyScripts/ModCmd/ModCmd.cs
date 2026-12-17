@@ -39,31 +39,46 @@ public partial class ModCmd : MonoBehaviour
 
     public bool TryExecute(string command, out string result)
     {
-        return TryExecuteInternal(command, null, out result);
+        return TryExecute(command, ModCmdScope.Story, out result);
     }
 
     public static bool TryExecute(string command, ModCmdScope scope, out string result)
     {
-        return TryExecuteInternal(command, scope, out result);
+        // Scope identifies the input panel, not which data is loaded.
+        bool ok = Run(command, out var output, out _);
+        result = Display(output);
+        return ok;
     }
 
-    private static bool TryExecuteInternal(string command, ModCmdScope? scope, out string result)
+    // The socket and input panel share this boundary. A successful read must not
+    // re-open pages, reset draft fields or trigger a save.
+    internal static bool Run(string command, out JToken output, out bool changed)
+    {
+        changed = false;
+        command = command?.Trim() ?? "";
+        if (command.StartsWith("/", StringComparison.Ordinal))
+        {
+            try
+            {
+                output = StoryRequest(command, out changed);
+                return true;
+            }
+            catch (Exception e)
+            {
+                output = e.GetBaseException().Message;
+                return false;
+            }
+        }
+        bool ok = TryExecuteInternal(command, out var result);
+        output = result;
+        changed = ok;
+        return ok;
+    }
+
+    private static bool TryExecuteInternal(string command, out string result)
     {
         try
         {
-            bool sceneCommand = IsSceneCommand(command);
-            if (scope == ModCmdScope.Story && sceneCommand)
-            {
-                result = "Scene commands can only be executed from ModScene.";
-                return false;
-            }
-
-            if (scope == ModCmdScope.Scene && !sceneCommand && !string.IsNullOrWhiteSpace(command))
-            {
-                result = "Story data commands can only be executed from ModStory. ModScene only accepts AddSceneTile, AddSceneItem, AddSceneObject, and AddSceneCharacter.";
-                return false;
-            }
-
             if (TryExecuteSceneCommand(command, out bool isSceneCommand, out result))
                 return true;
             if (isSceneCommand)

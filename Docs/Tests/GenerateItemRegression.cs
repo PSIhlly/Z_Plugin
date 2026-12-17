@@ -41,7 +41,7 @@ public static class GenerateItemRegression
     private static int checks;
     private static readonly Vector3 cellSize = new Vector3(2, 3, 4);
     private static readonly Vector3 authorPosition = new Vector3(2.25f, .5f, .75f);
-    private static Vector3 WorldPosition => authorPosition + Vector3.one * 500f;
+    private static Vector3 WorldPosition => authorPosition;
 
     public static void Run()
     {
@@ -572,7 +572,7 @@ public static class GenerateItemRegression
         Check(scene.maps.Count == 0 && UnitForm.DataByUid.Count == 0 && ProductForm.DataByUid.Count == products,
             "Reading conditional terrain, objects and characters creates neither live Units nor Products");
         Execute(new SetGlobalVarCmd(), Text(gate.name), Number(2));
-        Check(scene.maps[(500, 500, 500)].uid == tile.uid && ObjectUnitForm.DataByUid[obj.uid].unit.product.protoUid == objProto.uid
+        Check(scene.maps[(0, 0, 0)].uid == tile.uid && ObjectUnitForm.DataByUid[obj.uid].unit.product.protoUid == objProto.uid
             && CharacterProductForm.DataByUid[CharacterUnitForm.DataByUid[character.uid].unit.productInfo.Item1].protoUid == charProto.uid,
             "The same variable admits the original terrain and places both units with their own concrete Products");
         Check(CharacterUnitForm.DataByUid[character.uid].unit.belongTile.data.uid == tile.uid

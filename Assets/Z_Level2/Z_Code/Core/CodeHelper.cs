@@ -171,6 +171,13 @@ namespace Z_Code
 
     public static class CodeHelper
     {
+        private static readonly string[] indexKeys = new string[256];
+        public static string GetIndexKey(int index)
+        {
+            if ((uint)index >= indexKeys.Length) return index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return indexKeys[index] ??= index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
         public static BoxDataForm.Data CreateBox()
         {
             return new BoxDataForm.Data(-1, null, null, 0, new Dictionary<string, BoxDataForm.Data>());

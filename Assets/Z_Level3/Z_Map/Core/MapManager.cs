@@ -113,6 +113,9 @@ public class MapManager : Z_MonoManager<MapManager>
 {
 
     public Vector3 sizeLimit = new Vector3(1000, 1000, 1000);
+    // The serialized size is the full span in cells. Both limits are inclusive.
+    public Vector3 cellExtents => sizeLimit * 0.5f;
+    public Vector3 worldExtents => Vector3.Scale(cellExtents, data.mainData.mapUnitSize);
     public MapInfo data;
     public GameObject mainGo;
     public MapEdgeTransition edgeTransition;

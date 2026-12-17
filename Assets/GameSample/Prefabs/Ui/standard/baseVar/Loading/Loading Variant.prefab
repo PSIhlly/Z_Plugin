@@ -34,11 +34,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 608252620854659064, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 0.099975586
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 608252620854659064, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 0.30004883
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 608252620854659064, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: m_LocalPosition.x
@@ -70,11 +70,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 608252620854659064, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -0.16821289
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 608252620854659064, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0.16796875
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 608252620854659064, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -102,11 +102,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6939673428930027626, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 1420.9076
+      value: 1420
       objectReference: {fileID: 0}
     - target: {fileID: 6939673428930027626, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 176.7828
+      value: 96
       objectReference: {fileID: 0}
     - target: {fileID: 6939673428930027626, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -114,7 +114,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6939673428930027626, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0.00002861
+      value: -260
       objectReference: {fileID: 0}
     - target: {fileID: 8857016060710973673, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: preloadConfig

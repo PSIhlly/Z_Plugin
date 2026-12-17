@@ -30,10 +30,8 @@ namespace Z_Code
         {
             var components0 = prm[0].GetOrCreateDictionary();
             var components1 = prm[1].GetOrCreateDictionary();
-            var inputFrom = new Vector3(components0["x"].num, components0["height"].num, components0["y"].num);
-            var inputTo = new Vector3(components1["x"].num, components1["height"].num, components1["y"].num);
-            var from = GameManager.PlayerPosToMapPos(inputFrom);
-            var to = GameManager.PlayerPosToMapPos(inputTo);
+            var from = new Vector3(components0["x"].num, components0["height"].num, components0["y"].num);
+            var to = new Vector3(components1["x"].num, components1["height"].num, components1["y"].num);
             var radius = prm[2].num;
             bool blocked = MapManager.instance.utilCtrl.HasBlockingCast(from, to, radius);
             asyncTask.res = new[] { CodeHelper.CreateBoxByNum(blocked ? 0 : 1) };

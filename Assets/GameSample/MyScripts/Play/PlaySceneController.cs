@@ -138,8 +138,8 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
         downPos = Vector2.zero;
 
         this._fileName = Main2StoryManager.GetSceneFileNameById(id);
-        CameraInstance.instance.Register(Vector3.zero, Z_Math.Graph.ElementwiseMultiply(MapManager.instance.sizeLimit, MapManager.instance.data.mainData.mapUnitSize), PlayCameraOrthographicSizeMin, PlayCameraOrthographicSizeMax, PlayCameraOrthographicSize);
-        //CameraInstance.instance.tarTrs.position = Z_Math.Graph.ElementwiseMultiply(new Vector3(500, 500, 500), MapManager.instance.data.mainData.mapUnitSize);
+        var bounds = MapManager.instance.worldExtents;
+        CameraInstance.instance.Register(-bounds, bounds, PlayCameraOrthographicSizeMin, PlayCameraOrthographicSizeMax, PlayCameraOrthographicSize);
         switch (DynamicGlobalSettings.cameraMode)
         {
             case CameraMode.Overhead:
@@ -172,6 +172,7 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
         cachedCharacterLookupVersion = -1;
         characterUnitGroups.Clear();
         UiManager.instance.ShowUi<UiPlaySceneMainCtrl>();
+        UiManager.instance.PlaySceneCurtainReveal();
 
 
         //character Reflect
@@ -325,6 +326,7 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
         cachedCharacterLookupVersion = -1;
         UiManager.instance.CloseAll();
         GameManager.instance.RegisterInputDefault();
+        UiManager.instance.PlaySceneCurtainReveal(0.24f);
         //UiManager.instance.ShowUi<UiModStoryCtrl>();
 
     }

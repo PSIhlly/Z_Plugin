@@ -49,16 +49,9 @@ namespace Z_Map
            );
             maps = new Dictionary<(int, int, int), TileUnitForm.Data>();
             mapXZ2Y = new Dictionary<(int, int), SortedSet<int>>();
-            for (int i = 495; i < 505; i++)
-            {
-                for (int j = 500; j < 501; j++)
-                {
-                    for (int k = 495; k < 505; k++)
-                    {
-                        AddTile(new Vector3Int(i, j, k));
-                    }
-                }
-            }
+            for (int x = -5; x < 5; x++)
+                for (int z = -5; z < 5; z++)
+                    AddTile(new Vector3Int(x, 0, z));
 
         }
         public void Init(string formData)

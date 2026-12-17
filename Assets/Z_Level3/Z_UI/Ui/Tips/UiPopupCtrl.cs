@@ -50,6 +50,12 @@ namespace Ui.Notify
             Refresh();
 
         }
+
+        public override void OnUpdate()
+        {
+            if (model.info != null && model.info.canClose && Input.GetKeyDown(KeyCode.Escape))
+                Close();
+        }
         public void Refresh()
         {
             con.Clear();
@@ -60,13 +66,15 @@ namespace Ui.Notify
             view.txt_title.text = model.info.title;
             if(model.info.selectionWords!=null)
             {
-                for (int i = 0; i < model.info.selectionWords.Count; i++)
+                int count = model.info.selectionWords.Count;
+                for (int i = 0; i < count; i++)
                 {
                     con.Add(new UiSelectionParam()
                     {
                         name = model.info.selectionWords[i],
                         func = model.info.funcs[i],
-                        id = i
+                        id = i,
+                        totalCount = count
                     });
                 }
             }
@@ -99,6 +107,7 @@ namespace Ui.Notify
         public Func<bool> func;
         public string name;
         public int id;
+        public int totalCount;
     }
     public partial class UiSelectionModel
     {
@@ -127,6 +136,16 @@ namespace Ui.Notify
                 model.funcs = param.func;
                 view.txt_.text = param.name;
                 model.id = param.id;
+                var graphic = view.btn_.targetGraphic ?? view.btn_.GetComponent<UnityEngine.UI.Graphic>();
+                if (graphic != null)
+                {
+                    if (param.totalCount >= 2)
+                        graphic.color = param.id == 0
+                            ? new Color(1.0f, 0.88f, 0.62f, 1f)
+                            : new Color(0.72f, 0.66f, 0.60f, 1f);
+                    else
+                        graphic.color = Color.white;
+                }
             }
         }
     }

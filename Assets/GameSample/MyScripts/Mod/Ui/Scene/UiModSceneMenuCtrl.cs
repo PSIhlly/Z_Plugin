@@ -14,7 +14,6 @@ namespace Ui.ModSceneMenu
 {
     public partial class UiModSceneMenuModel
     {
-        public float lastSaveTime;
     }
     public partial class UiModSceneMenuCtrl
     {
@@ -34,21 +33,22 @@ namespace Ui.ModSceneMenu
             });
             view.btn_exit.onClick.AddListener(() =>
             {
-                if (Time.time - model.lastSaveTime > 60)
+                ModManager.instance.sceneCtrl.CommitPendingOperation();
+                if (ModManager.instance.sceneCtrl.isDirty)
                 {
-                    NotifyManager.instance.AddPopup(
-                        "", TextManager.instance.GetTxt("savePopupTitle"), true,
-                        new List<string>() { TextManager.instance.GetTxt("yes"), TextManager.instance.GetTxt("no") },
-                        new List<Func<bool>>() {
-                            ()=>{
-                    Save();
-                    Exit();
-                                return true;
-                            },
-                            () =>{
-                    Exit();
-                                return true;
-                            }
+                    UiConfirmHelper.ConfirmUnsavedExit(
+                        () =>
+                        {
+                            if (!active)
+                                return;
+                            Save();
+                            Exit();
+                        },
+                        () =>
+                        {
+                            if (!active)
+                                return;
+                            Exit();
                         });
                 }
                 else
@@ -61,9 +61,9 @@ namespace Ui.ModSceneMenu
         public void Save()
         {
             ModManager.instance.sceneCtrl.CommitPendingOperation();
-            model.lastSaveTime = Time.time;
             MapManager.instance.ClearEnteredScene();
             GameManager.instance.saveCtrl.SaveSceneMap(ModManager.instance.GetSceneCoreFileName());
+            ModManager.instance.sceneCtrl.MarkSaved();
             NotifyManager.instance.AddTip(TextManager.instance.GetTxt("save success"));
         }
         public void Exit()

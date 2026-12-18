@@ -1299,6 +1299,7 @@ public class GameSaveController : Z_Controller<GameManager>
             DynamicGlobalSettings.allowDrop = GameManager.instance.curProgress.allowDrop;
             DynamicGlobalSettings.edgeTransition = GameManager.instance.curProgress.edgeTransition;
             GameManager.ApplyProgressLightIntensity();
+            GameManager.ApplyProgressRenderShadows();
         }
     }
 

@@ -199,6 +199,20 @@ public class GameManager : Z_MonoManager<GameManager>
         cameraInstance.globalLight.intensity = progress.lightIntensity;
     }
 
+    /// <summary>
+    /// 把 ProgressForm 记录的阴影开关应用到 CameraInstance 的 URP 相机 renderShadows。
+    /// </summary>
+    public static void ApplyProgressRenderShadows()
+    {
+        var progress = instance == null ? null : instance.curProgress;
+        if (progress == null)
+            return;
+        var cameraInstance = CameraInstance.instance;
+        if (cameraInstance == null)
+            return;
+        cameraInstance.SetRenderShadows(progress.renderShadows);
+    }
+
 
     public override void Init()
     {

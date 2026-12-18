@@ -211,6 +211,7 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
 
         // 事件 Cmd(SetLightIntensity) 记录过的强度优先于相机视角默认值。
         GameManager.ApplyProgressLightIntensity();
+        GameManager.ApplyProgressRenderShadows();
 
         enable = true;
         foreach (var data in ObjectUnitForm.DataByUid.Values)

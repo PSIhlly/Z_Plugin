@@ -114,6 +114,8 @@ public static readonly int autoUidCnt=100;
                 
         public static Action<Data,List<(string,EventTriggerForm.Data)>,List<(string,EventTriggerForm.Data)>> changeCustombuttonsAction;
                 
+        public static Action<Data,bool,bool> changeRendershadowsAction;
+                
 
 
         public partial class Data
@@ -695,7 +697,25 @@ public static readonly int autoUidCnt=100;
                  
                      }
                     
-            public Data(int uid,float seconds,int sceneId,Vector3 pos,int characterUid,List<int> bag,List<int> team,List<int> teamActive,Dictionary<string,string> uiStyleImageName,CameraMode cameraMode,ClipForm.Data dialogCache,int blockProgramUid,EditorStyle editorStyle,bool enableEquip,bool enableSkill,bool enableFreeChangeActiveTeamer,bool enableFreeChangeSkill,bool enableMinimap,bool enableLargeMap,bool enableMission,int largeMap,int curMissionId,(int,Vector3) targetScene,bool banSceneChange,EventState eventState,bool antiOcclusion,float lightIntensity,bool allowDrop,bool edgeTransition,string customText = default,EventTriggerForm.Data adEvent = default,List<(string,EventTriggerForm.Data)> customButtons = default)
+                    private bool  _renderShadows;
+                    /// <summary>
+                    ///开启阴影：控制CameraInstance的URP相机renderShadows开关(默认关闭)
+                    ///</summary>
+                    public bool  renderShadows{
+                                get{return _renderShadows;}
+ set{
+
+                    if(_DataByUid!=null&&_DatasHashSet.Contains(this))
+                    {
+                       ChangeRendershadows(this,_renderShadows,value); 
+                    }
+        
+                _renderShadows = value;
+                }
+                 
+                     }
+                    
+            public Data(int uid,float seconds,int sceneId,Vector3 pos,int characterUid,List<int> bag,List<int> team,List<int> teamActive,Dictionary<string,string> uiStyleImageName,CameraMode cameraMode,ClipForm.Data dialogCache,int blockProgramUid,EditorStyle editorStyle,bool enableEquip,bool enableSkill,bool enableFreeChangeActiveTeamer,bool enableFreeChangeSkill,bool enableMinimap,bool enableLargeMap,bool enableMission,int largeMap,int curMissionId,(int,Vector3) targetScene,bool banSceneChange,EventState eventState,bool antiOcclusion,float lightIntensity,bool allowDrop,bool edgeTransition,string customText = default,EventTriggerForm.Data adEvent = default,List<(string,EventTriggerForm.Data)> customButtons = default,bool renderShadows = default)
             {
 
              this.uid = uid;
@@ -730,6 +750,7 @@ public static readonly int autoUidCnt=100;
              this.customText = customText;
              this.adEvent = adEvent;
              this.customButtons = customButtons;
+             this.renderShadows = renderShadows;
 
             }
             public void Reset(Data data)
@@ -767,13 +788,14 @@ public static readonly int autoUidCnt=100;
              this.customText = data.customText;
              this.adEvent = data.adEvent;
              this.customButtons = data.customButtons;
+             this.renderShadows = data.renderShadows;
             }
 
                 public Data Copy(bool sameId = true)
                 {
                     using (DataCopyGuard.Enter(this))
                     {
-        var copy = new Data(sameId? uid:uidChain.GetId(),seconds,sceneId,pos,characterUid,bag==null?new List<int>():new List<int>(bag),team==null?new List<int>():new List<int>(team),teamActive==null?new List<int>():new List<int>(teamActive),uiStyleImageName==null?new Dictionary<string,string>():new Dictionary<string,string>(uiStyleImageName),cameraMode,dialogCache?.Copy(),blockProgramUid,editorStyle,enableEquip,enableSkill,enableFreeChangeActiveTeamer,enableFreeChangeSkill,enableMinimap,enableLargeMap,enableMission,largeMap,curMissionId,targetScene,banSceneChange,eventState,antiOcclusion,lightIntensity,allowDrop,edgeTransition,customText,adEvent?.Copy(),customButtons==null?new List<(string,EventTriggerForm.Data)>():CopyCollection0(customButtons));
+        var copy = new Data(sameId? uid:uidChain.GetId(),seconds,sceneId,pos,characterUid,bag==null?new List<int>():new List<int>(bag),team==null?new List<int>():new List<int>(team),teamActive==null?new List<int>():new List<int>(teamActive),uiStyleImageName==null?new Dictionary<string,string>():new Dictionary<string,string>(uiStyleImageName),cameraMode,dialogCache?.Copy(),blockProgramUid,editorStyle,enableEquip,enableSkill,enableFreeChangeActiveTeamer,enableFreeChangeSkill,enableMinimap,enableLargeMap,enableMission,largeMap,curMissionId,targetScene,banSceneChange,eventState,antiOcclusion,lightIntensity,allowDrop,edgeTransition,customText,adEvent?.Copy(),customButtons==null?new List<(string,EventTriggerForm.Data)>():CopyCollection0(customButtons),renderShadows);
                         CopyRuntimeStateTo(copy);
                         return copy;
                     }
@@ -800,7 +822,7 @@ public static readonly int autoUidCnt=100;
             }
         }
 
-                   private static Data _defaultData=new Data(0,0f,0,Vector3.zero,0,null,null,null,new Dictionary<string,string>(){},CameraMode.Overhead,ClipForm.defaultData,0,EditorStyle.Avg,false,false,false,false,false,false,false,0,0,(0,Vector3.zero),false,default,false,-1f,true,true,"",null,null);
+                   private static Data _defaultData=new Data(0,0f,0,Vector3.zero,0,null,null,null,new Dictionary<string,string>(){},CameraMode.Overhead,ClipForm.defaultData,0,EditorStyle.Avg,false,false,false,false,false,false,false,0,0,(0,Vector3.zero),false,default,false,-1f,true,true,"",null,null,false);
                    public static Data defaultData=>_defaultData.Copy();
 
 
@@ -936,7 +958,9 @@ foreach(var k in _DataByUid.Keys){ uidChain.PopId(k); }
 
                 jo.SelectToken("adEvent")==null?defaultData.adEvent:jo.Get<EventTriggerForm.Data>("adEvent"),
 
-                jo.SelectToken("customButtons")==null?defaultData.customButtons:jo.Get<List<(string,EventTriggerForm.Data)>>("customButtons")
+                jo.SelectToken("customButtons")==null?defaultData.customButtons:jo.Get<List<(string,EventTriggerForm.Data)>>("customButtons"),
+
+                jo.SelectToken("renderShadows")==null?defaultData.renderShadows:jo.Get<bool>("renderShadows")
                     );
 
             return data;
@@ -1012,6 +1036,8 @@ foreach(var k in _DataByUid.Keys){ uidChain.PopId(k); }
             jo.Set<EventTriggerForm.Data>("adEvent",data.adEvent);
 
             jo.Set<List<(string,EventTriggerForm.Data)>>("customButtons",data.customButtons);
+
+            jo.Set<bool>("renderShadows",data.renderShadows);
 
             return jo;
         }
@@ -1413,6 +1439,16 @@ foreach(var k in _DataByUid.Keys){ uidChain.PopId(k); }
                 {
 
                 changeCustombuttonsAction?.Invoke(data,oldV,newV);
+                }
+                    
+            }
+            
+            public static void ChangeRendershadows(Data superData,bool oldV,bool newV)
+            {
+                if(superData is Data data)
+                {
+
+                changeRendershadowsAction?.Invoke(data,oldV,newV);
                 }
                     
             }

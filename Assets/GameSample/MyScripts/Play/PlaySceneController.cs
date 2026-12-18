@@ -158,6 +158,7 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
 
         // 事件 Cmd(SetLightIntensity) 记录过的强度优先于相机视角默认值。
         GameManager.ApplyProgressLightIntensity();
+        GameManager.ApplyProgressRenderShadows();
 
         setPlayerMove = Vector3.zero;
         enable = true;

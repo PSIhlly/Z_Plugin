@@ -130,6 +130,12 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
                 Refresh();
             });
 
+            view.btn_renderShadows.onClick.AddListener(() =>
+            {
+                GameManager.instance.curProgress.renderShadows = !GameManager.instance.curProgress.renderShadows;
+                Refresh();
+            });
+
             view.btn_deleteActiveTeamer.onClick.AddListener(() =>
             {
                 var uid = model.selActiveTeamerUid;
@@ -301,6 +307,7 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
             view.sta_antiOcclusion.ChangeState(progress.antiOcclusion ? 1 : 0);
             view.sta_allowDrop.ChangeState(progress.allowDrop ? 1 : 0);
             view.sta_edgeTransition.ChangeState(progress.edgeTransition ? 1 : 0);
+            view.sta_renderShadows.ChangeState(progress.renderShadows ? 1 : 0);
         }
     }
 

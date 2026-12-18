@@ -392,6 +392,18 @@ namespace Form
 
                 {20104,new Data(20104,"settings","Settings","设置")},
 
+                {20105,new Data(20105,"drop confirm","Confirm dropping this item?","确定丢弃该物品吗？")},
+
+                {20106,new Data(20106,"drop confirm format","Confirm dropping \"{0}\" x{1}?","确定丢弃“{0}” × {1} 吗？")},
+
+                {20107,new Data(20107,"unsavedExitConfirm","You have unsaved changes. Save before exiting?","当前有未保存的改动，退出前是否保存？")},
+
+                {20108,new Data(20108,"equippedTag","[Equipped]","[已装备]")},
+
+                {20109,new Data(20109,"searchPlaceholder","Search...","搜索...")},
+
+                {20110,new Data(20110,"renderShadows","Render shadows","开启阴影")},
+
                 };
                 _DatasHashSet=new HashSet<Data>();
                 
@@ -622,6 +634,18 @@ namespace Form
                         {"ad",_DataById[20103]},
     
                         {"settings",_DataById[20104]},
+    
+                        {"drop confirm",_DataById[20105]},
+    
+                        {"drop confirm format",_DataById[20106]},
+    
+                        {"unsavedExitConfirm",_DataById[20107]},
+    
+                        {"equippedTag",_DataById[20108]},
+    
+                        {"searchPlaceholder",_DataById[20109]},
+    
+                        {"renderShadows",_DataById[20110]},
     
                     
                     };

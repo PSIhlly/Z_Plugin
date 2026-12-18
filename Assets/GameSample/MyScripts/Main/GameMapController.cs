@@ -339,6 +339,14 @@ public class GameMapController : Z_Controller<GameManager>, IZ_Listener<TileEven
         {
             DynamicGlobalSettings.edgeTransition = now;
         };
+        ProgressForm.addAction += (data) =>
+        {
+            CameraInstance.instance?.SetRenderShadows(data.renderShadows);
+        };
+        ProgressForm.changeRendershadowsAction += (data, old, now) =>
+        {
+            CameraInstance.instance?.SetRenderShadows(now);
+        };
         MapTextureForm.changePasstypeAction += (_, _, _) =>
         {
             foreach (var tileData in TileUnitForm.DataByUid.Values)

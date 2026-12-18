@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using Z_DesignStyle;
 
 public class CameraInstance : Z_MonoSingleton<CameraInstance>
@@ -69,6 +70,16 @@ public class CameraInstance : Z_MonoSingleton<CameraInstance>
             }
             return _cam;
         }
+    }
+
+    public void SetRenderShadows(bool enable)
+    {
+        var camera = cam;
+        if (camera == null)
+            return;
+        var cameraData = camera.GetUniversalAdditionalCameraData();
+        if (cameraData != null)
+            cameraData.renderShadows = enable;
     }
 
     public Transform camTrs

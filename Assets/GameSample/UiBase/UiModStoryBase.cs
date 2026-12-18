@@ -840,6 +840,8 @@ namespace ModStoryConfig
             public UiButtonCtrl sub_button;
             public GameObject go_item;
             public UiItemCtrl sub_item;
+            public Btn btn_renderShadows;
+            public Sta sta_renderShadows;
         public UiModStoryConfigView(UiHolder uiHolder):base(uiHolder)
         {
 
@@ -885,6 +887,8 @@ namespace ModStoryConfig
             sub_button = (UiButtonCtrl) uiHolder.elementTrsLst[39].GetComponent<UiHolder>().ctrl;
             go_item = uiHolder.elementTrsLst[40].gameObject;
             sub_item = (UiItemCtrl) uiHolder.elementTrsLst[41].GetComponent<UiHolder>().ctrl;
+            btn_renderShadows = uiHolder.elementTrsLst[42].GetComponent<Btn>();
+            sta_renderShadows = uiHolder.elementTrsLst[43].GetComponent<Sta>();
         }
 
     }

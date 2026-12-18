@@ -195,8 +195,8 @@ public static class LoadingProgressRegression
             Check(string.Join(",", PlayStoryFixture.trace) == expected && !task.IsCompleted && UiManager.instance.visible,
                 "new/saved/test Story branches preserve initialization order and retain loading through the map wait");
             Main2StoryManager.sceneGate.SetResult(true); task.GetAwaiter().GetResult();
-            Check(UiManager.instance.visible && GameManager.instance.curProgress.pos == 107,
-                "position is applied before completion and the presentation item retains Loading");
+            Check(UiManager.instance.visible && GameManager.instance.curProgress.pos == GameManager.instance.curProgress.targetScene.Item2,
+                "the world position is applied directly before completion and the presentation item retains Loading");
             manager.Advance("playSceneStart", 6); manager.RemoveLoadItem("playSceneStart");
             Check(!UiManager.instance.visible && UiManager.instance.closes == 1, "Story-to-scene handoff does not flicker closed");
         }
@@ -223,7 +223,6 @@ public class PlayStoryFixture
     public async Task BeginStory(int id, bool boxPlay) { __BEGIN_STORY__ }
 }
 public static class SaveAndLoad { public static bool hasSave; public static bool Exist(string path) { return hasSave; } }
-public static class ObjectProductForm { public static void PreparePlayStory(string path) { PlayStoryFixture.trace.Add("objects"); } }
 public class GameManager
 {
     public static GameManager instance = new GameManager(); public Save saveCtrl = new Save(); public Progress curProgress = new Progress();
@@ -232,6 +231,7 @@ public class GameManager
     public class Save
     {
         public bool fail;
+        public void PrepareObjectProducts(string path) { PlayStoryFixture.trace.Add("objects"); }
         public void LoadCoreStory(int id) { if (fail) throw new IOException("failed Story"); PlayStoryFixture.trace.Add("core"); }
         public void LoadSaveStory(int id) { PlayStoryFixture.trace.Add("load"); }
         public void SaveSaveStory(int id) { PlayStoryFixture.trace.Add("save"); }

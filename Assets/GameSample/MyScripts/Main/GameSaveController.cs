@@ -1584,7 +1584,7 @@ public class GameSaveController : Z_Controller<GameManager>
         rawData = data; 
     }
 
-    public void AddStoryAudio(AudioAssetForm.Data rawData)
+    public StoryAudioAssetForm.Data AddStoryAudio(AudioAssetForm.Data rawData)
     {
         StoryAudioAssetForm.Data data = new StoryAudioAssetForm.Data(rawData);
         if (StoryAudioAssetForm.DataById.ContainsKey(data.id))
@@ -1599,9 +1599,10 @@ public class GameSaveController : Z_Controller<GameManager>
         {
             importAssetName = data.name
         });
+        return data;
     }
 
-    public void AddStoryVideo(VideoAssetForm.Data rawData)
+    public StoryVideoAssetForm.Data AddStoryVideo(VideoAssetForm.Data rawData)
     {
         StoryVideoAssetForm.Data data = new StoryVideoAssetForm.Data(rawData);
         if (StoryVideoAssetForm.DataById.ContainsKey(data.id))
@@ -1616,6 +1617,7 @@ public class GameSaveController : Z_Controller<GameManager>
         {
             importAssetName = data.name
         });
+        return data;
     }
     #endregion
     #endregion

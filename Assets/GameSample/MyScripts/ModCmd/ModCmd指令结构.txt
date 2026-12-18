@@ -12,6 +12,9 @@ ModStory 本机接口（输入 /help 或点击提示，复制当前接入说明�
   /help          接入说明，含当前连接信息，不含写入示例
   /help edit     查询和修改语法参考，不含连接信息
   /help event    事件编写和绑定参考，不含连接信息
+  /help assets   图片、音效和视频导入，含当前导入根目录
+  /help make     物体、道具、角色、特效和技能制作参考
+  /help scene    矩形查询、指定坐标和批量放置参考，不含连接信息
 
 玩家、事件指令、Form 与 Unity 世界共用原点 (0,0,0)，支持负数，不要再加减 500。
 NewVector(x,y,height) 和 AddSceneTile x y height 对应世界位置 x|height|y（Y 是高度）。
@@ -26,7 +29,8 @@ TileUnit.mapPos 是按 mapUnitSize 换算后的格子索引；默认格子大小
 输入框不加 TOKEN，直接输入命令。结果弹窗可复制全文。外部写入前关闭弹窗并结束编辑。
 
 以下为语法参考，不是待执行任务。实际操作需根据用户要求确认目标及真实 id 或 uid：
-  /forms                                  当前模组、sceneUid（未打开为 null）、主表与场景表目录
+  /forms                                  当前模组、sceneUid 和 center（未打开均为 null）、表目录
+  /center                                 只读，获取当前 ModScene 的中心位置和承托地块
   /schema CharacterProduct                字段、类型、只读项、默认数据
   /list CharacterProduct 0 50             按主键升序，偏移量从 0 开始，每页 1~200 条
   /get CharacterProduct 1                 完整保存格式；也可以只取某个路径
@@ -50,7 +54,7 @@ Story 概览、Progress 初始配置、各类 Product 模板与 Param 默认参�
 PassType、MapTexture、MapMask、Effect、Mission、EventProgramData、EventGlobalVariable、
 Scene、三类 Story 素材清单。表名可带 Form。MapMain、TileUnit、ObjectUnit、CharacterUnit、
 ItemUnit 直接访问当前打开的地图，可加 @场景UID 指定预期场景。未打开或 UID 不符时拒绝操作，
-不会读写磁盘上的其他场景。Scene 表为 Story 中的场景配置，可随时查询。素材导入仍用素材窗口。
+不会读写磁盘上的其他场景。Scene 表为 Story 中的场景配置，可随时查询。素材可用素材窗口或下述指令导入。
 指令和表名不区分大小写，字段名区分大小写。嵌套 Form 从所属行读写，不单独注册。
 /patch 递归合并对象，数组整个替换；/set 只替换已有路径。序号从 0 开始。
 List 为 [{"v":1}]，Dictionary 为 [{"k":"key","v":1}]，向量为 "x|y|z"，
@@ -60,6 +64,42 @@ List 为 [{"v":1}]，Dictionary 为 [{"k":"key","v":1}]，向量为 "x|y|z"，
 不自动保存。地图实例修改支持撤销，在 Scene 保存地图。Story 修改需返回 ModStory 手动保存，
 包括在 Scene 中对 Story 表做的修改。保存 Story 与原来一样会清理试玩存档。
 不提供任意文件、系统命令或运行中 Play 存档接口。
+
+素材导入与制作（/help assets、/help make）
+-----------------------------------------
+以下是参考命令，不是任务。先 /forms 确认模组。一次一条命令，检查每次返回的 ok。
+  /find StoryTexAsset "竹丛" 0 50          名称子串，不区分大小写；所有可 /list 的表都可查
+  /import image "素材/自然/植物/竹丛/变体1.png" "竹丛-1"
+  /import image "素材/自然/植物/竹丛/变体2.png" "竹丛-2"
+  /import audio "Sounds/Hit.wav" "Hit"
+  /import video "Movies/Intro.mp4" "Intro"
+  /upload image|audio|video "名称" BASE64 [labId]
+
+/import 类型 "路径" ["名称" [labId]]：编辑器限制在项目 ExtraAssets，发布版限制在
+persistentDataPath/ModImports，实际路径见 /help assets。用 / 分隔，可用根目录内的绝对路径；
+不接受网络路径、链接、上级跳转。名称默认文件名去扩展名，labId 默认 0；标签需用
+/lab StoryTexAsset、StoryAudioAsset 或 StoryVideoAsset 分别建立。PNG 最大 4096×4096、16 MiB；
+MP3/WAV/AAC/FLAC 最大 32 MiB；MP4/MOV/AVI 最大 128 MiB。音视频检查容器特征，不转码，
+实际播放依赖目标平台解码能力。其他位置的小文件可用 /upload（单行 Base64 无前缀，原始字节
+不超过 750000，TCP 整行仍限 1 MiB）。文件内容写入当前草稿，源路径不会成为永久依赖。
+result 返回 form、id、name、labId、hash、marker、bytes、format、created，PNG 还有 width/height。
+同类型同名同标签同哈希复用现有 ID，不覆盖其他行。表中贴图字段填数字 id；事件内使用带引号的
+marker：$i$ID$i$、$a$ID$a$、$v$ID$v$，参见 /commands PlayAudio、ChangeBgm、ShowVideo、ShowImage。
+
+/bind 表名 uid 图片id [槽位]：仅接受本模组非占位 StoryTexAsset。先 /find 查已有模板，确需新增
+才 /new。以下 11–15 为返回的模板 uid，81、82 为图片 id，均须替换；独立变体分别创建模板。
+  /new ObjectProduct Tree
+  /bind ObjectProduct 11 81              图标及默认方向第一帧，保留后续帧和其他方向
+  /bind ItemProduct 12 81                背包图标和场景模型第一帧
+  /bind CharacterProduct 13 81           头像和 anim 的默认方向 UpperPart 第一帧
+  /bind CharacterProduct 13 82 illustration
+  /bind Effect 14 81                     与素材窗口一致，替换第 0 轨全部片段贴图
+  /bind SkillProduct 15 82               只改技能图标
+物体/人物可指定 fixed/up/right/down/left，仅改对应方向。物体/道具/人物可选 icon 或 model
+单改图标或模型。物体 modelSizes 和 modelPositions 按朝向存储，贴地中心偏移 Y=(高-1)/2。
+动画、尺寸、碰撞、角色参数与装备、特效时间和技能槽位用 /schema、/get、/set、/patch 编辑。
+技能 events.invoke 接收 param1 角色、param2 技能；道具 events.onUseEvent 接收 param1 道具。
+用 /help event 编写逻辑。模板不会自动放到地图。/check 不替代实际效果预览和手动保存。
 
 外部编写事件（/help event 中有完整的创建、调用、绑定示例）
 ----------------------------------------------------
@@ -118,24 +158,52 @@ Story 指令用于修改 ModStory 中的故事数据表。固定结构如下：
 
 三、Scene 指令
 
+用户说“中心位置”时，指的是当前 ModScene 编辑视图的相机目标点（顶部位置栏），
+不是世界原点、相机本身、地图范围几何中心、玩家或选中对象。接入时只查 /forms，
+其 center 与 /center 同结构；未打开地图时 center 为 null，直接 /center 会拒绝。
+实际操作前重新 /center 并核对 sceneUid，拖动视图后旧坐标不再代表当前中心。
+  x、y、height  是指令坐标；pos 是可直接用于 Form 的 "x|height|y"，保留小数。
+  angle         新增单位的 Y 轴旋转角（度），不是相机方向。
+  mapUnitSize   每格世界尺寸；mapPos 是中心对应格子索引，cellPos 是该格中心世界坐标。
+  placementTile 同格或同列下方最近的承托地块（uid、mapPos、pos）。没有则为 null，
+                无法放置单位，不要擅自添加地面。存在承托地块也仍需满足重复/重叠等规则。
+例如 (x=11.25, y=11, height=2) 对应 pos="11.25|2|11"。若下方只有高度 0 的地面，
+新增单位仍用实时中心高度 2，不自动吸附到地面。不要把纹理层按钮编号当作高度。
+
 Scene 指令用于在当前 ModScene 中添加场景内容。当前支持：
 
   AddSceneTile x y height
-  AddSceneItem "道具名称"
-  AddSceneObject "对象名称"
-  AddSceneCharacter "角色名称"
+  AddSceneItem "道具名称" [x y height [angle]]
+  AddSceneObject "对象名称" [x y height [angle]]
+  AddSceneCharacter "角色名称" [x y height [angle]]
 
 说明：
-  AddSceneTile      按世界坐标 x y height 选格添加地块。
-  AddSceneItem      在当前摄像机目标位置添加道具实例。
-  AddSceneObject    在当前摄像机目标位置添加对象实例。
-  AddSceneCharacter 在当前摄像机目标位置添加角色实例。
+  AddSceneTile 按世界坐标 x y height 选格添加地块，仅整数。
+  道具、物体和角色直接按世界坐标落位（可带小数），省略位置才使用相机目标点。
+  angle 为 Y 轴角度（度），默认使用编辑器当前朝向。不改变视图。
+  返回 sceneUid、form、uid、name、pos、euler；地块另有 mapPos，其他单位另有 productUid。
+  TCP 成功时从 result.uid 取新实例 UID。不推算 UID，不用 /list 全表做差。
 
 常用示例：
   AddSceneTile 3 5 0
   AddSceneItem "Potion"
   AddSceneObject "Tree"
+  AddSceneObject "Tree" 3.25 -2 0 90
   AddSceneCharacter "Hero"
+
+区域查询与批量放置（仅为语法示例，不执行。用 /forms 查实际 sceneUid 替换 7）：
+  /area 7 -5 -3 5 3
+  /batch 7 [{"type":"object","name":"Tree","x":3.25,"y":-2,"height":0,"angle":90},{"type":"item","name":"Potion","x":1,"y":0,"height":0}]
+
+  /area sceneUid minX minY maxX maxY 查询水平世界坐标闭区间，含所有高度。按锚点筛选，
+  物体视觉范围与区域相交时也返回；含 isObstacle 和 visualMin/visualMax（x|height|y），
+  visualFallback=true 表示用锚点近似盒，不是碰撞或寻路结论。超过 2000 行需缩小区域。
+  /batch sceneUid JSON数组 仅新增 1–100 项，type 为 object、item、character 时，必填 name、
+  x、y、height，angle 可选。tile 只填 type 和三项整数坐标。必须有承托地块；需要新增地块时
+  先取得授权，并将地块排在单位之前。沿用原放置规则，一次撤销整批，不自动保存。
+  成功返回 {sceneUid,count,rows}，result.rows[i] 与输入顺序一致。失败整批回滚，报错下标从 0
+  开始。连接超时需先 /area 核实，不盲目重发。Python 可一次发送，无需手动转义 JSON：
+  cmd('/batch ' + str(sceneUid) + ' ' + json.dumps(layout, ensure_ascii=False))
 
 Scene 指令由当前打开的地图决定，不取决于输入框来源。
 
@@ -168,13 +236,14 @@ Scene 指令由当前打开的地图决定，不取决于输入框来源。
 两个输入框和本机通信都使用同一套指令：Story 表始终可用，地图实例表和 AddScene 系列要求已进入场景编辑。
 两个输入框都以弹窗显示结果，支持复制全文。外部客户端只收 JSON 回复。
 
-执行成功时会返回成功提示；执行失败时会返回原因，例如名称不存在、参数数量错误、JSON 无效或当前没有活动的 ModScene。
+执行成功时会返回数据或成功提示；执行失败时会返回原因，例如名称不存在、参数数量错误、JSON 无效或当前没有活动的 ModScene。
 
 
 六、源码对应关系
 
   ModCmd.cs       统一入口、执行范围判断、通用参数读取。
   ModCmdStory.cs  Story Form 指令解析和数据增删改复制。
+  ModCmdAssets.cs 素材导入、上传、引用和贴图绑定。
   ModCmdScene.cs  Scene 添加指令解析和场景实例创建。
 
 旧格式 SceneAddTile、SceneAddItem、SceneAddObject、SceneAddCharacter 不属于当前命令格式；请使用 AddSceneTile、AddSceneItem、AddSceneObject、AddSceneCharacter。

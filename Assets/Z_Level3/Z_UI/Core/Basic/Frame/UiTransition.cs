@@ -299,17 +299,12 @@ namespace Z_Ui.Base
     }
 
     /// <summary>
-    /// Lightweight JRPG magitech reveal curtain for scene entry/exit transitions.
+    /// Lightweight scene-entry/exit reveal curtain (dark veil fading out).
     /// Zero input-blocking, zero added load delay.
     /// </summary>
     public sealed class UiSceneCurtain : MonoBehaviour
     {
         private CanvasGroup rootGroup;
-        private Image veilImg;
-        private Image glowBandImg;
-        private Image coreLineImg;
-        private RectTransform glowBandRt;
-        private RectTransform coreLineRt;
 
         private bool playing;
         private float elapsed;
@@ -347,35 +342,9 @@ namespace Z_Ui.Base
             veilRt.anchorMax = Vector2.one;
             veilRt.offsetMin = Vector2.zero;
             veilRt.offsetMax = Vector2.zero;
-            veilImg = veilGo.GetComponent<Image>();
+            var veilImg = veilGo.GetComponent<Image>();
             veilImg.color = new Color(0.106f, 0.086f, 0.071f, 0.90f);
             veilImg.raycastTarget = false;
-
-            // Pale-cyan magitech outer shimmer band
-            var glowGo = new GameObject("MagitechGlow", typeof(RectTransform), typeof(Image));
-            glowBandRt = glowGo.GetComponent<RectTransform>();
-            glowBandRt.SetParent(transform, false);
-            glowBandRt.anchorMin = new Vector2(0f, 0.5f);
-            glowBandRt.anchorMax = new Vector2(1f, 0.5f);
-            glowBandRt.pivot = new Vector2(0.5f, 0.5f);
-            glowBandRt.sizeDelta = new Vector2(0f, 22f);
-            glowBandRt.anchoredPosition = Vector2.zero;
-            glowBandImg = glowGo.GetComponent<Image>();
-            glowBandImg.color = new Color(0.42f, 0.89f, 0.98f, 0.34f);
-            glowBandImg.raycastTarget = false;
-
-            // Warm-gold inner core line
-            var coreGo = new GameObject("GoldCoreLine", typeof(RectTransform), typeof(Image));
-            coreLineRt = coreGo.GetComponent<RectTransform>();
-            coreLineRt.SetParent(transform, false);
-            coreLineRt.anchorMin = new Vector2(0f, 0.5f);
-            coreLineRt.anchorMax = new Vector2(1f, 0.5f);
-            coreLineRt.pivot = new Vector2(0.5f, 0.5f);
-            coreLineRt.sizeDelta = new Vector2(0f, 4f);
-            coreLineRt.anchoredPosition = Vector2.zero;
-            coreLineImg = coreGo.GetComponent<Image>();
-            coreLineImg.color = new Color(0.96f, 0.84f, 0.55f, 0.85f);
-            coreLineImg.raycastTarget = false;
         }
 
         public void PlayReveal(float revealDuration = 0.28f)
@@ -410,17 +379,7 @@ namespace Z_Ui.Base
         {
             // Veil fades smoothly from 1 -> 0 with EaseOutCubic
             float inv = 1f - t;
-            float veilFactor = inv * inv * inv;
-            rootGroup.alpha = veilFactor;
-
-            // Magitech horizontal shimmer expands quickly and thins out
-            float streakEase = 1f - inv * inv;
-            float sx = Mathf.Lerp(0.28f, 1.25f, streakEase);
-            float sy = Mathf.Lerp(1.2f, 0.15f, t);
-            if (glowBandRt != null)
-                glowBandRt.localScale = new Vector3(sx, sy, 1f);
-            if (coreLineRt != null)
-                coreLineRt.localScale = new Vector3(sx * 1.08f, Mathf.Lerp(1f, 0.2f, t), 1f);
+            rootGroup.alpha = inv * inv * inv;
         }
     }
 }

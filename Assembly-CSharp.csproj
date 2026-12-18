@@ -186,6 +186,7 @@
     <Compile Include="Assets\GameSample\Forms\ExcelCs\EventProgramDataForm.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Main\Event\Cmd\Character\SetCharacterPositionCmd.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Main\Event\Cmd\Character\GetCurrentCharacterCmd.cs" />
+    <Compile Include="Assets\Z_Level3\Z_UI\Core\Basic\Element\GifPlayer.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Main\Event\Cmd\ItemCmd.cs" />
     <Compile Include="Assets\GameSample\Forms\ExcelCs\EventTriggerForm.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Main\Event\Cmd\Process\PauseCmd.cs" />
@@ -305,6 +306,7 @@
     <Compile Include="Assets\GameSample\MyScripts\Main\Event\Cmd\Ui\SetCustomTextCmd.cs" />
     <Compile Include="Assets\GameSample\Forms\ExcelCs\ImageUiItemForm.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Main\Event\Cmd\Ui\ShowTeamerSelectCmd.cs" />
+    <Compile Include="Assets\GameSample\MyScripts\ModCmd\ModCmdAssets.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Main\Scene\StoryCoordinateMigration.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Mod\Ui\MapObject\UiModStoryMapObjectObjectAppearanceCtrl.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Main\Event\Cmd\Math\EqualCmd.cs" />

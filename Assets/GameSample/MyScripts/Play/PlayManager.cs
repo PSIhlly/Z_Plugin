@@ -45,6 +45,8 @@ public class PlayManager : Z_MonoManager<PlayManager>
     public bool boxPlay;
 
     public bool enable;
+    private const string SceneExitLoadItem = "playSceneExitPending";
+    private double sceneExitLoadingDeadline;
     private const string ScenePresentationLoadItem = "playSceneStart";
     private static readonly string[] ScenePresentationPhases = { "Initialize Play scene", "Initialize Play info", "Build minimap", "Initialize effects", "Dispatch entry events", "First event update" };
     private bool scenePresentationPending;
@@ -136,6 +138,32 @@ public class PlayManager : Z_MonoManager<PlayManager>
         }
     }
 
+    // Leave events still run normally. Only cover the initial wait, since a
+    // later event may need the player to interact with the current scene.
+    internal void ShowSceneExitLoading(int targetSceneId)
+    {
+        var current = GameManager.instance.curScene;
+        if (!enable || current == null || current.uid == targetSceneId || sceneExitLoadingDeadline > 0)
+            return;
+
+        sceneExitLoadingDeadline = UnityEngine.Time.realtimeSinceStartupAsDouble + 2.0;
+        LoadingManager.instance.AddLoadItem(SceneExitLoadItem);
+    }
+
+    internal void HideSceneExitLoading()
+    {
+        if (sceneExitLoadingDeadline == 0) return;
+        sceneExitLoadingDeadline = 0;
+        LoadingManager.instance.RemoveLoadItem(SceneExitLoadItem);
+    }
+
+    private void UpdateSceneExitLoading()
+    {
+        if (sceneExitLoadingDeadline > 0 && (GameManager.instance.curProgress.eventState != EventState.Leave ||
+            UnityEngine.Time.realtimeSinceStartupAsDouble >= sceneExitLoadingDeadline))
+            HideSceneExitLoading();
+    }
+
     private void UpdateScene()
     {
         //lifeEvent
@@ -158,6 +186,7 @@ public class PlayManager : Z_MonoManager<PlayManager>
                 return;
             }
         }
+        UpdateSceneExitLoading();
 
         // Direct Box edits may bypass the parameter command; reject a defeated
         // current player before this frame's map simulation or pending movement.
@@ -244,6 +273,7 @@ public class PlayManager : Z_MonoManager<PlayManager>
 
     public void EndStory()
     {
+        HideSceneExitLoading();
         CompleteScenePresentation();
         _assetCtrl.End();
         GameManager.instance.evtCtrl.Reset();
@@ -285,6 +315,7 @@ public class PlayManager : Z_MonoManager<PlayManager>
     public void EndScene()
     {
         enable = false;
+        HideSceneExitLoading();
         CompleteScenePresentation();
         effectCtrl.End();
         _sceneCtrl.End();

@@ -759,6 +759,8 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
     internal bool IsEditing(int sceneUid) => enable && !DynamicGlobalSettings.playing && mapMgr.enable
         && history != null && history.IsCurrent(sceneUid);
 
+    internal void ApplyCommandPlacements(Action add) => history.ApplyPlacements(add);
+
     internal void ApplyCommandEdit(object target, Newtonsoft.Json.Linq.JObject after)
     {
         PrepareRowReplacement();

@@ -613,6 +613,8 @@ public class Main2StoryManager : Z_MonoManager<Main2StoryManager>
         LoadingManager.instance.AddLoadItem("sceneExit", 1);
         try
         {
+            // Keep the same Loading session when MoveToScene already opened it.
+            PlayManager.instance.HideSceneExitLoading();
             await LoadingManager.instance.RunAsync("sceneTransition", async () =>
             {
                 LoadingManager.instance.RunStep("sceneExit", "Save/unload previous scene", UnloadScenePlay);

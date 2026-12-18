@@ -37,7 +37,7 @@ public partial class ModCmd
             case nameof(EffectForm): assets.CreateEffect(name: name); break;
             case nameof(MissionForm): assets.CreateMission(name: name); break;
             case nameof(SceneForm): assets.CreateScene(name); break;
-            default: throw new FormatException("Use /patch for singletons or import assets from ModStory.");
+            default: throw new FormatException("Use /patch for singletons or /help assets for imports.");
         }
         var created = FindRow() ?? throw new InvalidOperationException("Row not created. Check capacity.");
         return new JObject { [table.key] = (int)table.type.GetProperty(table.key).GetValue(created), ["name"] = name };

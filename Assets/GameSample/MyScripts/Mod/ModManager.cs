@@ -152,7 +152,9 @@ public class ModManager : Z_MonoManager<ModManager>
             catch (Exception error)
             {
                 Debug.LogException(error);
-                return ModStoryCommandServer.Reply(true, "Applied; UI refresh failed. Reopen page and verify with /get.");
+                const string warning = "Applied; UI refresh failed. Reopen page and verify with /get.";
+                if (result is Newtonsoft.Json.Linq.JObject row) row["warning"] = warning;
+                else result = warning;
             }
         }
         return ModStoryCommandServer.Reply(ok, result);

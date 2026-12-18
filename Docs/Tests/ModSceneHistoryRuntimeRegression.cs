@@ -290,6 +290,11 @@ public static class ModSceneHistoryRuntimeRegression
         sphere.center = Vector3.up * .5f;
         sphere.radius = .5f;
         pool.AddPool(character);
+        var characterPrefab = Prefab<CharacterInstance>(GlobalDefaultHelper.GetRuntimePrefabName("character"));
+        var collider = characterPrefab.AddComponent<SphereCollider>();
+        collider.center = Vector3.up * .5f;
+        collider.radius = .4f;
+        pool.AddPool(characterPrefab);
         var item = Prefab<ItemInstance>("history-item");
         AddBody(item, Vector3.up * .1f, Vector3.one * .2f);
         pool.AddPool(item);
@@ -670,6 +675,38 @@ public static class ModSceneHistoryRuntimeRegression
         tile.texDic[slot] = value;
     }
 
+    // Exercise the full layout through a single connection and main-thread pump.
+    private static JObject SendLayout(ModManager mod, string command)
+    {
+        RegisterForm(typeof(ProgressForm));
+        var progress = ProgressForm.defaultData;
+        progress.uid = 1;
+        ProgressForm.AddData(progress);
+        try
+        {
+            typeof(ModManager).GetMethod("StartCommands", PrivateInstance).Invoke(mod, null);
+            var server = typeof(ModCmd).GetProperty("Session", PrivateStatic).GetValue(null);
+            var type = server.GetType();
+            int port = (int)type.GetProperty("Port", PrivateInstance).GetValue(server);
+            string token = (string)type.GetProperty("Token", PrivateInstance).GetValue(server);
+            var pending = type.GetProperty("HasRequest", PrivateInstance);
+            using var client = new System.Net.Sockets.TcpClient("127.0.0.1", port) { ReceiveTimeout = 5000 };
+            var stream = client.GetStream();
+            var bytes = System.Text.Encoding.UTF8.GetBytes(token + " " + command + "\n");
+            stream.Write(bytes, 0, bytes.Length);
+            Check(System.Threading.SpinWait.SpinUntil(() => (bool)pending.GetValue(server), 5000), "layout received");
+            typeof(ModManager).GetMethod("PumpCommands", PrivateInstance).Invoke(mod, null);
+            var reply = JObject.Parse(new System.IO.StreamReader(stream).ReadLine());
+            Check((bool)reply["ok"], "layout TCP result: " + (string)(reply["result"] as JValue));
+            return (JObject)reply["result"];
+        }
+        finally
+        {
+            mod.EndStory();
+            ProgressForm.RemoveData(progress.uid);
+        }
+    }
+
     private static void SharedEditorCommands()
     {
         RegisterForm(typeof(StoryForm));
@@ -719,15 +756,27 @@ public static class ModSceneHistoryRuntimeRegression
             && !map.utilCtrl.InLimit((0, 0, -501)), "symmetric cell limits");
         game.saveCtrl = new GameSaveController(game);
         game.utilCtrl = new GameUtilController(game);
-        CreateManager<CameraInstance>().tarTrs.position = new Vector3(11, 0, 11);
+        var camera = CreateManager<CameraInstance>();
+        camera.tarTrs.position = new Vector3(11.25f, 2, 11);
+        var center = JObject.Parse(RunCommand("/center", true, ModCmdScope.Scene));
+        Check((string)center["mapPos"] == "11|2|11" && (int)center["placementTile"]["uid"] == Tile(11, 11).uid
+            && (string)center["placementTile"]["pos"] == "11|0|11", "center distinguishes elevated position from lower owner");
         var product = new ObjectProductForm.Data(-1, "late object", 0, 0, 0, StaticModel(0), false,
             new Dictionary<string, EventTriggerForm.Data>(), new Dictionary<string, MapObjectParamForm.Data>(),
             0, FaceType.Fixed, new Dictionary<AnimDirecton, List<int>>(), false, false, true);
         ObjectProductForm.AddData(product);
         string objectPrefab = GlobalDefaultHelper.GetRuntimeMapObjectPrefabName(product.uid);
         Check(pool.GetPrefab(objectPrefab) == null, "late template has no prebuilt pool");
-        RunCommand("AddSceneObject \"late object\"");
+        var created = JObject.Parse(RunCommand("AddSceneObject \"late object\""));
+        var placed = ObjectUnitForm.DataByUid.Values.Single(row => row.name == "late object");
+        Check((int)created["uid"] == placed.uid && (int)created["productUid"] == product.uid
+            && (string)created["form"] == "ObjectUnitForm" && (int)created["sceneUid"] == sceneUid,
+            "single placement returns actual UID, template and scene");
+        Check(placed.pos == camera.tarTrs.position && RunCommand("/get ObjectUnit " + placed.uid + " pos") == (string)center["pos"],
+            "live placement uses exact unsnapped center");
         Check(pool.GetPrefab(objectPrefab) != null && history.TryUndo(), "late object placement and undo");
+        camera.tarTrs.position = new Vector3(11, 0, 11);
+        Check((string)JObject.Parse(RunCommand("/center"))["placementTile"]["mapPos"] == "11|0|11", "center on exact layer");
         var lateItem = ItemProductForm.GetDataByJo(new JObject());
         lateItem.uid = -1;
         lateItem.name = "late item";
@@ -737,6 +786,58 @@ public static class ModSceneHistoryRuntimeRegression
         RunCommand("AddSceneItem \"late item\"", true, ModCmdScope.Scene);
         Check(pool.GetPrefab(GlobalDefaultHelper.GetRuntimeMapItemPrefabName(lateItem.uid)) != null && history.TryUndo(),
             "late item placement and undo");
+        var explicitItem = JObject.Parse(RunCommand("AddSceneItem \"late item\" 10.25 13 1 45"));
+        var item = ItemUnitForm.DataByUid[(int)explicitItem["uid"]];
+        Check(item.pos == new Vector3(10.25f, 1, 13) && item.euler.y == 45 && history.TryUndo(),
+            "named item exact coordinates and yaw");
+        RunCommand("AddSceneObject \"late object\" 10 12", false);
+        RunCommand("AddSceneObject \"late object\" NaN 10 0", false);
+        RunCommand("AddSceneObject \"late object\" 501 10 0", false);
+        string batch = "/batch " + sceneUid + " ";
+        string area = "/area " + sceneUid + " ";
+        RunCommand("/area " + otherSceneUid + " 10 10 12 12", false);
+        RunCommand(area + "12 12 11 11", false);
+        RunCommand(batch + "[]", false);
+        RunCommand(batch + "[{\"type\":\"tile\",\"x\":1,\"y\":2,\"height\":0,\"typo\":0}]", false);
+        var layout = new JArray();
+        for (int i = 0; i < 39; i++)
+            layout.Add(new JObject { ["type"] = "object", ["name"] = product.name,
+                ["x"] = 10 + i % 5, ["y"] = 10 + i / 5 % 5, ["height"] = i / 25, ["angle"] = 90 });
+        string json = layout.ToString(Newtonsoft.Json.Formatting.None);
+        RunCommand("/batch " + otherSceneUid + " " + json, false);
+        var original = OwnedObject();
+        int baseline = UnitForm.DataByUid.Count;
+        var response = SendLayout(mod, batch + json);
+        var ids = response["rows"].Select(t => (int)t["uid"]).ToArray();
+        Check((int)response["count"] == 39 && ids.Distinct().Count() == 39
+            && UnitForm.DataByUid.Count == baseline + 39 && history.undoCount == 1, "39 placements in one history step");
+        for (int i = 0; i < ids.Length; i++)
+        {
+            var obj = ObjectUnitForm.DataByUid[ids[i]];
+            Check(obj.pos == new Vector3(10 + i % 5, i / 25, 10 + i / 5 % 5) && obj.euler.y == 90,
+                "placement order and yaw " + i);
+        }
+        var nearby = JObject.Parse(RunCommand(area + "10 10 10 10"))["rows"];
+        Check(nearby.Any(t => (int)t["uid"] == ids[0] && t["visualMin"] != null && t["isObstacle"] != null)
+            && nearby.Any(t => (int)t["uid"] == Tile(10, 10).uid)
+            && !nearby.Any(t => (int)t["uid"] == ids[24]), "rectangle returns only local matches");
+        Check(history.TryUndo() && UnitForm.DataByUid.Count == baseline && !history.isDirty, "single batch undo");
+        string first = "{\"type\":\"tile\",\"x\":-3,\"y\":-5,\"height\":-1}";
+        string second = "{\"type\":\"object\",\"name\":\"late object\",\"x\":-3,\"y\":-5,\"height\":-1}";
+        string pair = first + "," + second;
+        Check(RunCommand(batch + "[" + pair + "," + second + "]", false).Contains("rows[2]")
+            && UnitForm.DataByUid.Count == baseline && map.utilCtrl.GetTile(-3, 0, -5) == null
+            && !history.isDirty && history.redoCount == 1, "failed batch rolls back and preserves redo");
+        Check(history.TryRedo() && ids.All(id => ObjectUnitForm.DataByUid.ContainsKey(id)) && history.TryUndo(),
+            "redo retains all 39 actual UIDs");
+        var mixed = JObject.Parse(RunCommand(batch + "[" + pair + "]"))["rows"];
+        Check((string)mixed[0]["mapPos"] == "-3|-1|-5" && (string)mixed[1]["pos"] == "-3|-1|-5"
+            && history.TryUndo() && ReferenceEquals(original, OwnedObject()) && camera.tarTrs.position == new Vector3(11, 0, 11),
+            "place on newly added tile without changing camera or existing units");
+        var hero = JObject.Parse(RunCommand("AddSceneCharacter \"history character\" 13 12 0 137"));
+        var spawned = CharacterUnitForm.DataByUid[(int)hero["uid"]];
+        Check(spawned.pos == new Vector3(13, 0, 12) && spawned.euler.y == 137
+            && spawned.unit.productInfo.Item1 == characterProductUid && history.TryUndo(), "placed character by name");
         history.Clear();
         typeof(ModSceneController).GetField("enable", PrivateInstance).SetValue(editor, false);
         RunCommand("/list TileUnit", false);
@@ -1428,11 +1529,6 @@ public static class ModSceneHistoryRuntimeRegression
         AddBody(itemPrefab, Vector3.up * .1f, Vector3.one * .2f);
         itemPrefab.transform.GetChild(0).gameObject.AddComponent<MeshRenderer>().sharedMaterial = new Material(Shader.Find("DisFadeCode"));
         pool.AddPool(itemPrefab);
-        var characterPrefab = Prefab<CharacterInstance>(GlobalDefaultHelper.GetRuntimePrefabName("character"));
-        var collider = characterPrefab.AddComponent<SphereCollider>();
-        collider.center = Vector3.up * .5f;
-        collider.radius = .4f;
-        pool.AddPool(characterPrefab);
         map.SetPos(new Vector3(12, 0, 12));
         // EditMode has no Update loop; establish the production visibility
         // rectangle before measuring individual placement operations.

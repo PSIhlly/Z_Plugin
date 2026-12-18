@@ -157,6 +157,29 @@ public sealed class ModSceneHistory
     public bool TryUndo() => Apply(undo, redo, false);
     public bool TryRedo() => Apply(redo, undo, true);
 
+    // Asset helpers nest their own operations. Keep these additions in one undo
+    // entry; a rejected placement must not commit or discard an existing redo.
+    internal void ApplyPlacements(Action add)
+    {
+        if (applying || depth != 0 || !isCurrentScene)
+            throw new InvalidOperationException("Finish the current scene operation first.");
+        using (BeginOperation())
+        {
+            // Catch a row even if prefab initialization fails before TrackAdded.
+            UnitForm.addAction += TrackAdded;
+            try { add(); }
+            catch
+            {
+                var rollback = pending.Select(p => new RowChange { key = p.Key, before = p.Value }).ToList();
+                pending.Clear();
+                if (rollback.Count != 0)
+                    ModSceneHistoryRestore.Apply(map, rollback, false);
+                throw;
+            }
+            finally { UnitForm.addAction -= TrackAdded; }
+        }
+    }
+
     // Use the same row replacement path as undo/redo: assigning a Unit's
     // properties alone would leave the old instance, tile links and caches.
     internal void ApplyEdit(object target, JObject after)

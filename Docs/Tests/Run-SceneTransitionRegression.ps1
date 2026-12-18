@@ -13,6 +13,14 @@ function Get-BracedBody([string]$text, [string]$anchor) {
     throw "Unclosed source body: $anchor"
 }
 $main = Get-Content -LiteralPath (Join-Path $ProjectRoot 'Assets/GameSample/MyScripts/Main2Scene/Main2StoryManager.cs') -Raw
+$manager = Get-Content -LiteralPath (Join-Path $ProjectRoot 'Assets/GameSample/MyScripts/Play/PlayManager.cs') -Raw
+$move = Get-Content -LiteralPath (Join-Path $ProjectRoot 'Assets/GameSample/MyScripts/Main/Event/Cmd/Process/MoveToSceneCmd.cs') -Raw
+if (!(Get-BracedBody $move 'protected override bool ExecuteInternal(').Contains('ShowSceneExitLoading(scene.uid)') -or
+    !(Get-BracedBody $manager 'private void UpdateScene()').Contains('UpdateSceneExitLoading();') -or
+    !(Get-BracedBody $manager 'public void EndStory()').Contains('HideSceneExitLoading();') -or
+    !(Get-BracedBody $manager 'public void EndScene()').Contains('HideSceneExitLoading();')) {
+    throw 'MoveToScene must own an early Loading item through the wait for Leave events.'
+}
 $play = Get-Content -LiteralPath (Join-Path $ProjectRoot 'Assets/GameSample/MyScripts/Play/PlaySceneController.cs') -Raw
 if ((Get-BracedBody $play 'public void End()').Contains('SaveSceneMap(')) {
     throw 'PlaySceneController.End must not duplicate the save owned by UnloadScenePlay.'
@@ -61,6 +69,8 @@ public static class Regression
     {
         Trace.Clear(); FailSave = FailLoad = false; LoadGate = null;
         LoadingManager.instance.Init(); PlayManager.instance.enable = true;
+        UnityEngine.Time.realtimeSinceStartupAsDouble = 10;
+        GameManager.instance.curProgress.eventState = EventState.Leave;
         GameManager.instance.curScene = new Scene { uid = 1 }; UiManager.instance.Visible = false;
     }
     private static void Render() { TimeManager.instance.EndFrame(); TimeManager.instance.NextUpdate(); }
@@ -102,13 +112,56 @@ public static class Regression
         Reset(); task = manager.Change(8); Render(); task.GetAwaiter().GetResult();
         Check(Trace.Contains("begin:8"), "failure releases the transition guard for another request");
         PlayManager.instance.Present();
+
+        Reset();
+        var play = PlayManager.instance;
+        play.ShowSceneExitLoading(1);
+        Check(!UiManager.instance.Visible, "same scene does not open a loading screen");
+        play.ShowSceneExitLoading(2);
+        int session = LoadingManager.instance.sessionId;
+        Check(UiManager.instance.Visible && play.enable && !LoadingManager.instance.hasProgress,
+            "MoveToScene shows Loading without blocking events or inventing work");
+        UnityEngine.Time.realtimeSinceStartupAsDouble = 10.2;
+        task = manager.Change(2);
+        Check(!Trace.Contains("close") && LoadingManager.instance.sessionId == session,
+            "formal transition takes over without hiding or restarting Loading");
+        Render(); task.GetAwaiter().GetResult(); play.Present();
+        Check(!UiManager.instance.Visible, "quick switch does not wait for the two-second timeout");
+
+        Reset(); play.ShowSceneExitLoading(3);
+        UnityEngine.Time.realtimeSinceStartupAsDouble = 11.99;
+        play.ShowSceneExitLoading(3); play.Tick();
+        Check(UiManager.instance.Visible, "early Loading covers the initial wait");
+        UnityEngine.Time.realtimeSinceStartupAsDouble = 12;
+        play.Tick();
+        Check(!UiManager.instance.Visible && play.enable && !Trace.Contains("save"),
+            "even duplicate requests cannot indefinitely mask an interactive Leave event");
+        task = manager.Change(3);
+        Check(UiManager.instance.Visible, "formal loading can reopen after a long wait");
+        Render(); task.GetAwaiter().GetResult(); play.Present();
+
+        Reset(); play.ShowSceneExitLoading(4);
+        LoadingManager.instance.AddLoadItem("other");
+        UnityEngine.Time.realtimeSinceStartupAsDouble = 13;
+        play.Tick();
+        Check(UiManager.instance.Visible, "timeout removes only the early item");
+        LoadingManager.instance.RemoveLoadItem("other");
+        Check(!UiManager.instance.Visible, "expired item is no longer retained");
+        play.ShowSceneExitLoading(4);
+        GameManager.instance.curProgress.eventState = EventState.Normal;
+        play.Tick();
+        Check(!UiManager.instance.Visible, "a withdrawn request releases Loading");
         return checks;
     }
 }
 public class Scene { public int uid; }
+namespace UnityEngine { public static class Time { public static double realtimeSinceStartupAsDouble; } }
+public enum EventState { Normal, Leave }
+public class Progress { public EventState eventState; }
 public class GameManager
 {
     public static GameManager instance = new GameManager();
+    public Progress curProgress = new Progress();
     public Scene curScene; public Save saveCtrl = new Save();
     public Map mapCtrl = new Map(); public Character characterCtrl = new Character();
 }
@@ -125,6 +178,11 @@ public class Character { public void Reset() { Regression.Trace.Add("character-r
 public class PlayManager
 {
     public static PlayManager instance = new PlayManager(); public bool enable;
+    private const string SceneExitLoadItem = "playSceneExitPending";
+    private double sceneExitLoadingDeadline;
+    internal void ShowSceneExitLoading(int targetSceneId) { __SHOW_EXIT__ }
+    internal void HideSceneExitLoading() { __HIDE_EXIT__ }
+    public void Tick() { __UPDATE_EXIT__ }
     public string GetStoryCacheFolder() { return "memory"; }
     public string GetSceneCacheFileName() { return "old"; }
     public void EndScene() { Regression.Trace.Add("end"); }
@@ -157,6 +215,9 @@ public class TimeManager
 __LOADING_TYPES__
 '@
 $fixture = $fixture.Replace('__CHANGE__', (Get-BracedBody $main 'private async Task ChangeSceneAsync(')).
+    Replace('__SHOW_EXIT__', (Get-BracedBody $manager 'internal void ShowSceneExitLoading(')).
+    Replace('__HIDE_EXIT__', (Get-BracedBody $manager 'internal void HideSceneExitLoading(')).
+    Replace('__UPDATE_EXIT__', (Get-BracedBody $manager 'private void UpdateSceneExitLoading(')).
     Replace('__LOAD_PLAY__', (Get-BracedBody $main 'internal async Task LoadScenePlayAsync(')).
     Replace('__UNLOAD_PLAY__', (Get-BracedBody $main 'public void UnloadScenePlay()')).
     Replace('__UNLOAD__', (Get-BracedBody $main 'public void UnloadScene()')).

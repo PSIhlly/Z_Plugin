@@ -140,19 +140,49 @@ public partial class ModCmd
         var story = GameManager.instance.curStory;
         if (story == null)
             throw new InvalidOperationException("Open ModStory first.");
+        if (op == "/center")
+        {
+            End();
+            return ReadCenter(RequireScene());
+        }
+        if (op == "/area")
+        {
+            var scene = RequireScene(Arg());
+            float minX = SceneNumber(Arg()), minY = SceneNumber(Arg());
+            float maxX = SceneNumber(Arg()), maxY = SceneNumber(Arg());
+            End();
+            return ReadArea(scene, minX, minY, maxX, maxY);
+        }
+        if (op == "/batch")
+        {
+            var scene = RequireScene(Arg());
+            var result = PlaceBatch(scene, ParseJson(command.Substring(index)));
+            changed = true;
+            return result;
+        }
         if (op == "/forms")
         {
             End();
+            var scene = ModManager.instance.editingScene;
             return new JObject
             {
                 ["storyId"] = story.id, ["name"] = story.name,
-                ["sceneUid"] = ModManager.instance.editingScene?.uid,
+                ["sceneUid"] = scene?.uid,
+                ["center"] = scene == null ? null : ReadCenter(scene),
                 ["forms"] = new JArray(StoryTables.Where(t => t.rows != null && !t.sceneOnly).Select(t => t.name)),
                 ["embedded"] = new JArray(StoryTables.Where(t => t.rows == null).Select(t => t.name)),
                 ["sceneForms"] = new JArray(StoryTables.Where(t => t.sceneOnly).Select(t => t.name + "@sceneUid"))
             };
         }
         if (op == "/check") { End(); return ModManager.instance.checkCtrl.Check(); }
+        if (op == "/import" || op == "/upload")
+        {
+            string kind = Arg().ToLowerInvariant(), source = Arg();
+            string value = index < command.Length ? Arg() : null;
+            int labId = index < command.Length ? int.Parse(Arg()) : 0;
+            End();
+            return ImportMedia(kind, source, value, labId, op == "/upload", out changed);
+        }
         if (op == "/lab")
         {
             var owner = Lookup(Arg());
@@ -175,7 +205,7 @@ public partial class ModCmd
                 .Select(c => new JObject { ["name"] = c.name, ["example"] = c.defaultCode,
                     ["params"] = new JArray(c.prmTypes ?? new List<string>()), ["returns"] = new JArray(c.retTypes ?? new List<string>()) }));
         }
-        if (op != "/list" && op != "/schema" && op != "/get" && op != "/set" && op != "/patch" && op != "/new")
+        if (op != "/list" && op != "/find" && op != "/bind" && op != "/schema" && op != "/get" && op != "/set" && op != "/patch" && op != "/new")
             throw new FormatException("Unknown command: " + op + ". See /help.");
 
         var parts = Arg().Split('@');
@@ -211,13 +241,17 @@ public partial class ModCmd
         }
 
         var rows = table.rows();
-        if (op == "/list")
+        if (op == "/list" || op == "/find")
         {
+            string filter = op == "/find" ? Arg() : "";
             int offset = index < command.Length ? int.Parse(Arg()) : 0;
             int limit = index < command.Length ? int.Parse(Arg()) : 50;
             End();
             if (offset < 0 || limit < 1 || limit > 200) throw new FormatException("offset >= 0, limit 1..200.");
-            var ids = rows.Keys.Cast<int>().Where(k => table.Owns(rows[k])).OrderBy(k => k).ToArray();
+            var nameProp = table.type.GetProperty("name");
+            string Name(object row) => row is LabForm.Data label ? LabForm.GetDisplayName(label.id) : (string)nameProp?.GetValue(row);
+            var ids = rows.Keys.Cast<int>().Where(k => table.Owns(rows[k]) && (filter.Length == 0 ||
+                (Name(rows[k]) ?? "").IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)).OrderBy(k => k).ToArray();
             var page = new JArray();
             foreach (int id in ids.Skip(offset).Take(limit))
             {
@@ -234,7 +268,8 @@ public partial class ModCmd
                     item["name"] = LabForm.GetDisplayName(id);
                     item["belong"] = lab.belong;
                 }
-                else item["name"] = (string)table.type.GetProperty("name")?.GetValue(row);
+                else if (row is AssetForm.Data asset) item = MediaInfo(asset);
+                else item["name"] = Name(row);
                 page.Add(item);
             }
             return new JObject { ["total"] = ids.Length, ["rows"] = page };
@@ -243,6 +278,15 @@ public partial class ModCmd
         object target = rows[key];
         if (!table.Owns(target))
             throw new FormatException(table.sceneOnly ? "No such row in the open scene." : "No such row in this Story.");
+        if (op == "/bind")
+        {
+            int textureId = int.Parse(Arg());
+            string slot = index < command.Length ? Arg().ToLowerInvariant() : "main";
+            End();
+            var result = BindTexture(table, target, key, textureId, slot);
+            changed = true;
+            return result;
+        }
         var current = table.Read(target);
         if (op == "/get")
         {

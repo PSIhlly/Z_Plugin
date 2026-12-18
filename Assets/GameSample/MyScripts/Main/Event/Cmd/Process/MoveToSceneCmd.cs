@@ -33,11 +33,11 @@ namespace Z_Code
             var scene = SceneForm.DataByName.GetDv(prm[0].str, null);
             var ch = CharacterProductForm.DataByUid.GetDv(
                     GameManager.instance.curProgress.characterUid, null);
-            var pos= new Vector3(components1["x"].num, components1["height"].num, components1["y"].num);
+            var pos = new Vector3(components1["x"].num, components1["height"].num, components1["y"].num);
             if (scene != null && ch != null)
             {
-                
                 GameManager.instance.curProgress.targetScene = (scene.uid, pos);
+                PlayManager.instance.ShowSceneExitLoading(scene.uid);
             }
             return true;
         }

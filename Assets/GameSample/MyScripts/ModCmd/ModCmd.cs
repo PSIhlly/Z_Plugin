@@ -56,15 +56,23 @@ public partial class ModCmd : MonoBehaviour
     {
         changed = false;
         command = command?.Trim() ?? "";
-        if (command.StartsWith("/", StringComparison.Ordinal))
+        if (command.StartsWith("/", StringComparison.Ordinal)
+            || command.StartsWith("AddScene", StringComparison.OrdinalIgnoreCase))
         {
             try
             {
-                output = StoryRequest(command, out changed);
+                if (command[0] == '/')
+                    output = StoryRequest(command, out changed);
+                else
+                {
+                    output = AddSceneCommand(command);
+                    changed = true;
+                }
                 return true;
             }
             catch (Exception e)
             {
+                changed = false;
                 output = e.GetBaseException().Message;
                 return false;
             }
@@ -79,11 +87,6 @@ public partial class ModCmd : MonoBehaviour
     {
         try
         {
-            if (TryExecuteSceneCommand(command, out bool isSceneCommand, out result))
-                return true;
-            if (isSceneCommand)
-                return false;
-
             if (!TryParse(command, out var operation, out var formName, out var dataName, out var patch, out result))
                 return false;
 

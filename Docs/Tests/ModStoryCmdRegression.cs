@@ -13,6 +13,7 @@ using UnityEditor;
 using UnityEngine;
 using Z_Code;
 using Z_Code.Form;
+using Z_DataSystem;
 using Z_DataSystem.Form;
 using Z_DesignStyle;
 using Z_Language;
@@ -115,6 +116,7 @@ public static class ModStoryCmdRegression
             Check(ev.code == "Return 5;", "legacy");
             Do("/commands Show");
 
+            CheckMedia();
             var tex = StoryTexAssetForm.defaultData;
             tex.id = 7;
             tex.path = "keep";
@@ -153,6 +155,103 @@ public static class ModStoryCmdRegression
             Debug.LogException(error);
             EditorApplication.Exit(1);
         }
+    }
+
+    private static void CheckMedia()
+    {
+        var assets = Create<AssetManager>();
+        var save = GameManager.instance.saveCtrl;
+        save.EnsureEmptyAssets();
+        string root = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "ExtraAssets"));
+        Check(Directory.GetParent(root).Name.StartsWith("MapRuntimeRegression-", StringComparison.Ordinal), "isolated media directory");
+        string folder = Path.Combine(root, "竹丛 测试");
+        Directory.CreateDirectory(folder);
+        var image = new Texture2D(2, 4, TextureFormat.RGBA32, false);
+        image.SetPixel(0, 0, new Color(1, 0, 0, .5f));
+        image.Apply();
+        byte[] png = image.EncodeToPNG();
+        UnityEngine.Object.DestroyImmediate(image);
+        File.WriteAllBytes(Path.Combine(folder, "变体1.png"), png);
+        string path = "ExtraAssets/竹丛 测试/变体1.png";
+        int before = AssetForm.DataById.Count;
+        Do("/import image \"../bad.png\"", false);
+        Do("/import image \"//server/share/test.png\"", false);
+        Do("/import image \"" + Path.Combine(Application.dataPath, "bad.png").Replace('\\', '/') + "\"", false);
+        Do("/import audio \"" + path + "\"", false);
+        Do("/upload image Test CJ87", false);
+        Do("/upload video Test " + Convert.ToBase64String(png), false);
+        Do("/import image \"" + path + "\" A " + (int)JObject.Parse(Do("/lab StoryAudioAsset Test"))["id"], false);
+        Check(AssetForm.DataById.Count == before, "bad imports leave no media");
+        int lab = (int)JObject.Parse(Do("/lab StoryTexAsset Plants"))["id"];
+        string import = "/import image \"" + path + "\" \"竹丛 1\" " + lab;
+        var result = JObject.Parse(Do(import));
+        int id = (int)result["id"];
+        Check((bool)result["created"] && (int)result["width"] == 2 && (int)result["height"] == 4
+            && assets.texCtrl.GetId((string)result["marker"]) == id && StoryTexAssetForm.DataById[id].labId == lab, "png and label");
+        Check(!(bool)JObject.Parse(Do(import))["created"] && AssetForm.DataById.Count == before + 1, "reuse identical import");
+        Check((int)JObject.Parse(Do("/find StoryTexAsset 竹丛"))["rows"][0]["id"] == id, "find media");
+        int second = (int)JObject.Parse(Do("/upload image 竹丛2 " + Convert.ToBase64String(png)))["id"];
+        Check(second != id && StoryTexAssetForm.DataById[second].bytes.SequenceEqual(png), "independent named uploads");
+
+        byte[] wav = Convert.FromBase64String("UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgg==");
+        // Container framing only; this does not exercise platform video codecs.
+        byte[] header = Convert.FromBase64String("AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDE=");
+        Do("/upload video truncated " + Convert.ToBase64String(header), false);
+        Do("/upload audio truncated " + Convert.ToBase64String(wav.Take(44).ToArray()), false);
+        byte[] movie = header.Concat(Encoding.ASCII.GetBytes("\0\0\0\fmoovdata\0\0\0\fmdatdata")).ToArray();
+        File.WriteAllBytes(Path.Combine(folder, "sound.wav"), wav);
+        File.WriteAllBytes(Path.Combine(folder, "video.mp4"), movie);
+        var audio = JObject.Parse(Do("/import audio \"竹丛 测试/sound.wav\""));
+        var video = JObject.Parse(Do("/import video \"" + folder.Replace('\\', '/') + "/video.mp4\""));
+        int a = (int)audio["id"], v = (int)video["id"];
+        Check(assets.audioCtrl.GetId((string)audio["marker"]) == a && assets.videoCtrl.GetId((string)video["marker"]) == v
+            && File.ReadAllBytes(StoryAudioAssetForm.DataById[a].path).SequenceEqual(wav)
+            && File.ReadAllBytes(StoryVideoAssetForm.DataById[v].path).SequenceEqual(movie), "cached media paths");
+        save.SaveAssets("MediaCore/");
+        save.LoadAsset("MediaCore/");
+        Check(StoryTexAssetForm.DataById[id].GetBytes().SequenceEqual(png)
+            && File.ReadAllBytes(StoryAudioAssetForm.DataById[a].path).SequenceEqual(wav)
+            && File.ReadAllBytes(StoryVideoAssetForm.DataById[v].path).SequenceEqual(movie), "story media round trip");
+        int obj = New("ObjectProduct", "草丛");
+        var tree = ObjectProductForm.DataByUid[obj];
+        Do("/bind ObjectProduct " + obj + " " + a, false);
+        Do("/bind ObjectProduct " + obj + " " + id + " bad", false);
+        Check(tree.icon != id && !tree.GetAnimClip(AnimDirecton.Fixed).Any(), "wrong type or slot is atomic");
+        Do("/bind ObjectProduct " + obj + " " + id);
+        Do("/bind ObjectProduct " + obj + " " + second + " right");
+        Check(tree.icon == id && tree.GetAnimClip(AnimDirecton.Right).Single() == second
+            && tree.model.subUnitTexsName[0].Single() == id, "object icon and default mirror");
+
+        int item = New("ItemProduct", "Potion");
+        Do("/bind ItemProduct " + item + " " + id);
+        Check(ItemProductForm.DataByUid[item].iconTexName == id
+            && ItemProductForm.DataByUid[item].model.subUnitTexsName[0].Single() == id, "item icon and scene model");
+        int hero = New("CharacterProduct", "Wizard");
+        Do("/bind CharacterProduct " + hero + " " + id);
+        var character = CharacterProductForm.DataByUid[hero];
+        Check(character.avatarTex == id && character.animDic["anim"].animClip[AnimDirecton.Fixed][0].partTex[BodyPartType.UpperPart] == id,
+            "character avatar and animation");
+        int effect = New("Effect", "Smoke");
+        Do("/bind Effect " + effect + " " + id);
+        Check(EffectForm.DataByUid[effect].clips[0][0].tex == id, "effect layer");
+        int skill = New("SkillProduct", "Spark");
+        Do("/bind SkillProduct " + skill + " " + id);
+        Check(SkillProductForm.DataByUid[skill].icon == id, "skill icon");
+        var lines = Do("/help make").Split('\n');
+        foreach (var (prefix, actual) in new[] {
+            ("/set ObjectProduct 11", obj), ("/patch ItemProduct 12", item),
+            ("/set Effect 14", effect), ("/patch SkillProduct 15", skill) })
+        {
+            foreach (var line in lines.Where(x => x.StartsWith(prefix + " ", StringComparison.Ordinal)))
+                Do(prefix.Substring(0, prefix.LastIndexOf(' ') + 1) + actual + line.Substring(prefix.Length));
+        }
+        Check(tree.GetModelSize(AnimDirecton.Fixed) == new Vector3(1, 2, 1)
+            && tree.GetModelPosition(AnimDirecton.Fixed).y == .5f && ItemProductForm.DataByUid[item].price == 5
+            && EffectForm.DataByUid[effect].clips[0][0].time == .4f
+            && SkillProductForm.DataByUid[skill].skillTypes.Single() == SkillType.E, "make examples");
+        Do("/get ObjectProduct " + obj);
+        Do("/get CharacterProduct " + hero);
+        Do("/find StoryAudioAsset SOUND");
     }
 
     private static void CheckLegacyCoordinates()
@@ -231,15 +330,25 @@ public static class ModStoryCmdRegression
             string handoff = Do("/help");
             Check(handoff.Contains(token) && handoff.Contains("print(cmd('/forms'))")
                 && handoff.Contains(language == Language.Cn ? "待命" : "stand by")
-                && handoff.Contains("/help edit") && handoff.Contains("/help event"), "connection-only handoff");
-            foreach (var example in new[] { "/new ", "/lab ", "/set ", "/patch ", "AddStory", "SetStory",
-                "DelStory", "CopyStory", "AddScene", "DoubleBonus", "Score", "AwardOnEnter", "onEnterEvent" })
+                && handoff.Contains("/help assets") && handoff.Contains("/help make")
+                && handoff.Contains("/help edit") && handoff.Contains("/help event")
+                && handoff.Contains("/help scene"), "connection-only handoff");
+            foreach (var example in new[] { "/import ", "/upload ", "/bind ", "/new ", "/lab ", "/set ", "/patch ", "AddStory", "SetStory",
+                "DelStory", "CopyStory", "AddScene", "/batch ", "DoubleBonus", "Score", "AwardOnEnter", "onEnterEvent" })
                 Check(!handoff.Contains(example), "no authoring examples in handoff: " + example);
             Check(ModCmd.TryExecute("/help", ModCmdScope.Scene, out var sceneHelp) && sceneHelp == handoff, "same handoff in Scene");
             string edit = Do("/Help EDIT");
             string events = Do("/help EVENT");
-            foreach (var page in new[] { handoff, edit, events })
-                Check(page.Contains("(0,0,0)") && page.Contains("x|height|y") && page.Contains("mapUnitSize"),
+            string media = Do("/help assets");
+            string make = Do("/help make");
+            string placement = Do("/help scene");
+            Check(placement.Contains("/batch ") && placement.Contains("/area ") && placement.Contains("result.uid")
+                && placement.Contains("json.dumps") && !placement.Contains(token), "scene layout reference");
+            Check(media.Contains("/import audio") && media.Contains("/import video") && media.Contains("/upload ")
+                && make.Contains("/bind ObjectProduct") && !media.Contains(token) && !make.Contains(token), "media instructions");
+            foreach (var page in new[] { handoff, edit, events, media, make, placement })
+                Check(page.Contains("(0,0,0)") && page.Contains("x|height|y") && page.Contains("mapUnitSize")
+                    && page.Contains("/center"),
                     "shared world origin and axis order in both languages");
             Check(!edit.Contains(token) && !events.Contains(token), "reference pages contain no session token");
             Check(edit.Contains("/patch ") && events.Contains("DoubleBonus"), "separate reference pages");
@@ -269,20 +378,54 @@ public static class ModStoryCmdRegression
         var game = GameManager.instance;
         Check((string)Request("/help") == Do("/help"), "TCP handoff matches input panel");
         Check((string)Request("/help event") == Do("/help event"), "TCP event reference is accessible on demand");
-        Check(Request("/forms")["sceneUid"].Type == JTokenType.Null, "not editing a map");
+        Check((int)Request("/find StoryTexAsset 竹丛")["total"] == 2, "TCP media lookup");
+        var closed = Request("/forms");
+        Check(closed["sceneUid"].Type == JTokenType.Null && closed["center"].Type == JTokenType.Null, "no center without a map");
+        Request("/center", false);
+        Request("/batch " + sceneUid + " []", false);
+        Request("/area " + sceneUid + " 0 0 5 5", false);
+        Check((bool)typeof(ModCmd).GetMethod("IsRead", Static).Invoke(null, new object[] { "/CENTER" }), "read-only center");
+        var camera = Create<CameraInstance>();
         var map = Create<MapManager>();
         map.Init();
-        map.data = new MapInfo { mainData = main };
+        main.mapUnitSize = new Vector3(2, 1, 4);
+        map.data = new MapInfo
+        {
+            mainData = main,
+            maps = new Dictionary<(int, int, int), TileUnitForm.Data>(),
+            mapXZ2Y = new Dictionary<(int, int), SortedSet<int>>()
+        };
         map.enable = true;
         DynamicGlobalSettings.playing = false;
         ObjectUnitForm.AddData(unit);
         game.curScene = SceneForm.DataByUid[sceneUid];
         Request("/list ObjectUnit", false); // still loading
+        Request("/center", false);
         var editor = (ModSceneController)mod.sceneCtrl;
         typeof(ModSceneController).GetField("history", Instance).SetValue(editor, new ModSceneHistory(map, sceneUid));
         typeof(ModSceneController).GetField("enable", Instance).SetValue(editor, true);
         new Ui.ModStory.UiModStoryCtrl().OnDisable();
         Check((int)Request("/forms")["sceneUid"] == sceneUid, "same IPC session after entering scene");
+        camera.tarTrs.position = new Vector3(-3.75f, -1.25f, 9.5f);
+        editor.angle = 90;
+        var center = Request("/CENTER");
+        Check(JToken.DeepEquals(center, Request("/forms")["center"]) && (int)center["sceneUid"] == sceneUid,
+            "same center snapshot via both commands");
+        Check((float)center["x"] == -3.75f && (float)center["y"] == 9.5f && (float)center["height"] == -1.25f
+            && (string)center["pos"] == "-3.75|-1.25|9.5" && (int)center["angle"] == 90, "exact command and Form coordinates");
+        Check((string)center["mapUnitSize"] == "2|1|4" && (string)center["mapPos"] == "-2|-1|2"
+            && (string)center["cellPos"] == "-4|-1|8" && center["placementTile"].Type == JTokenType.Null, "non-unit grid without ground");
+        camera.tarTrs.position = Vector3.zero;
+        Check((string)Request("/center")["pos"] == "0|0|0" && !mod.sceneCtrl.isDirty, "fresh read after pan without edits");
+        Request("/center extra", false);
+        Request("/batch " + (sceneUid + 1) + " []", false);
+        Request("/batch " + sceneUid + " [{\"type\":\"tile\",\"x\":0,\"height\":0}]", false);
+        Request("/area " + (sceneUid + 1) + " 0 0 5 5", false);
+        Check(!mod.sceneCtrl.isDirty, "rejected layout commands do not modify scene");
+        var mediaId = (int)Request("/import image \"竹丛 测试/变体1.png\" \"IPC image\"")["id"];
+        var objId = (int)Request("/new ObjectProduct IPC")["uid"];
+        Request("/bind ObjectProduct " + objId + " " + mediaId);
+        Check((int)Request("/get ObjectProduct " + objId + " icon") == mediaId, "media import and bind from Scene TCP");
         Request("/set Story 1 desc \"测试！\"");
         Check(game.curStory.desc == "测试！", "IPC Story edit from scene");
         Check((string)Request("/get ObjectUnit 10 name") == "start", "IPC live map read");
@@ -294,6 +437,8 @@ public static class ModStoryCmdRegression
         game.curScene = null;
         typeof(ModSceneController).GetField("enable", Instance).SetValue(editor, false);
         Request("/get ObjectUnit 10 name", false);
+        Request("/center", false);
+        Check(Request("/forms")["center"].Type == JTokenType.Null, "no stale center after leaving Scene");
         Request("AddSceneTile 1 2 0", false);
         Check((string)Request("/get Story 1 desc") == "测试！", "same IPC session on return");
         using var idle = new TcpClient("127.0.0.1", port);

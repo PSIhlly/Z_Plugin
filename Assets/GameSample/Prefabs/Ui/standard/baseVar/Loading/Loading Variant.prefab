@@ -8,6 +8,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 8100200300500114, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
+      propertyPath: m_Color.b
+      value: 0.43137255
+      objectReference: {fileID: 0}
+    - target: {fileID: 8100200300500114, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
+      propertyPath: m_Color.g
+      value: 0.49019608
+      objectReference: {fileID: 0}
+    - target: {fileID: 8100200300500114, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
+      propertyPath: m_Color.r
+      value: 0.56078434
+      objectReference: {fileID: 0}
     - target: {fileID: 608252620854659064, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -99,6 +111,10 @@ PrefabInstance:
     - target: {fileID: 3598700185570999647, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: m_Layer
       value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4241093276475010415, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4291619061
       objectReference: {fileID: 0}
     - target: {fileID: 6939673428930027626, guid: 9684a91e5734922438a98f1e4fcfbe8a, type: 3}
       propertyPath: m_SizeDelta.x

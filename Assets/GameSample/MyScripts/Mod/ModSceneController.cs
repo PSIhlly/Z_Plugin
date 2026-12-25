@@ -64,6 +64,7 @@ public interface ExternalModSceneController
     public bool copyMode { get; }
     public UnitForm.Data copySource { get; }
     public void SetCopyMode(bool enabled);
+    public bool StartCopyFromUnit(UnitForm.Data source);
 }
 public class ModSceneController : Z_Controller<ModManager>, InternalModSceneController, ExternalModSceneController, IZ_Listener<InputKeyEvent>, IZ_Listener<InputMouseEvent>, IZ_Listener<InputMouseDownEvent>, IZ_Listener<InputMouseUpEvent>, IZ_Listener<InputMouseScrollEvent>, IZ_Listener<InputPointEvent>, IZ_Listener<InputPointDownEvent>, IZ_Listener<InputPointUpEvent>, IZ_Listener<TileEvent>, IZ_Listener<ObjectEvent>
 {
@@ -293,6 +294,51 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
         UiManager.instance.GetUi<UiModSceneMainCtrl>()?.RefreshCopy();
     }
 
+    public bool StartCopyFromUnit(UnitForm.Data source)
+    {
+        if (!(source?.unit is MapUnit unit))
+            return false;
+        FinishTouchGesture();
+        copyMode = true;
+        copySource = null;
+        copyOffset = Vector3.zero;
+        copyProductUid = 0;
+        curData = null;
+        var mainUi = UiManager.instance.GetUi<UiModSceneMainCtrl>();
+        mainUi?.view?.page_ModTool?.SetToolOpen(false);
+        if (!TrySelectCopySource(unit))
+        {
+            copyMode = false;
+            mainUi?.RefreshCopy();
+            return false;
+        }
+        return true;
+    }
+
+    private bool TrySelectCopySource(MapUnit unit)
+    {
+        if (unit == null || !UnitForm.DataByUid.TryGetValue(unit.data.uid, out var current)
+            || !ReferenceEquals(unit.data, current))
+            return false;
+
+        switch (current)
+        {
+            case TileUnitForm.Data tile: copySource = tile.Copy(); break;
+            case ObjectUnitForm.Data obj: copySource = obj.Copy(); break;
+            case CharacterUnitForm.Data character: copySource = character.Copy(); break;
+            case ItemUnitForm.Data item: copySource = item.Copy(); break;
+            default: return false;
+        }
+
+        var util = mapMgr.utilCtrl;
+        var cell = current is TileUnitForm.Data sourceTile ? sourceTile.mapPos
+            : util.GetPlacementTile(current.pos)?.data.mapPos ?? util.RealPos2MapPosInt(current.pos);
+        copyOffset = current.pos - util.MapPos2RealPos(cell);
+        copyProductUid = current is TileUnitForm.Data ? 0 : unit.productInfo.Item1;
+        UiManager.instance.GetUi<UiModSceneMainCtrl>()?.RefreshCopy();
+        return true;
+    }
+
     private void CopyClick(Ray ray, List<RaycastHit> hits)
     {
         if (copySource == null)
@@ -300,26 +346,8 @@ public class ModSceneController : Z_Controller<ModManager>, InternalModSceneCont
             foreach (var hit in hits)
             {
                 var unit = hit.transform.GetComponentInParent<MapInstance>()?.unit as MapUnit;
-                if (unit == null || !UnitForm.DataByUid.TryGetValue(unit.data.uid, out var current)
-                    || !ReferenceEquals(unit.data, current))
-                    continue;
-
-                switch (current)
-                {
-                    case TileUnitForm.Data tile: copySource = tile.Copy(); break;
-                    case ObjectUnitForm.Data obj: copySource = obj.Copy(); break;
-                    case CharacterUnitForm.Data character: copySource = character.Copy(); break;
-                    case ItemUnitForm.Data item: copySource = item.Copy(); break;
-                    default: continue;
-                }
-
-                var util = mapMgr.utilCtrl;
-                var cell = current is TileUnitForm.Data sourceTile ? sourceTile.mapPos
-                    : util.GetPlacementTile(current.pos)?.data.mapPos ?? util.RealPos2MapPosInt(current.pos);
-                copyOffset = current.pos - util.MapPos2RealPos(cell);
-                if (!(current is TileUnitForm.Data)) copyProductUid = unit.productInfo.Item1;
-                UiManager.instance.GetUi<UiModSceneMainCtrl>()?.RefreshCopy();
-                return;
+                if (TrySelectCopySource(unit))
+                    return;
             }
             return;
         }

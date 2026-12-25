@@ -58,6 +58,7 @@ namespace Ui.PlayDataCharacter
         }
         public override void OnShow()
         {
+            GameManager.instance.evtCtrl?.OpenPlayerPanel(this);
             model.module = 1;
             model.sel = null;
             if (GameManager.instance.curProgress.team.Count>0)
@@ -65,6 +66,10 @@ namespace Ui.PlayDataCharacter
                 model.sel = CharacterProductForm.DataByUid[GameManager.instance.curProgress.team[0]];
             }
             Refresh();
+        }
+        public override void OnHide()
+        {
+            GameManager.instance.evtCtrl?.ClosePlayerPanel(this);
         }
         public void Refresh()
         {

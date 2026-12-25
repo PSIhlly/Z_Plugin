@@ -100,7 +100,7 @@
     "desc": "集中一个方向发射大量剑弹的魔法",
     "labId": 41,
     "protoUid": 0,
-    "icon": 152,
+    "icon": 53,
     "paramDic": [],
     "skillTypes": [
       {
@@ -433,7 +433,7 @@
     "desc": "四面八方发出星弹的魔法",
     "labId": 13,
     "protoUid": 0,
-    "icon": 84,
+    "icon": 46,
     "paramDic": [],
     "skillTypes": [
       {
@@ -499,7 +499,7 @@
     "desc": "",
     "labId": 42,
     "protoUid": 0,
-    "icon": 1874,
+    "icon": 47,
     "paramDic": [],
     "skillTypes": [
       {
@@ -617,6 +617,138 @@
           "evt": [
             {
               "v": 74
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 103,
+    "name": "妖鬼「疏」",
+    "desc": "向6个方向依次发射3个麟弹",
+    "labId": 49,
+    "protoUid": 0,
+    "icon": 160,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 2
+      }
+    ],
+    "characterUid": 0,
+    "cd": 10.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 79
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 104,
+    "name": "萃符「户隐山之投」",
+    "desc": "向敌人投出慢速岩弹，命中时造成10倍攻击力伤害，并向6个方向依次发射3个麟弹",
+    "labId": 49,
+    "protoUid": 0,
+    "icon": 1087,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 3
+      }
+    ],
+    "characterUid": 0,
+    "cd": 30.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 80
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 105,
+    "name": "奇迹「白昼的客星」",
+    "desc": "向5个方向依次发射4个星弹",
+    "labId": 52,
+    "protoUid": 0,
+    "icon": 33,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 2
+      }
+    ],
+    "characterUid": 0,
+    "cd": 10.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 81
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 106,
+    "name": "开海「摩西之奇迹」",
+    "desc": "以面朝方向为轴左右各发射一个星弹，六波逐渐张开、再六波逐渐合拢",
+    "labId": 52,
+    "protoUid": 0,
+    "icon": 1089,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 3
+      }
+    ],
+    "characterUid": 0,
+    "cd": 30.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 82
             }
           ],
           "type": 0

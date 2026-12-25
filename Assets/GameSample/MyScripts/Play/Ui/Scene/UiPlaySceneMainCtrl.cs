@@ -144,7 +144,8 @@ namespace Ui.PlaySceneMain
         private bool CanContinueSkill(SkillType type)
         {
             var progress = GameManager.instance.curProgress;
-            if (progress == null || !progress.enableSkill || progress.blockProgramUid != 0)
+            if (progress == null || !progress.enableSkill || progress.blockProgramUid != 0 ||
+                GameManager.instance.evtCtrl?.IsPlayerUiPaused == true)
                 return false;
             var current = PlayManager.instance.sceneCtrl.GetCurOptSkill();
             return current == null || current == type;

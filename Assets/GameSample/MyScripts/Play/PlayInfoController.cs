@@ -114,6 +114,7 @@ public partial class PlayInfoController : Z_Controller<PlayManager>, InternalPla
     }
 
     private bool enable;
+    private double? previousGameTime;
     #region internal Var
 
     #endregion
@@ -126,6 +127,7 @@ public partial class PlayInfoController : Z_Controller<PlayManager>, InternalPla
 
     public void Begin()
     {
+        previousGameTime = null;
         enable = true;
         EnsureCurrentCharacterAlive();
         bagName2UidDic.Clear();
@@ -140,23 +142,39 @@ public partial class PlayInfoController : Z_Controller<PlayManager>, InternalPla
         enable = false;
     }
 
+    // Elapsed Play time is independent of the capped simulation clock and
+    // script Pause. Sample even under a panel so closing it never catches up.
+    private void UpdateGameTime(ProgressForm.Data progress, bool panelPaused, double now)
+    {
+        double elapsed = now - (previousGameTime ?? now);
+        previousGameTime = now;
+        if (progress.gameTimeTicks < 0)
+            progress.gameTimeTicks = (long)Math.Round(progress.seconds * (double)TimeSpan.TicksPerSecond);
+        if (!panelPaused && elapsed > 0)
+            progress.gameTimeTicks += (long)Math.Round(elapsed * TimeSpan.TicksPerSecond);
+    }
+
     public void Update()
     {
         if (!enable)
             return;
 
         EnsureCurrentCharacterAlive();
-        if (GameManager.instance.curProgress == null)
+        var progress = GameManager.instance.curProgress;
+        if (progress == null)
             return;
-        Z_Map.DynamicGlobalSettings.pauseNav = GameManager.instance.curProgress.blockProgramUid == 0 ? false : true;
-        if (GameManager.instance.curProgress.blockProgramUid != 0)
+        bool panelPaused = GameManager.instance.evtCtrl?.IsPlayerUiPaused == true;
+        UpdateGameTime(progress, panelPaused, Time.unscaledTimeAsDouble);
+        bool paused = progress.blockProgramUid != 0 || panelPaused;
+        Z_Map.DynamicGlobalSettings.pauseNav = paused;
+        if (paused)
         {
             return;
         }
-        int oldSecond = (int)GameManager.instance.curProgress.seconds;
+        int oldSecond = (int)progress.seconds;
         float deltaTime = TimeManager.GetDeltaTime();
-        GameManager.instance.curProgress.seconds += deltaTime;
-        if (oldSecond < (int)GameManager.instance.curProgress.seconds)
+        progress.seconds += deltaTime;
+        if (oldSecond < (int)progress.seconds)
         {
             Z_EventHelper.Invoke(new StoryLifeEvent() { type = StoryLifeEventType.EverySecond });
         }

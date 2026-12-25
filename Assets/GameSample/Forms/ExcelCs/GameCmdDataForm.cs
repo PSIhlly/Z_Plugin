@@ -528,6 +528,8 @@ namespace Form
 
                 {100137,new Data(100137,"SetCustomText",new List<string>(){"content",},new List<string>(){"string",},null,new List<string>(){"void",},"Set custom text to {0}","SetCustomText(\"empty\");",10022,EditorStyle.Avg,"")},
 
+                {100138,new Data(100138,"GetGameTime",null,null,new List<string>(){"seconds",},new List<string>(){"num",},"Get current game time (seconds)","GetGameTime()",10001,EditorStyle.Avg,"")},
+
                 };
                 _DatasHashSet=new HashSet<Data>();
                 
@@ -794,6 +796,8 @@ namespace Form
                         {"GenerateCharacter",_DataByUid[100136]},
     
                         {"SetCustomText",_DataByUid[100137]},
+    
+                        {"GetGameTime",_DataByUid[100138]},
     
                     
                     };
@@ -1087,6 +1091,8 @@ namespace Form
                     _DatasByLabid[10011].Add(_DataByUid[100136]);
 
                     _DatasByLabid[10022].Add(_DataByUid[100137]);
+
+                    _DatasByLabid[10001].Add(_DataByUid[100138]);
 
 
             childInitAction?.Invoke();

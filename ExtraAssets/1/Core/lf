@@ -348,5 +348,19 @@
     "lv2Lab": "",
     "lv3Lab": "",
     "belong": "StoryTexAssetForm"
+  },
+  {
+    "id": 49,
+    "lv1Lab": "翠香",
+    "lv2Lab": "",
+    "lv3Lab": "",
+    "belong": "SkillProductForm"
+  },
+  {
+    "id": 52,
+    "lv1Lab": "早苗",
+    "lv2Lab": "",
+    "lv3Lab": "",
+    "belong": "SkillProductForm"
   }
 ]

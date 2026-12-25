@@ -63,12 +63,14 @@ namespace Ui.PlayMission
         }
         public override void OnShow()
         {
+            GameManager.instance.evtCtrl?.OpenPlayerPanel(this);
             this.Register<StoryLifeEvent>();
             this.Register<MissionEvent>();
             Refresh();
         }
         public override void OnHide()
         {
+            GameManager.instance.evtCtrl?.ClosePlayerPanel(this);
             this.Unregister<StoryLifeEvent>();
             this.Unregister<MissionEvent>();
         }

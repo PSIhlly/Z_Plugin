@@ -116,6 +116,10 @@ public static readonly int autoUidCnt=100;
                 
         public static Action<Data,bool,bool> changeRendershadowsAction;
                 
+        public static Action<Data,bool,bool> changePauseonshowuiAction;
+                
+        public static Action<Data,long,long> changeGametimeticksAction;
+                
 
 
         public partial class Data
@@ -715,7 +719,43 @@ public static readonly int autoUidCnt=100;
                  
                      }
                     
-            public Data(int uid,float seconds,int sceneId,Vector3 pos,int characterUid,List<int> bag,List<int> team,List<int> teamActive,Dictionary<string,string> uiStyleImageName,CameraMode cameraMode,ClipForm.Data dialogCache,int blockProgramUid,EditorStyle editorStyle,bool enableEquip,bool enableSkill,bool enableFreeChangeActiveTeamer,bool enableFreeChangeSkill,bool enableMinimap,bool enableLargeMap,bool enableMission,int largeMap,int curMissionId,(int,Vector3) targetScene,bool banSceneChange,EventState eventState,bool antiOcclusion,float lightIntensity,bool allowDrop,bool edgeTransition,string customText = default,EventTriggerForm.Data adEvent = default,List<(string,EventTriggerForm.Data)> customButtons = default,bool renderShadows = default)
+                    private bool  _pauseOnShowUi;
+                    /// <summary>
+                    ///打开玩家菜单、背包、角色、任务或地图时暂停场景，允许界面触发的事件继续执行（默认关闭）
+                    ///</summary>
+                    public bool  pauseOnShowUi{
+                                get{return _pauseOnShowUi;}
+ set{
+
+                    if(_DataByUid!=null&&_DatasHashSet.Contains(this))
+                    {
+                       ChangePauseonshowui(this,_pauseOnShowUi,value); 
+                    }
+        
+                _pauseOnShowUi = value;
+                }
+                 
+                     }
+                    
+                    private long  _gameTimeTicks;
+                    /// <summary>
+                    ///累计游戏时长（100纳秒，-1 表示沿用已有进度秒数）
+                    ///</summary>
+                    public long  gameTimeTicks{
+                                get{return _gameTimeTicks;}
+ set{
+
+                    if(_DataByUid!=null&&_DatasHashSet.Contains(this))
+                    {
+                       ChangeGametimeticks(this,_gameTimeTicks,value); 
+                    }
+        
+                _gameTimeTicks = value;
+                }
+                 
+                     }
+                    
+            public Data(int uid,float seconds,int sceneId,Vector3 pos,int characterUid,List<int> bag,List<int> team,List<int> teamActive,Dictionary<string,string> uiStyleImageName,CameraMode cameraMode,ClipForm.Data dialogCache,int blockProgramUid,EditorStyle editorStyle,bool enableEquip,bool enableSkill,bool enableFreeChangeActiveTeamer,bool enableFreeChangeSkill,bool enableMinimap,bool enableLargeMap,bool enableMission,int largeMap,int curMissionId,(int,Vector3) targetScene,bool banSceneChange,EventState eventState,bool antiOcclusion,float lightIntensity,bool allowDrop,bool edgeTransition,string customText = default,EventTriggerForm.Data adEvent = default,List<(string,EventTriggerForm.Data)> customButtons = default,bool renderShadows = default,bool pauseOnShowUi = default,long gameTimeTicks = default)
             {
 
              this.uid = uid;
@@ -751,6 +791,8 @@ public static readonly int autoUidCnt=100;
              this.adEvent = adEvent;
              this.customButtons = customButtons;
              this.renderShadows = renderShadows;
+             this.pauseOnShowUi = pauseOnShowUi;
+             this.gameTimeTicks = gameTimeTicks;
 
             }
             public void Reset(Data data)
@@ -789,13 +831,15 @@ public static readonly int autoUidCnt=100;
              this.adEvent = data.adEvent;
              this.customButtons = data.customButtons;
              this.renderShadows = data.renderShadows;
+             this.pauseOnShowUi = data.pauseOnShowUi;
+             this.gameTimeTicks = data.gameTimeTicks;
             }
 
                 public Data Copy(bool sameId = true)
                 {
                     using (DataCopyGuard.Enter(this))
                     {
-        var copy = new Data(sameId? uid:uidChain.GetId(),seconds,sceneId,pos,characterUid,bag==null?new List<int>():new List<int>(bag),team==null?new List<int>():new List<int>(team),teamActive==null?new List<int>():new List<int>(teamActive),uiStyleImageName==null?new Dictionary<string,string>():new Dictionary<string,string>(uiStyleImageName),cameraMode,dialogCache?.Copy(),blockProgramUid,editorStyle,enableEquip,enableSkill,enableFreeChangeActiveTeamer,enableFreeChangeSkill,enableMinimap,enableLargeMap,enableMission,largeMap,curMissionId,targetScene,banSceneChange,eventState,antiOcclusion,lightIntensity,allowDrop,edgeTransition,customText,adEvent?.Copy(),customButtons==null?new List<(string,EventTriggerForm.Data)>():CopyCollection0(customButtons),renderShadows);
+        var copy = new Data(sameId? uid:uidChain.GetId(),seconds,sceneId,pos,characterUid,bag==null?new List<int>():new List<int>(bag),team==null?new List<int>():new List<int>(team),teamActive==null?new List<int>():new List<int>(teamActive),uiStyleImageName==null?new Dictionary<string,string>():new Dictionary<string,string>(uiStyleImageName),cameraMode,dialogCache?.Copy(),blockProgramUid,editorStyle,enableEquip,enableSkill,enableFreeChangeActiveTeamer,enableFreeChangeSkill,enableMinimap,enableLargeMap,enableMission,largeMap,curMissionId,targetScene,banSceneChange,eventState,antiOcclusion,lightIntensity,allowDrop,edgeTransition,customText,adEvent?.Copy(),customButtons==null?new List<(string,EventTriggerForm.Data)>():CopyCollection0(customButtons),renderShadows,pauseOnShowUi,gameTimeTicks);
                         CopyRuntimeStateTo(copy);
                         return copy;
                     }
@@ -822,7 +866,7 @@ public static readonly int autoUidCnt=100;
             }
         }
 
-                   private static Data _defaultData=new Data(0,0f,0,Vector3.zero,0,null,null,null,new Dictionary<string,string>(){},CameraMode.Overhead,ClipForm.defaultData,0,EditorStyle.Avg,false,false,false,false,false,false,false,0,0,(0,Vector3.zero),false,default,false,-1f,true,true,"",null,null,false);
+                   private static Data _defaultData=new Data(0,0f,0,Vector3.zero,0,null,null,null,new Dictionary<string,string>(){},CameraMode.Overhead,ClipForm.defaultData,0,EditorStyle.Avg,false,false,false,false,false,false,false,0,0,(0,Vector3.zero),false,default,false,-1f,true,true,"",null,null,false,false,-1);
                    public static Data defaultData=>_defaultData.Copy();
 
 
@@ -960,7 +1004,11 @@ foreach(var k in _DataByUid.Keys){ uidChain.PopId(k); }
 
                 jo.SelectToken("customButtons")==null?defaultData.customButtons:jo.Get<List<(string,EventTriggerForm.Data)>>("customButtons"),
 
-                jo.SelectToken("renderShadows")==null?defaultData.renderShadows:jo.Get<bool>("renderShadows")
+                jo.SelectToken("renderShadows")==null?defaultData.renderShadows:jo.Get<bool>("renderShadows"),
+
+                jo.SelectToken("pauseOnShowUi")==null?defaultData.pauseOnShowUi:jo.Get<bool>("pauseOnShowUi"),
+
+                jo.SelectToken("gameTimeTicks")==null?defaultData.gameTimeTicks:jo.Get<long>("gameTimeTicks")
                     );
 
             return data;
@@ -1038,6 +1086,10 @@ foreach(var k in _DataByUid.Keys){ uidChain.PopId(k); }
             jo.Set<List<(string,EventTriggerForm.Data)>>("customButtons",data.customButtons);
 
             jo.Set<bool>("renderShadows",data.renderShadows);
+
+            jo.Set<bool>("pauseOnShowUi",data.pauseOnShowUi);
+
+            jo.Set<long>("gameTimeTicks",data.gameTimeTicks);
 
             return jo;
         }
@@ -1449,6 +1501,26 @@ foreach(var k in _DataByUid.Keys){ uidChain.PopId(k); }
                 {
 
                 changeRendershadowsAction?.Invoke(data,oldV,newV);
+                }
+                    
+            }
+            
+            public static void ChangePauseonshowui(Data superData,bool oldV,bool newV)
+            {
+                if(superData is Data data)
+                {
+
+                changePauseonshowuiAction?.Invoke(data,oldV,newV);
+                }
+                    
+            }
+            
+            public static void ChangeGametimeticks(Data superData,long oldV,long newV)
+            {
+                if(superData is Data data)
+                {
+
+                changeGametimeticksAction?.Invoke(data,oldV,newV);
                 }
                     
             }

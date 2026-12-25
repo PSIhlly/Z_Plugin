@@ -64,6 +64,9 @@
     "customText": "",
     "adEvent": null,
     "customButtons": [],
+    "renderShadows": true,
+    "pauseOnShowUi": false,
+    "gameTimeTicks": -1,
     "coordinateVersion": 1
   }
 ]

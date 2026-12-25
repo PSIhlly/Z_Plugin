@@ -1032,6 +1032,8 @@ namespace Form
 
                 {1000444,new Data(1000444,"storyChannelComingSoon","This channel is not open yet.","该渠道暂未开放")},
 
+                {1000445,new Data(1000445,"GetGameTime","Get current game time (seconds)","获取当前游戏时长（秒）")},
+
                 };
                 _DatasHashSet=new HashSet<Data>();
                 
@@ -1902,6 +1904,8 @@ namespace Form
                         {"storyChannelOnline",_DataById[1000443]},
     
                         {"storyChannelComingSoon",_DataById[1000444]},
+    
+                        {"GetGameTime",_DataById[1000445]},
     
                     
                     };

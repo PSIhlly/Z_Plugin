@@ -170,6 +170,8 @@ public class PlayManager : Z_MonoManager<PlayManager>
         if (GameManager.instance.curProgress.targetScene.Item1 != GameManager.instance.curScene.uid && GameManager.instance.curProgress.eventState != EventState.Leave)
         {
             GameManager.instance.curProgress.eventState = EventState.Leave;
+            // A panel action can request a scene change. Leave waits for all queued events.
+            GameManager.instance.evtCtrl.ClearPlayerPanels();
             Z_EventHelper.Invoke(new StoryLifeEvent() { type = StoryLifeEventType.Leave });
         }
 

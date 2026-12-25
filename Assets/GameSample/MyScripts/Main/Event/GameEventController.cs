@@ -239,10 +239,11 @@ public class GameEventController : Z_Controller<GameManager>
         public EventTask scenePrevious, sceneNext;
         private readonly Func<bool> update;
         private readonly Action onCancel;
+        private readonly long enqueueOrder;
         private bool isCancelled;
 
         public EventTask(InterpretAsyncTask asyncTask, InterpretDataForm.Data interpretOwner,
-            EventInterpretDataForm.Data eventOwner, Func<bool> update, Action onCancel)
+            EventInterpretDataForm.Data eventOwner, Func<bool> update, Action onCancel, long enqueueOrder)
         {
             this.asyncTask = asyncTask;
             this.interpretOwner = interpretOwner;
@@ -250,6 +251,7 @@ public class GameEventController : Z_Controller<GameManager>
             sceneOwner = eventOwner?.sceneOwner;
             this.update = update;
             this.onCancel = onCancel;
+            this.enqueueOrder = enqueueOrder;
         }
 
         public void Cancel()
@@ -260,7 +262,7 @@ public class GameEventController : Z_Controller<GameManager>
             onCancel?.Invoke();
         }
 
-        public bool Update()
+        public bool Update(GameEventController controller)
         {
             if (isCancelled || interpretOwner.IsCancelled || asyncTask.IsCancelled())
             {
@@ -278,7 +280,7 @@ public class GameEventController : Z_Controller<GameManager>
             // their event bodies, including StartTask's immediate first poll.
             // Validate cancellation first so paused work can still be released.
             int blocker = GameManager.instance.curProgress?.blockProgramUid ?? 0;
-            if (!CanRunUnderBlock(eventOwner, blocker))
+            if (controller.IsSuspendedByPanel(enqueueOrder) || !CanRunUnderBlock(eventOwner, blocker))
                 return false;
 
             bool complete = update();
@@ -296,6 +298,24 @@ public class GameEventController : Z_Controller<GameManager>
     public GameEventStoryTriggerController storyTriggerCtrl;
     List<EventTask> tasks;
     readonly List<Func<bool>> sceneMoves = new List<Func<bool>>();
+    // The first panel freezes existing work. New actions (including arbitrary
+    // item scripts and their children) keep the normal interpreter clock.
+    private readonly HashSet<Z_Ui.Base.UiCtrl> playerPanels = new HashSet<Z_Ui.Base.UiCtrl>();
+    private long panelEventBoundary;
+    private int panelMoveBoundary;
+    public bool IsPlayerUiPaused => playerPanels.Count != 0;
+
+    internal void OpenPlayerPanel(Z_Ui.Base.UiCtrl panel)
+    {
+        var progress = GameManager.instance.curProgress;
+        if (progress == null || !progress.pauseOnShowUi || progress.eventState == EventState.Leave ||
+            !playerPanels.Add(panel) || playerPanels.Count != 1) return;
+        panelEventBoundary = nextEnqueueOrder;
+        panelMoveBoundary = sceneMoves.Count;
+    }
+    internal void ClosePlayerPanel(Z_Ui.Base.UiCtrl panel) => playerPanels.Remove(panel);
+    internal void ClearPlayerPanels() => playerPanels.Clear();
+    private bool IsSuspendedByPanel(long order) => IsPlayerUiPaused && order < panelEventBoundary;
     int sceneMoveVersion;
     readonly Dictionary<EventInterpretDataForm.Data, EventTask> tasksByEvent =
         new Dictionary<EventInterpretDataForm.Data, EventTask>(IdentityComparer<EventInterpretDataForm.Data>.Instance);
@@ -321,6 +341,7 @@ public class GameEventController : Z_Controller<GameManager>
     }
     public void Reset()
     {
+        ClearPlayerPanels();
         unitSubscriptions.Reset();
         sceneTriggerCtrl.evts -= sceneTriggerCtrl.evts;
         foreach (var data in EventInterpretDataForm.DataByUid.Values)
@@ -335,6 +356,7 @@ public class GameEventController : Z_Controller<GameManager>
     }
     public void ClearSceneEvent()
     {
+        ClearPlayerPanels();
         sceneMoveVersion++;
         sceneMoves.Clear();
         var clearLst = new List<EventInterpretDataForm.Data>();
@@ -366,9 +388,10 @@ public class GameEventController : Z_Controller<GameManager>
             }
         }
         InterpretDataForm.Data taskOwner = eventOwner ?? interpretData;
-        var task = new EventTask(asyncTask, taskOwner, eventOwner, func, onCancel);
+        var task = new EventTask(asyncTask, taskOwner, eventOwner, func, onCancel,
+            eventOwner?.enqueueOrder ?? nextEnqueueOrder++);
         int version = taskVersion;
-        bool complete = task.Update();
+        bool complete = task.Update(this);
         // An immediate task callback may unload the scene and create new work.
         // Never append an old-lifetime task into that new queue.
         if (version != taskVersion)
@@ -532,6 +555,7 @@ public class GameEventController : Z_Controller<GameManager>
     }
     public void ClearScene()
     {
+        ClearPlayerPanels();
         unitSubscriptions.Reset();
         foreach (var data in EventInterpretDataForm.DataByUid.Values)
         {
@@ -586,7 +610,8 @@ public class GameEventController : Z_Controller<GameManager>
                 continue;
             }
             bool complete = data.IsCancelled;
-            if (!complete && !CanRunUnderBlock(data, GameManager.instance.curProgress.blockProgramUid))
+            if (!complete && (IsSuspendedByPanel(data.enqueueOrder) ||
+                !CanRunUnderBlock(data, GameManager.instance.curProgress.blockProgramUid)))
             {
                 continue;
             }
@@ -678,7 +703,7 @@ public class GameEventController : Z_Controller<GameManager>
             while (read < tasks.Count)
             {
                 var task = tasks[read];
-                bool complete = task.Update();
+                bool complete = task.Update(this);
                 if (version != taskVersion)
                     return;
                 read++;
@@ -707,6 +732,7 @@ public class GameEventController : Z_Controller<GameManager>
         int version = sceneMoveVersion;
         for (int i = sceneMoves.Count - 1; i >= 0; i--)
         {
+            if (IsPlayerUiPaused && i < panelMoveBoundary) break;
             bool complete = sceneMoves[i]();
             if (version != sceneMoveVersion) return;
             if (complete) sceneMoves.RemoveAt(i);

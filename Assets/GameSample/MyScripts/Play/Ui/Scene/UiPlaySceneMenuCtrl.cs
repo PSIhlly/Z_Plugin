@@ -98,11 +98,13 @@ namespace Ui.PlaySceneMenu
 
         public override void OnShow()
         {
+            GameManager.instance.evtCtrl?.OpenPlayerPanel(this);
             ShowDefaultButtonsPage();
         }
 
         public override void OnHide()
         {
+            GameManager.instance.evtCtrl?.ClosePlayerPanel(this);
             customButtonCon?.Clear();
         }
 

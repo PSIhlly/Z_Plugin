@@ -343,9 +343,10 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
         }
         return default(T);
     }
+    private static bool PanelPaused => GameManager.instance.evtCtrl?.IsPlayerUiPaused == true;
     public void OnMouse(bool drag, bool release, Vector3 pos, Vector3 dir)
     {
-        if (GameManager.instance.curProgress.blockProgramUid != 0)
+        if (PanelPaused || GameManager.instance.curProgress.blockProgramUid != 0)
         {
             return;
         }
@@ -365,7 +366,7 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
     }
     public void OnMouseMove(Vector3 pos)
     {
-        if (GameManager.instance.curProgress.blockProgramUid > 0)
+        if (PanelPaused || GameManager.instance.curProgress.blockProgramUid > 0)
         {
             return;
         }
@@ -389,6 +390,14 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
     {
         if (!enable)
             return;
+
+        if (PanelPaused)
+        {
+            setPlayerMove = Vector3.zero;
+            setPlayerRot = null;
+            downPos = Vector2.zero;
+            return;
+        }
 
         {
             MapManager.instance.updateCtrl.UpdateInfo();
@@ -632,7 +641,7 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
     #region op
     public void OnEvent(InputKeyEvent evt)
     {
-        if (!enable || GameManager.instance.curProgress.blockProgramUid != 0)
+        if (!enable || PanelPaused || GameManager.instance.curProgress.blockProgramUid != 0)
             return;
 
         var cur = evt.key.Where((o) => o == KeyCode.W || o == KeyCode.S || o == KeyCode.A || o == KeyCode.D);
@@ -660,6 +669,7 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
     }
     public void OnEvent(InputKeyUpEvent evt)
     {
+        if (!enable || PanelPaused) return;
         int tar = -1;
         if (evt.key.Contains(KeyCode.Alpha1))
         {
@@ -702,7 +712,7 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
 
     public void OnEvent(InputMouseEvent evt)
     {
-        if (!enable || GameManager.instance.curProgress.blockProgramUid != 0)
+        if (!enable || PanelPaused || GameManager.instance.curProgress.blockProgramUid != 0)
             return;
         if (evt.id == 0 && evt.ui == null && downPos != Vector2.zero)
         {
@@ -712,7 +722,7 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
 
     public void OnEvent(InputMouseDownEvent evt)
     {
-        if (!enable || GameManager.instance.curProgress.blockProgramUid != 0)
+        if (!enable || PanelPaused || GameManager.instance.curProgress.blockProgramUid != 0)
             return;
         if (evt.ui == null)
         {
@@ -726,7 +736,7 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
 
     public void OnEvent(InputMouseUpEvent evt)
     {
-        if (!enable || GameManager.instance.curProgress.blockProgramUid != 0)
+        if (!enable || PanelPaused || GameManager.instance.curProgress.blockProgramUid != 0)
             return;
 
         if (evt.id == 0 && evt.ui == null && downPos != Vector2.zero)
@@ -738,7 +748,7 @@ public class PlaySceneController : Z_Controller<PlayManager>, InternalPlaySceneC
 
     public void OnEvent(InputMouseMoveEvent evt)
     {
-        if (!enable || GameManager.instance.curProgress.blockProgramUid != 0)
+        if (!enable || PanelPaused || GameManager.instance.curProgress.blockProgramUid != 0)
             return;
         OnMouseMove(evt.pos);
     }

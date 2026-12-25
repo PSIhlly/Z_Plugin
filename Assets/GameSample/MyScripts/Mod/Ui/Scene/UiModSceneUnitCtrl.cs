@@ -211,6 +211,14 @@ namespace Ui.ModSceneUnit
                 });
             });
 
+            view.btn_copy.onClick.AddListener(() =>
+            {
+                FinishTextOperation();
+                editingInput = null;
+                if (model.data != null && ModManager.instance.sceneCtrl.StartCopyFromUnit(model.data))
+                    Close();
+            });
+
             view.btn_aligh.onClick.AddListener(() =>
             {
                 FinishTextOperation();

@@ -129,7 +129,9 @@ namespace Ui.ModSceneMain
             };
             view.btn_event.onClick.AddListener(() =>
             {
-                model.designType = DesignType.Event;
+                model.designType = model.designType == DesignType.Event
+                    ? DesignType.MapObject
+                    : DesignType.Event;
                 Refresh();
             });
             view.btn_layer0.onClick.AddListener(() =>

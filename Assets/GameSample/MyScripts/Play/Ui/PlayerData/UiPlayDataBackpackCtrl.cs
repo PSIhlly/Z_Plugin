@@ -179,6 +179,7 @@ namespace Ui.PlayDataBackpack
         }
         public override void OnShow()
         {
+            GameManager.instance.evtCtrl?.OpenPlayerPanel(this);
             this.Register<StoryItemEvent>();
             model.labId = HasUnclassified() ? LabForm.NoneId : (int?)null;
             model.sel = null;
@@ -207,6 +208,7 @@ namespace Ui.PlayDataBackpack
         }
         public override void OnHide()
         {
+            GameManager.instance.evtCtrl?.ClosePlayerPanel(this);
             this.Unregister<StoryItemEvent>();
         }
         public void OnEvent(StoryItemEvent evt)

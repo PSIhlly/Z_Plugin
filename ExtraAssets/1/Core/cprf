@@ -13215,7 +13215,11 @@
       },
       {
         "k": 2,
-        "v": 5
+        "v": 26
+      },
+      {
+        "k": 3,
+        "v": 91
       }
     ],
     "recoveryTime": 0.0,
@@ -25673,7 +25677,11 @@
       },
       {
         "k": 2,
-        "v": 5
+        "v": 103
+      },
+      {
+        "k": 3,
+        "v": 104
       }
     ],
     "recoveryTime": 0.0,
@@ -29628,7 +29636,7 @@
           "name": "攻击",
           "valueType": 0,
           "min": "",
-          "v": "{\r\n  \"uid\": -1,\r\n  \"str\": null,\r\n  \"valName\": null,\r\n  \"num\": 16.0,\r\n  \"dic\": []\r\n}",
+          "v": "{\r\n  \"uid\": -1,\r\n  \"str\": null,\r\n  \"valName\": null,\r\n  \"num\": 18.0,\r\n  \"dic\": null\r\n}",
           "max": "",
           "showType": 0
         }
@@ -29640,7 +29648,7 @@
           "name": "防御",
           "valueType": 0,
           "min": "",
-          "v": "{\r\n  \"uid\": -1,\r\n  \"str\": null,\r\n  \"valName\": null,\r\n  \"num\": 4.0,\r\n  \"dic\": []\r\n}",
+          "v": "{\r\n  \"uid\": -1,\r\n  \"str\": null,\r\n  \"valName\": null,\r\n  \"num\": 3.0,\r\n  \"dic\": null\r\n}",
           "max": "",
           "showType": 0
         }
@@ -32058,11 +32066,15 @@
     "skill": [
       {
         "k": 0,
-        "v": 3
+        "v": 4
       },
       {
         "k": 2,
-        "v": 5
+        "v": 105
+      },
+      {
+        "k": 3,
+        "v": 106
       }
     ],
     "recoveryTime": 0.0,

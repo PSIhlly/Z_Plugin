@@ -70,6 +70,8 @@ public static class PauseTasksRegression
             ObjectMovementAndResume();
             InitialPollAndChildOwnership();
             CancellationWhilePaused();
+            PlayerPanelPause();
+            ElapsedGameTime();
             Debug.Log("PAUSE_TASKS_REGRESSION_PASS checks=" + checks);
             EditorApplication.Exit(0);
         }
@@ -91,7 +93,8 @@ public static class PauseTasksRegression
         foreach (var form in new[] { typeof(GameCmdDataForm), typeof(GameCmdTypeDataForm), typeof(EventProgramDataForm),
             typeof(EventInterpretDataForm), typeof(ProgressForm), typeof(SceneForm), typeof(ObjectUnitForm),
             typeof(TileUnitForm), typeof(ObjectProductForm), typeof(CharacterProductForm) }) Register(form);
-        foreach (var type in new[] { typeof(PauseCmd), typeof(ContinueCmd) }) type.GetMethod("Init", StaticHidden).Invoke(null, null);
+        foreach (var type in new[] { typeof(PauseCmd), typeof(ContinueCmd), typeof(GetGameTimeCmd) })
+            type.GetMethod("Init", StaticHidden).Invoke(null, null);
         BaseData.cmdDic["RegressionPauseTask"] = new TaskCmd();
         CmdDataForm.AddData(new CmdDataForm.Data(98911, "RegressionPauseTask", new List<string> { "tag" },
             new List<string> { "num" }, null, new List<string> { "void" }, "", "RegressionPauseTask(1);"));
@@ -211,6 +214,94 @@ public static class PauseTasksRegression
         var subTask = new InterpretAsyncTask(new Interpreter(sub)); subTask.Run();
         int subPolls = 0; events.StartTask(subTask, () => { subPolls++; return false; });
         Check(subPolls == 1, "A task created inside the Pause owner's subprogram resolves the root event and remains runnable");
+    }
+
+    private static void ElapsedGameTime()
+    {
+        Clean();
+        var panel = new Z_Ui.Base.UiCtrl();
+        var sample = typeof(PlayInfoController).GetField("previousGameTime", Hidden);
+        void Advance(double seconds)
+        {
+            sample.SetValue(info, Time.unscaledTimeAsDouble - seconds);
+            Tick();
+        }
+        progress.pauseOnShowUi = true;
+        progress.gameTimeTicks = -1;
+        progress.seconds = 12.25f;
+        sample.SetValue(info, null);
+        var owner = Queue("a=GetGameTime(); GamePause(); Wait(5); b=GetGameTime(); GameContinue();");
+        Tick();
+        Check(owner.heap["a"].num == 12.25f, "Old saves use existing simulation time as their starting value");
+        float frozen = progress.seconds;
+        owner.stack.Last().num = 0;
+        Advance(1.5);
+        Check(owner.heap["b"].num == 13.75f && progress.seconds == frozen, "GameTime counts Pause without advancing simulation time");
+        typeof(GameEventController).GetMethod("OpenPlayerPanel", Hidden).Invoke(events, new object[] { panel });
+        var action = Queue("a=GetGameTime(); Wait(5); b=GetGameTime();");
+        Advance(3);
+        action.stack.Last().num = 0;
+        Advance(4);
+        Check(action.heap["a"].num == 13.75f && action.heap["b"].num == 13.75f,
+            "Panel events advance but the seven seconds under the panel are excluded");
+        typeof(GameEventController).GetMethod("ClosePlayerPanel", Hidden).Invoke(events, new object[] { panel });
+        var resumed = Queue("time=GetGameTime();");
+        Advance(.5);
+        Check(resumed.heap["time"].num == 14.25f, "Only new play time counts on resume");
+        var saved = ProgressForm.GetJoByData(progress);
+        Check(ProgressForm.GetDataByJo(saved).gameTimeTicks == 142500000L, "Elapsed time survives save/load");
+        saved.Remove("gameTimeTicks");
+        Check(ProgressForm.GetDataByJo(saved).gameTimeTicks == -1, "Missing elapsed time selects old-save fallback");
+    }
+
+    private static void PlayerPanelPause()
+    {
+        Clean();
+        var first = new Z_Ui.Base.UiCtrl();
+        var second = new Z_Ui.Base.UiCtrl();
+        void Panel(string method, Z_Ui.Base.UiCtrl panel) =>
+            typeof(GameEventController).GetMethod(method, Hidden).Invoke(events, new object[] { panel });
+        progress.pauseOnShowUi = true;
+        var saved = ProgressForm.GetJoByData(progress);
+        Check(ProgressForm.GetDataByJo(saved).pauseOnShowUi && progress.Copy().pauseOnShowUi, "Panel setting survives save and copy");
+        saved.Remove("pauseOnShowUi");
+        Check(!ProgressForm.GetDataByJo(saved).pauseOnShowUi, "Older stories stay unpaused by default");
+        progress.pauseOnShowUi = false;
+        Panel("OpenPlayerPanel", first);
+        Check(!events.IsPlayerUiPaused, "Disabled setting leaves gameplay running");
+        progress.pauseOnShowUi = true;
+        var waiting = Queue("Wait(5); finished=1;");
+        Queue("RegressionPauseTask(1);");
+        int oldMoves = 0, newMoves = 0;
+        events.StartSceneMove(() => { oldMoves++; return false; });
+        Tick();
+        float before = WaitLeft(waiting), seconds = progress.seconds, time = remaining;
+        int oldCount = oldMoves;
+        Panel("OpenPlayerPanel", first);
+        var action = Queue("Wait(5); RegressionPauseTask(8); done=1;");
+        events.StartSceneMove(() => { newMoves++; return false; });
+        Tick();
+        Panel("OpenPlayerPanel", second);
+        Panel("ClosePlayerPanel", first);
+        float actionTime = WaitLeft(action);
+        Tick();
+        Check(events.IsPlayerUiPaused && progress.seconds == seconds && DynamicGlobalSettings.pauseNav &&
+            WaitLeft(waiting) == before && remaining == time && oldMoves == oldCount, "Existing world, Wait, task and detached moves freeze across overlapping panels");
+        Check(Mathf.Abs(WaitLeft(action) - (actionTime - TimeManager.GetDeltaTime())) < .00001f && newMoves == 2,
+            "Panel actions keep their own Wait and detached moves");
+        action.stack.Last().num = 0;
+        Tick();
+        Check(Count(polls, 8) > 0 && remaining == time, "New command polls without resuming old movement");
+        finish.Add(8);
+        Tick(); Tick();
+        Check(Has(action, "done") && events.IsPlayerUiPaused, "An arbitrary panel event completes before closing");
+        Panel("ClosePlayerPanel", second);
+        Tick();
+        Check(!events.IsPlayerUiPaused && oldMoves == oldCount + 1 && Mathf.Abs(remaining - (time - .02f)) < .0001f &&
+            Mathf.Abs(WaitLeft(waiting) - (before - TimeManager.GetDeltaTime())) < .00001f, "Only one frame elapses on resume");
+        Panel("OpenPlayerPanel", first);
+        events.Reset();
+        Check(!events.IsPlayerUiPaused, "Reset releases open panel references");
     }
 
     private static void CancellationWhilePaused()

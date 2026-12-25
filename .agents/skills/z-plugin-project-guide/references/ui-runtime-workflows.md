@@ -34,6 +34,8 @@ Follow these rules:
 
 ## Product runtime flow
 
+ModStory Config toggles `ProgressForm.pauseOnShowUi`. PlaySceneMenu, PlayDataBackpack, PlayDataCharacter, PlayMission and PlayMap register their own controller on Show and unregister on Hide. With the setting enabled, only the final close resumes the scene, movement input and simulation clock. Story dialogs, notifications and HUD elements do not initiate this pause. Scene departure releases the panel pause before waiting for outstanding events, including when an action from a panel calls MoveToScene.
+
 Primary files:
 
 - `GameSample/MyScripts/Main/GameManager.cs`: global services and product entry.

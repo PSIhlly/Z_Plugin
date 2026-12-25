@@ -341,6 +341,7 @@
     <Compile Include="Assets\GameSample\MyScripts\Main\Event\Cmd\Mission\IsMissionAddedCmd.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Main\Event\Cmd\Character\IsStunCmd.cs" />
     <Compile Include="Assets\Z_Level3\Z_UI\Ui\Standard\UiAxisCtrl.cs" />
+    <Compile Include="Assets\GameSample\MyScripts\Main\Event\Cmd\Process\GetGameTimeCmd.cs" />
     <Compile Include="Assets\Z_Level3\Z_Map\Core\Object\ObjectInstance.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Mod\Ui\Parameter\UiModStoryItemParameterCtrl.cs" />
     <Compile Include="Assets\GameSample\MyScripts\Mod\Ui\Item\UiModStoryItemUnitConfigCtrl.cs" />

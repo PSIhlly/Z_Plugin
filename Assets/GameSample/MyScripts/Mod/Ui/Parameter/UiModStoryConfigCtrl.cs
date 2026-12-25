@@ -105,6 +105,13 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
                 Refresh();
             });
 
+            view.btn_pauseOnShowUi.onClick.AddListener(() =>
+            {
+                var progress = GameManager.instance.curProgress;
+                progress.pauseOnShowUi = !progress.pauseOnShowUi;
+                Refresh();
+            });
+
             view.btn_mission.onClick.AddListener(() =>
             {
                 GameManager.instance.curProgress.enableMission = !GameManager.instance.curProgress.enableMission;
@@ -303,6 +310,7 @@ namespace Ui.ModStory.ModStoryParameter.ModStoryConfig
             view.sta_skill.ChangeState(progress.enableSkill ? 1 : 0);
             view.sta_minimap.ChangeState(progress.enableMinimap ? 1 : 0);
             view.sta_largeMap.ChangeState(progress.enableLargeMap ? 1 : 0);
+            view.sta_pauseOnShowUi.ChangeState(progress.pauseOnShowUi ? 1 : 0);
             view.sta_mission.ChangeState(progress.enableMission ? 1 : 0);
             view.sta_antiOcclusion.ChangeState(progress.antiOcclusion ? 1 : 0);
             view.sta_allowDrop.ChangeState(progress.allowDrop ? 1 : 0);

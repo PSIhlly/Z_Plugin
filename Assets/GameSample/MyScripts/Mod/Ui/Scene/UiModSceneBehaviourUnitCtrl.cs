@@ -66,6 +66,32 @@ namespace Ui.ModSceneBehaviourUnit
             {
                 Close();
             });
+            view.btn_copy.onClick.AddListener(() =>
+            {
+                if (model.data != null && ModManager.instance.sceneCtrl.StartCopyFromUnit(model.data))
+                    Close();
+            });
+            view.btn_aligh.onClick.AddListener(() =>
+            {
+                var data = model.data;
+                if (!(data?.unit is MapUnit mapUnit) || data is TileUnitForm.Data)
+                    return;
+                var tile = mapUnit.belongTile;
+                if (tile == null)
+                    return;
+                var targetPos = tile.data.pos;
+                if (data.pos == targetPos)
+                    return;
+                using (ModManager.instance.sceneCtrl.BeginOperation())
+                {
+                    ModManager.instance.sceneCtrl.Track(data);
+                    MapManager.instance.updateCtrl.ApplyMove(mapUnit, targetPos, data.euler, true);
+                    if (mapUnit is ObjectUnit objectUnit)
+                        Z_EventHelper.Invoke(new ObjectEvent { type = MapEventType.Refresh, unit = objectUnit });
+                    ModManager.instance.sceneCtrl.ForceUpdate();
+                }
+                Refresh();
+            });
             view.btn_delete.onClick.AddListener(() =>
             {
                 var data = model.data;

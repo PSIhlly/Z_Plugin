@@ -29,6 +29,9 @@ namespace Ui.PlaySceneMain.PlayerTouchOpt
 
 
         }
+        private static bool CanControlPlayer() => GameManager.instance.curProgress?.blockProgramUid == 0 &&
+            GameManager.instance.evtCtrl?.IsPlayerUiPaused != true;
+
         public override void OnShow()
         {
             model.lastAttackStickTime = float.NegativeInfinity;
@@ -46,8 +49,8 @@ namespace Ui.PlaySceneMain.PlayerTouchOpt
 #endif
                     PlayManager.instance.sceneCtrl.SetPlayerMove(MapUtilController.MovementDeltaTime * dir);
                 },
-                canStartFunc = () => GameManager.instance.curProgress != null && GameManager.instance.curProgress.blockProgramUid == 0,
-                canContinueFunc = () => GameManager.instance.curProgress != null && GameManager.instance.curProgress.blockProgramUid == 0
+                canStartFunc = () => CanControlPlayer(),
+                canContinueFunc = () => CanControlPlayer()
 
             });
             view.model_attackStick.SetShow(true, new UiStickParam()
@@ -84,8 +87,8 @@ namespace Ui.PlaySceneMain.PlayerTouchOpt
                     if (PlayManager.instance.sceneCtrl.GetCurOptSkill()== SkillType.LightAttack)
                         PlayManager.instance.sceneCtrl.SetCurOptSkill(null);
                 },
-                canStartFunc = () => GameManager.instance.curProgress != null && GameManager.instance.curProgress.blockProgramUid == 0 && PlayManager.instance.sceneCtrl.GetCurOptSkill() == null,
-                canContinueFunc = () => GameManager.instance.curProgress != null && GameManager.instance.curProgress.blockProgramUid == 0 &&
+                canStartFunc = () => CanControlPlayer() && PlayManager.instance.sceneCtrl.GetCurOptSkill() == null,
+                canContinueFunc = () => CanControlPlayer() &&
                     (PlayManager.instance.sceneCtrl.GetCurOptSkill() == null || PlayManager.instance.sceneCtrl.GetCurOptSkill() == SkillType.LightAttack)
 
             });

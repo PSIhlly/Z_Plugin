@@ -27,6 +27,7 @@ namespace Ui.ModSceneUnit
             public Ipt ipt_posSetX;
             public Ipt ipt_posSetZ;
             public Ipt ipt_posSetY;
+            public Btn btn_copy;
         public UiModSceneUnitView(UiHolder uiHolder):base(uiHolder)
         {
 
@@ -39,6 +40,7 @@ namespace Ui.ModSceneUnit
             ipt_posSetX = uiHolder.elementTrsLst[6].GetComponent<Ipt>();
             ipt_posSetZ = uiHolder.elementTrsLst[7].GetComponent<Ipt>();
             ipt_posSetY = uiHolder.elementTrsLst[8].GetComponent<Ipt>();
+            btn_copy = uiHolder.elementTrsLst[9].GetComponent<Btn>();
         }
 
     }

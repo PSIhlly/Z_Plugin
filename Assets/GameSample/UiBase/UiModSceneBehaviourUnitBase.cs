@@ -133,6 +133,8 @@ using Ui.TriggerEventChoose;
             public UiParamCtrl sub_param;
             public GameObject go_trigger;
             public UiEventTriggerCtrl sub_trigger;
+            public Btn btn_copy;
+            public Btn btn_aligh;
         public UiModSceneBehaviourUnitView(UiHolder uiHolder):base(uiHolder)
         {
 
@@ -147,6 +149,8 @@ using Ui.TriggerEventChoose;
             sub_param = (UiParamCtrl) uiHolder.elementTrsLst[8].GetComponent<UiHolder>().ctrl;
             go_trigger = uiHolder.elementTrsLst[9].gameObject;
             sub_trigger = (UiEventTriggerCtrl) uiHolder.elementTrsLst[10].GetComponent<UiHolder>().ctrl;
+            btn_copy = uiHolder.elementTrsLst[11].GetComponent<Btn>();
+            btn_aligh = uiHolder.elementTrsLst[12].GetComponent<Btn>();
         }
 
     }

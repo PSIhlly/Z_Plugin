@@ -86,6 +86,7 @@ namespace Ui.PlayMap
         }
         public override void OnShow()
         {
+            GameManager.instance.evtCtrl?.OpenPlayerPanel(this);
             this.Register<MissionEvent>();
             missionRefreshPending = true;
             centerOnNextRefresh = true;
@@ -93,6 +94,7 @@ namespace Ui.PlayMap
         }
         public override void OnHide()
         {
+            GameManager.instance.evtCtrl?.ClosePlayerPanel(this);
             this.Unregister<MissionEvent>();
         }
         public void OnEvent(MissionEvent evt)

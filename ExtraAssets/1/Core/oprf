@@ -12163,5 +12163,187 @@
       }
     ],
     "showCondition": null
+  },
+  {
+    "uid": 101,
+    "name": "岩弹",
+    "labId": 16,
+    "protoUid": 0,
+    "icon": 210000,
+    "model": {
+      "id": 0,
+      "subPrefabUnitName": [
+        {
+          "v": 125049
+        }
+      ],
+      "subPrefabUnitPos": [
+        {
+          "v": "0|0|0"
+        }
+      ],
+      "subPrefabUnitScale": [
+        {
+          "v": "1|1|1"
+        }
+      ],
+      "subUnitTexsName": [
+        {
+          "v": [
+            {
+              "v": 1086
+            }
+          ]
+        }
+      ],
+      "animTimeInterval": 0.0,
+      "isObstacle": false,
+      "colliderScale": 1.0
+    },
+    "collision": false,
+    "events": [
+      {
+        "k": "onTileTouchEvent",
+        "v": {
+          "uid": -1,
+          "name": "onTileTouchEvent",
+          "evt": [
+            {
+              "v": 62
+            }
+          ],
+          "type": 0
+        }
+      },
+      {
+        "k": "onCharacterTouchEvent",
+        "v": {
+          "uid": -1,
+          "name": "onCharacterTouchEvent",
+          "evt": [
+            {
+              "v": 63
+            }
+          ],
+          "type": 0
+        }
+      },
+      {
+        "k": "onBoundaryTouchEvent",
+        "v": {
+          "uid": -1,
+          "name": "onBoundaryTouchEvent",
+          "evt": [
+            {
+              "v": 62
+            }
+          ],
+          "type": 0
+        }
+      },
+      {
+        "k": "onObjectTouchEvent",
+        "v": {
+          "uid": -1,
+          "name": "onObjectTouchEvent",
+          "evt": [
+            {
+              "v": 72
+            }
+          ],
+          "type": 0
+        }
+      },
+      {
+        "k": "onShowEvent",
+        "v": {
+          "uid": -1,
+          "name": "onShowEvent",
+          "evt": [
+            {
+              "v": 9
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "paramDic": [],
+    "minimapIcon": 210000,
+    "faceType": 0,
+    "animClip": [
+      {
+        "k": 0,
+        "v": [
+          {
+            "v": 1086
+          }
+        ]
+      },
+      {
+        "k": 1,
+        "v": []
+      },
+      {
+        "k": 2,
+        "v": []
+      },
+      {
+        "k": 3,
+        "v": []
+      },
+      {
+        "k": 4,
+        "v": []
+      }
+    ],
+    "isWangTile": false,
+    "boundsCollision": false,
+    "centerCollider": true,
+    "modelSizes": [
+      {
+        "k": 0,
+        "v": "1|1|1"
+      },
+      {
+        "k": 1,
+        "v": "1|1|1"
+      },
+      {
+        "k": 2,
+        "v": "1|1|1"
+      },
+      {
+        "k": 3,
+        "v": "1|1|1"
+      },
+      {
+        "k": 4,
+        "v": "1|1|1"
+      }
+    ],
+    "modelPositions": [
+      {
+        "k": 0,
+        "v": "0|0|0"
+      },
+      {
+        "k": 1,
+        "v": "0|0|0"
+      },
+      {
+        "k": 2,
+        "v": "0|0|0"
+      },
+      {
+        "k": 3,
+        "v": "0|0|0"
+      },
+      {
+        "k": 4,
+        "v": "0|0|0"
+      }
+    ],
+    "showCondition": null
   }
 ]

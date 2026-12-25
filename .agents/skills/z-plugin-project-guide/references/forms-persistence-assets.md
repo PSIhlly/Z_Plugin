@@ -117,6 +117,8 @@ Character, Object and Item Products and the base Tile MapTexture can store a nes
 
 ## JSON and story persistence
 
+`Progress.xlsx` persists optional `pauseOnShowUi` (default false) and `gameTimeTicks` (Int64, 100 ns per tick). A missing or negative tick count starts from the stored simulation seconds. PlayInfoController samples unscaled time during Play, resets the sampling baseline on scene entry and excludes configured player-panel pauses. Never persist panel references or the last sample timestamp.
+
 Generated JSON contains the primary key plus fields marked `write` and not marked `unsave`.
 
 ModCmdForms explicitly lists the 22 authored ModStory Core tables, five per-Scene map tables and eight embedded schema-only Forms. Keep this list aligned with GameSaveController, not the process-wide registries. Only the current Story overview is in scope. Exclude CmdLab, transient list rows and runtime Object copies. /get, /set (existing dot/index path) and /patch (object merge, array replacement) use generated Z_Json format including [{v}] lists and [{k,v}] dictionaries. Validate a detached draft before publishing only changed fields via generated setters. Keep primary keys, Product prototypes, Lab ownership, asset hashes, reserved media and compiled metadata protected. Recompile event code via TryApplyCode before commit; parameter v is Box JSON and must also update a warm GetValue(). /new uses ModAssetCtrl defaults. No arbitrary filesystem or Play Save access. /find filters /list by name; media rows expose a marker and metadata, not paths or payloads.

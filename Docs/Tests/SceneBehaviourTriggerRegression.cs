@@ -138,9 +138,9 @@ public static class SceneBehaviourTriggerRegression
             Check(unit.evtDic[Key].evt.SequenceEqual(new[] { 107 })
                 && prototype.events[Key].evt.SequenceEqual(new[] { 101, 102, 104 }), "editing the local index serializes extra without changing inherited rows");
             EventRows(window).Last().view.btn_add.onClick.Invoke(); notify.param.multipleChooseInfo.func(new EntryItem { id = 107 });
-            DriveRows(window.uiHolder); EventRows(window)[4].view.btn_delete.onClick.Invoke(); DriveRows(window.uiHolder);
+            DriveRows(window.uiHolder); ConfirmDelete(EventRows(window)[4].view.btn_delete, notify); DriveRows(window.uiHolder);
             Check(unit.evtDic[Key].evt.SequenceEqual(new[] { 107 }), "deleting a duplicate local ID addresses only the clicked suffix index");
-            window.view.btn_delete.onClick.Invoke();
+            ConfirmDelete(window.view.btn_delete, notify);
             Check(!unit.evtDic.ContainsKey(Key) && unit.GetEvt(Key).evt.SequenceEqual(new[] { 101, 102, 104 }),
                 "deleting the local binding preserves the entire inherited trigger");
             TriggerRows(panel).Single(row => row.model.prm.key == Key).view.btn_.onClick.Invoke(); Drive(window);
@@ -165,7 +165,7 @@ public static class SceneBehaviourTriggerRegression
             window.SetParam(new UiModStoryEventTriggerWindowParam { trigger = regular,
                 dic = new Dictionary<string, EventTriggerForm.Data> { [regular.name] = regular } });
             window.OnShow(); DriveRows(window.uiHolder);
-            var third = EventRows(window)[2]; third.view.btn_delete.onClick.Invoke(); DriveRows(window.uiHolder);
+            var third = EventRows(window)[2]; ConfirmDelete(third.view.btn_delete, notify); DriveRows(window.uiHolder);
             Check(regular.evt.SequenceEqual(new[] { 101, 102 }), "normal editor deletes the clicked duplicate index");
             Check(window.view.btn_delete.gameObject.activeSelf && EventRows(window)[0].view.btn_edit.gameObject.activeSelf, "pool reuse restores normal Story editing buttons");
             DriveRows(panel.uiHolder);
@@ -226,16 +226,22 @@ public static class SceneBehaviourTriggerRegression
             notify.param.multipleChooseInfo.func(new EntryItem { id = 109 }); DriveRows(window.uiHolder);
             Check(unit.evtDic["onGlobalVarChangeEvent$777"].evt.SequenceEqual(new[] { 109 }),
                 "local global events remain editable after renaming their variable");
-            EventRows(window)[0].view.btn_delete.onClick.Invoke(); DriveRows(window.uiHolder);
+            ConfirmDelete(EventRows(window)[0].view.btn_delete, notify); DriveRows(window.uiHolder);
             Check(unit.evtDic["onGlobalVarChangeEvent$777"].evt.Count == 0, "local global child-event deletion is persisted");
             EventRows(window).Last().view.btn_add.onClick.Invoke(); var deletedChoice = notify.param.multipleChooseInfo;
-            window.view.btn_delete.onClick.Invoke(); deletedChoice.func(new EntryItem { id = 110 });
+            ConfirmDelete(window.view.btn_delete, notify); deletedChoice.func(new EntryItem { id = 110 });
             Check(!unit.evtDic.ContainsKey("onGlobalVarChangeEvent$777") && prototype.events[globalKey].evt.SequenceEqual(new[] { 105 }),
                 "deleting a local global binding rejects pending event choices and preserves prototype bindings");
             string beforeStaleChoice = data.extra;
             GlobalRows(panel).Last().view.btn_.onClick.Invoke(); variableChoice = notify.param.chooseInfo;
             panel.OnHide();
             variableChoice.func(variableChoice.items.subs.Values.Single(item => item.id == 776));
+            // This synchronous Editor fixture has no frame loop to finish an animated close.
+            if (window.gameObject.TryGetComponent<UiTransitionRunner>(out var runner) && runner.IsClosing)
+            {
+                typeof(UiTransitionRunner).GetField("duration", Hidden).SetValue(runner, 0f);
+                typeof(UiTransitionRunner).GetMethod("Update", Hidden).Invoke(runner, null);
+            }
             Check(data.extra == beforeStaleChoice && !window.gameObject.activeSelf,
                 "hiding releases global bindings, closes its window, and rejects an outstanding variable choice");
             prototype.showCondition = new ShowConditionForm.Data(0, true, 776, ShowConditionJudge.NotLess,
@@ -283,7 +289,8 @@ public static class SceneBehaviourTriggerRegression
         root.elementTrsLst.AddRange(new[] { Button(root.gameObject, "bbg").transform,
             Component<Img>(root.gameObject, "image").transform, Text(root.gameObject, "name").transform,
             Button(root.gameObject, "close").transform, Button(root.gameObject, "delete").transform,
-            global.transform, global.transform, paramRow.transform, paramRow.transform, row.transform, row.transform });
+            global.transform, global.transform, paramRow.transform, paramRow.transform, row.transform, row.transform,
+            Button(root.gameObject, "btn_copy").transform, Button(root.gameObject, "btn_aligh").transform });
         var ctrl = new UiModSceneBehaviourUnitCtrl(); ctrl.BindHolderRecursively(root); return ctrl;
     }
 
@@ -356,9 +363,16 @@ public static class SceneBehaviourTriggerRegression
                 .Where(holder => holder.gameObject.activeSelf && holder.ctrl is UiPrmCtrl)
                 .All(holder => ((UiPrmCtrl)holder.ctrl).view.btn_edit.interactable),
             "Product global bindings restore editable parameter Buttons after reusing read-only instance rows");
-        window.view.btn_delete.onClick.Invoke(); DriveRows(root);
+        ConfirmDelete(window.view.btn_delete, notify); DriveRows(root);
         Check(second.Count == 0, "Product global bindings remain deletable through the common window");
         list.Clear(); list.Clear(); Check(!Rows().Any(), "clearing a global Model is idempotent");
+    }
+    private static void ConfirmDelete(Btn button, UiNotifyCtrl notify)
+    {
+        var previous = notify.param?.popupInfo;
+        button.onClick.Invoke();
+        var popup = notify.param?.popupInfo;
+        Check(popup != null && popup != previous && popup.funcs[0](), "confirm the current delete prompt");
     }
     private static UiEventCtrl[] EventRows(UiModStoryEventTriggerWindowCtrl window) => window.uiHolder.subUiHolderLst
         .Where(holder => holder.gameObject.activeSelf && holder.ctrl is UiEventCtrl).OrderBy(holder => holder.transform.GetSiblingIndex())

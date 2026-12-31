@@ -28,7 +28,8 @@ public static class CharacterReferenceRegression
             var play = CreateManager<PlayManager>();
             var scene = new PlaySceneController(play);
             play.sceneCtrl = scene;
-            foreach (var form in new[] { typeof(CharacterProductForm), typeof(SkillProductForm),
+            foreach (var form in new[] { typeof(GameParamForm), typeof(CharacterParamForm), typeof(BoxDataForm),
+                typeof(CharacterProductForm), typeof(SkillProductForm),
                 typeof(GameCmdDataForm), typeof(GameCmdTypeDataForm) })
                 form.GetMethod("Register", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
             typeof(CharacterCmd).GetMethod("Init", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, null);
@@ -64,6 +65,7 @@ public static class CharacterReferenceRegression
             var unitB = Unit(97201, copyB.uid);
             var unitA = Unit(97202, copyA.uid);
             var uniqueUnit = Unit(97203, unique.uid);
+            CheckPlacementParameter(unique, uniqueUnit);
 
             Check(CharacterProductForm.ResolveReferences(template.uid).SequenceEqual(new[] { copyA, copyB }),
                 "template Products resolve every runtime copy without returning the mutable template");
@@ -236,6 +238,20 @@ public static class CharacterReferenceRegression
     }
 
     private static string Handle(int uid) => "$ch$" + uid + "$ch$";
+
+    private static void CheckPlacementParameter(CharacterProductForm.Data product, CharacterUnitForm.Data row)
+    {
+        GameParamForm.RegisterGet();
+        const string key = "trigger";
+        var value = new CharacterParamForm.Data(-1, key, default, "", "", "", default);
+        value.SetValue("gate");
+        row.unit.SetParamOverride(key, value);
+        var task = new InterpretAsyncTask(null);
+        new GetSceneObjectParameterCmd().Execute(new[] { CodeHelper.CreateBoxByStr(key), CodeHelper.CreateBoxByStr(Handle(product.uid)) },
+            new Dictionary<string, BoxDataForm.Data>(), task);
+        Check(task.error == null && task.res[0].str == "gate" && !product.paramDic.ContainsKey(key),
+            "scene parameter query resolves the live Character placement without changing Product parameters");
+    }
 
     private static void CheckParameterResultOwnership(CharacterProductForm.Data live, CharacterProductForm.Data template)
     {

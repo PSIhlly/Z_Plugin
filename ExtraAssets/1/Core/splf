@@ -1,11 +1,110 @@
 [
   {
-    "uid": 97,
-    "name": "树妖e技能",
-    "desc": "",
+    "uid": 115,
+    "name": "火水木金土符「贤者之石」",
+    "desc": "同时向自身6个方向发射玉弹，并朝敌人发射札弹、剑弹、岩弹、冰星弹，间隔0.5秒三轮",
     "labId": 10,
     "protoUid": 0,
-    "icon": 210000,
+    "icon": 318,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 3
+      }
+    ],
+    "characterUid": 0,
+    "cd": 50.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 93
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 114,
+    "name": "火符「火神之光」",
+    "desc": "向自身6个方向发射玉弹，间隔0.5秒三轮",
+    "labId": 10,
+    "protoUid": 0,
+    "icon": 47,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 2
+      }
+    ],
+    "characterUid": 0,
+    "cd": 20.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 92
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 113,
+    "name": "彩符「极彩台风」",
+    "desc": "向敌人以2倍速度移动至多10格，期间以自身为中心6个方向发射麟弹，间隔1秒三轮",
+    "labId": 10,
+    "protoUid": 0,
+    "icon": 103,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 3
+      }
+    ],
+    "characterUid": 0,
+    "cd": 40.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 91
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 112,
+    "name": "华符「芳华绚烂」",
+    "desc": "向敌人以2倍速度移动至多5格，随后朝敌人扇形发射3枚麟弹，间隔0.5秒两轮",
+    "labId": 10,
+    "protoUid": 0,
+    "icon": 160,
     "paramDic": [],
     "skillTypes": [
       {
@@ -23,7 +122,7 @@
           "name": "invoke",
           "evt": [
             {
-              "v": 73
+              "v": 90
             }
           ],
           "type": 0
@@ -33,16 +132,20 @@
     "triggerConditionUid": 0
   },
   {
-    "uid": 91,
-    "name": "梦想天生",
-    "desc": "",
-    "labId": 13,
+    "uid": 109,
+    "name": "冻符「完美冻结」",
+    "desc": "向8个方向同时发射星弹，连续3轮，命中后2秒内速度-4",
+    "labId": 10,
     "protoUid": 0,
-    "icon": 267,
+    "icon": 87,
     "paramDic": [],
-    "skillTypes": [],
+    "skillTypes": [
+      {
+        "v": 3
+      }
+    ],
     "characterUid": 0,
-    "cd": 1.0,
+    "cd": 20.0,
     "lastUseTime": 0.0,
     "events": [
       {
@@ -52,7 +155,7 @@
           "name": "invoke",
           "evt": [
             {
-              "v": 67
+              "v": 89
             }
           ],
           "type": 0
@@ -62,12 +165,45 @@
     "triggerConditionUid": 0
   },
   {
-    "uid": 88,
-    "name": "咲夜的世界",
-    "desc": "大范围时间停止7秒",
-    "labId": 41,
+    "uid": 108,
+    "name": "冰符「冰柱散落」",
+    "desc": "向前方扇形发射4枚星弹，连续3轮，命中后2秒内速度-4",
+    "labId": 10,
     "protoUid": 0,
-    "icon": 2890,
+    "icon": 33,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 2
+      }
+    ],
+    "characterUid": 0,
+    "cd": 10.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 88
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 106,
+    "name": "开海「摩西之奇迹」",
+    "desc": "以面朝方向为轴左右各发射一个星弹，六波逐渐张开、再六波逐渐合拢",
+    "labId": 52,
+    "protoUid": 0,
+    "icon": 1089,
     "paramDic": [],
     "skillTypes": [
       {
@@ -85,7 +221,601 @@
           "name": "invoke",
           "evt": [
             {
-              "v": 65
+              "v": 82
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 105,
+    "name": "奇迹「白昼的客星」",
+    "desc": "向5个方向依次发射4个星弹",
+    "labId": 52,
+    "protoUid": 0,
+    "icon": 33,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 2
+      }
+    ],
+    "characterUid": 0,
+    "cd": 10.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 81
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 104,
+    "name": "萃符「户隐山之投」",
+    "desc": "向敌人投出慢速岩弹，命中时造成10倍攻击力伤害，并向6个方向依次发射3个麟弹",
+    "labId": 49,
+    "protoUid": 0,
+    "icon": 1087,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 3
+      }
+    ],
+    "characterUid": 0,
+    "cd": 30.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 80
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 103,
+    "name": "妖鬼「疏」",
+    "desc": "向6个方向依次发射3个麟弹",
+    "labId": 49,
+    "protoUid": 0,
+    "icon": 160,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 2
+      }
+    ],
+    "characterUid": 0,
+    "cd": 10.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 79
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 96,
+    "name": "树妖q技能",
+    "desc": "",
+    "labId": 10,
+    "protoUid": 0,
+    "icon": 210000,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 3
+      }
+    ],
+    "characterUid": 0,
+    "cd": 10.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 74
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 8287,
+    "name": "玉弹",
+    "desc": "发射魔法弹攻击敌人",
+    "labId": 10,
+    "protoUid": 0,
+    "icon": 47,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 0
+      }
+    ],
+    "characterUid": 0,
+    "cd": 0.3,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 70
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 8286,
+    "name": "神鬼·潜行者",
+    "desc": "",
+    "labId": 42,
+    "protoUid": 0,
+    "icon": 97,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 3
+      }
+    ],
+    "characterUid": 0,
+    "cd": 30.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 69
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 8285,
+    "name": "红符·绯红之主",
+    "desc": "",
+    "labId": 42,
+    "protoUid": 0,
+    "icon": 47,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 2
+      }
+    ],
+    "characterUid": 0,
+    "cd": 10.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 68
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 1356,
+    "name": "毒刺",
+    "desc": "",
+    "labId": 10,
+    "protoUid": 0,
+    "icon": 365,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 0
+      }
+    ],
+    "characterUid": 0,
+    "cd": 1.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 37
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 26,
+    "name": "灵符·梦想封印",
+    "desc": "四面八方发出星弹的魔法",
+    "labId": 13,
+    "protoUid": 0,
+    "icon": 46,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 2
+      }
+    ],
+    "characterUid": 0,
+    "cd": 10.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 66
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 9,
+    "name": "剑弹",
+    "desc": "发射飞剑弹攻击敌人",
+    "labId": 10,
+    "protoUid": 0,
+    "icon": 53,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 0
+      }
+    ],
+    "characterUid": 0,
+    "cd": 0.3,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 19
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 17,
+    "name": "魔炮·最终火花",
+    "desc": "集中一个方向发射大量星弹的魔法",
+    "labId": 9,
+    "protoUid": 0,
+    "icon": 972,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 3
+      }
+    ],
+    "characterUid": 0,
+    "cd": 30.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 23
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 3,
+    "name": "札弹",
+    "desc": "发射追踪符弹攻击敌人",
+    "labId": 10,
+    "protoUid": 0,
+    "icon": 46,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 0
+      }
+    ],
+    "characterUid": 0,
+    "cd": 0.4,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 5
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 4,
+    "name": "星弹",
+    "desc": "发射魔法弹攻击敌人",
+    "labId": 10,
+    "protoUid": 0,
+    "icon": 33,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 0
+      }
+    ],
+    "characterUid": 0,
+    "cd": 0.3,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 6
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 5,
+    "name": "魔符·星屑幻想",
+    "desc": "四面八方发出星弹的魔法",
+    "labId": 9,
+    "protoUid": 0,
+    "icon": 2,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 2
+      }
+    ],
+    "characterUid": 0,
+    "cd": 10.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 13
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 11,
+    "name": "触击",
+    "desc": "",
+    "labId": 0,
+    "protoUid": 0,
+    "icon": 210000,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 0
+      }
+    ],
+    "characterUid": 0,
+    "cd": 1.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 18
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 76,
+    "name": "麟弹",
+    "desc": "发射麟弹攻击敌人",
+    "labId": 10,
+    "protoUid": 0,
+    "icon": 160,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 0
+      }
+    ],
+    "characterUid": 0,
+    "cd": 0.25,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 34
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 15796,
+    "name": "大星弹",
+    "desc": "发射魔法弹攻击敌人",
+    "labId": 10,
+    "protoUid": 0,
+    "icon": 33,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 0
+      }
+    ],
+    "characterUid": 0,
+    "cd": 0.3,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 20
+            }
+          ],
+          "type": 0
+        }
+      }
+    ],
+    "triggerConditionUid": 0
+  },
+  {
+    "uid": 1551,
+    "name": "幽灵e技能",
+    "desc": "",
+    "labId": 10,
+    "protoUid": 0,
+    "icon": 210000,
+    "paramDic": [],
+    "skillTypes": [
+      {
+        "v": 2
+      }
+    ],
+    "characterUid": 0,
+    "cd": 10.0,
+    "lastUseTime": 0.0,
+    "events": [
+      {
+        "k": "invoke",
+        "v": {
+          "uid": -1,
+          "name": "invoke",
+          "evt": [
+            {
+              "v": 41
             }
           ],
           "type": 0
@@ -131,243 +861,12 @@
     "triggerConditionUid": 0
   },
   {
-    "uid": 1551,
-    "name": "幽灵e技能",
-    "desc": "",
-    "labId": 10,
+    "uid": 88,
+    "name": "咲夜的世界",
+    "desc": "大范围时间停止7秒",
+    "labId": 41,
     "protoUid": 0,
-    "icon": 210000,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 2
-      }
-    ],
-    "characterUid": 0,
-    "cd": 10.0,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 41
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 15796,
-    "name": "大星弹",
-    "desc": "发射魔法弹攻击敌人",
-    "labId": 10,
-    "protoUid": 0,
-    "icon": 33,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 0
-      }
-    ],
-    "characterUid": 0,
-    "cd": 0.3,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 20
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 76,
-    "name": "麟弹",
-    "desc": "发射麟弹攻击敌人",
-    "labId": 10,
-    "protoUid": 0,
-    "icon": 160,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 0
-      }
-    ],
-    "characterUid": 0,
-    "cd": 0.25,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 34
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 11,
-    "name": "触击",
-    "desc": "",
-    "labId": 0,
-    "protoUid": 0,
-    "icon": 210000,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 0
-      }
-    ],
-    "characterUid": 0,
-    "cd": 1.0,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 18
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 5,
-    "name": "魔符·星屑幻想",
-    "desc": "四面八方发出星弹的魔法",
-    "labId": 9,
-    "protoUid": 0,
-    "icon": 2,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 2
-      }
-    ],
-    "characterUid": 0,
-    "cd": 10.0,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 13
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 4,
-    "name": "星弹",
-    "desc": "发射魔法弹攻击敌人",
-    "labId": 10,
-    "protoUid": 0,
-    "icon": 33,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 0
-      }
-    ],
-    "characterUid": 0,
-    "cd": 0.3,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 6
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 3,
-    "name": "札弹",
-    "desc": "发射追踪符弹攻击敌人",
-    "labId": 10,
-    "protoUid": 0,
-    "icon": 46,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 0
-      }
-    ],
-    "characterUid": 0,
-    "cd": 0.4,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 5
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 17,
-    "name": "魔炮·最终火花",
-    "desc": "集中一个方向发射大量星弹的魔法",
-    "labId": 9,
-    "protoUid": 0,
-    "icon": 972,
+    "icon": 2890,
     "paramDic": [],
     "skillTypes": [
       {
@@ -385,7 +884,7 @@
           "name": "invoke",
           "evt": [
             {
-              "v": 23
+              "v": 65
             }
           ],
           "type": 0
@@ -395,84 +894,14 @@
     "triggerConditionUid": 0
   },
   {
-    "uid": 9,
-    "name": "剑弹",
-    "desc": "发射飞剑弹攻击敌人",
-    "labId": 10,
-    "protoUid": 0,
-    "icon": 53,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 0
-      }
-    ],
-    "characterUid": 0,
-    "cd": 0.3,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 19
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 26,
-    "name": "灵符·梦想封印",
-    "desc": "四面八方发出星弹的魔法",
+    "uid": 91,
+    "name": "梦想天生",
+    "desc": "",
     "labId": 13,
     "protoUid": 0,
-    "icon": 46,
+    "icon": 267,
     "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 2
-      }
-    ],
-    "characterUid": 0,
-    "cd": 10.0,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 66
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 1356,
-    "name": "毒刺",
-    "desc": "",
-    "labId": 10,
-    "protoUid": 0,
-    "icon": 365,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 0
-      }
-    ],
+    "skillTypes": [],
     "characterUid": 0,
     "cd": 1.0,
     "lastUseTime": 0.0,
@@ -484,7 +913,7 @@
           "name": "invoke",
           "evt": [
             {
-              "v": 37
+              "v": 67
             }
           ],
           "type": 0
@@ -494,107 +923,8 @@
     "triggerConditionUid": 0
   },
   {
-    "uid": 8285,
-    "name": "红符·绯红之主",
-    "desc": "",
-    "labId": 42,
-    "protoUid": 0,
-    "icon": 47,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 2
-      }
-    ],
-    "characterUid": 0,
-    "cd": 10.0,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 68
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 8286,
-    "name": "神鬼·潜行者",
-    "desc": "",
-    "labId": 42,
-    "protoUid": 0,
-    "icon": 97,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 3
-      }
-    ],
-    "characterUid": 0,
-    "cd": 30.0,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 69
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 8287,
-    "name": "玉弹",
-    "desc": "发射魔法弹攻击敌人",
-    "labId": 10,
-    "protoUid": 0,
-    "icon": 47,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 0
-      }
-    ],
-    "characterUid": 0,
-    "cd": 0.3,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 70
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 96,
-    "name": "树妖q技能",
+    "uid": 97,
+    "name": "树妖e技能",
     "desc": "",
     "labId": 10,
     "protoUid": 0,
@@ -602,44 +932,11 @@
     "paramDic": [],
     "skillTypes": [
       {
-        "v": 3
-      }
-    ],
-    "characterUid": 0,
-    "cd": 10.0,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 74
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 103,
-    "name": "妖鬼「疏」",
-    "desc": "向6个方向依次发射3个麟弹",
-    "labId": 49,
-    "protoUid": 0,
-    "icon": 160,
-    "paramDic": [],
-    "skillTypes": [
-      {
         "v": 2
       }
     ],
     "characterUid": 0,
-    "cd": 10.0,
+    "cd": 15.0,
     "lastUseTime": 0.0,
     "events": [
       {
@@ -649,106 +946,7 @@
           "name": "invoke",
           "evt": [
             {
-              "v": 79
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 104,
-    "name": "萃符「户隐山之投」",
-    "desc": "向敌人投出慢速岩弹，命中时造成10倍攻击力伤害，并向6个方向依次发射3个麟弹",
-    "labId": 49,
-    "protoUid": 0,
-    "icon": 1087,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 3
-      }
-    ],
-    "characterUid": 0,
-    "cd": 30.0,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 80
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 105,
-    "name": "奇迹「白昼的客星」",
-    "desc": "向5个方向依次发射4个星弹",
-    "labId": 52,
-    "protoUid": 0,
-    "icon": 33,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 2
-      }
-    ],
-    "characterUid": 0,
-    "cd": 10.0,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 81
-            }
-          ],
-          "type": 0
-        }
-      }
-    ],
-    "triggerConditionUid": 0
-  },
-  {
-    "uid": 106,
-    "name": "开海「摩西之奇迹」",
-    "desc": "以面朝方向为轴左右各发射一个星弹，六波逐渐张开、再六波逐渐合拢",
-    "labId": 52,
-    "protoUid": 0,
-    "icon": 1089,
-    "paramDic": [],
-    "skillTypes": [
-      {
-        "v": 3
-      }
-    ],
-    "characterUid": 0,
-    "cd": 30.0,
-    "lastUseTime": 0.0,
-    "events": [
-      {
-        "k": "invoke",
-        "v": {
-          "uid": -1,
-          "name": "invoke",
-          "evt": [
-            {
-              "v": 82
+              "v": 73
             }
           ],
           "type": 0

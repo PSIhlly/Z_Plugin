@@ -329,6 +329,8 @@ public static class ModStoryCmdRegression
             LanguageManager.instance.SetLanguage(language);
             string handoff = Do("/help");
             Check(handoff.Contains(token) && handoff.Contains("print(cmd('/forms'))")
+                && handoff.Contains("connect_failed") && handoff.Contains("response_timeout")
+                && handoff.Contains("not_started") && handoff.Contains("unknown") && handoff.Contains("new_api_error")
                 && handoff.Contains(language == Language.Cn ? "待命" : "stand by")
                 && handoff.Contains("/help assets") && handoff.Contains("/help make")
                 && handoff.Contains("/help edit") && handoff.Contains("/help event")
@@ -356,16 +358,30 @@ public static class ModStoryCmdRegression
         LanguageManager.instance.SetLanguage(originalLanguage);
         var pending = type.GetProperty("HasRequest", Instance);
         var pump = typeof(ModManager).GetMethod("PumpCommands", Instance);
-        JObject Send(string line)
+        JObject SendBytes(byte[] bytes)
         {
             using var client = new TcpClient("127.0.0.1", port);
-            client.ReceiveTimeout = 5000;
+            client.ReceiveTimeout = 15000;
             var stream = client.GetStream();
-            byte[] bytes = Encoding.UTF8.GetBytes(line + "\n");
             stream.Write(bytes, 0, bytes.Length);
             return JObject.Parse(new StreamReader(stream).ReadLine());
         }
-        Check(!(bool)Send("wrong /forms")["ok"], "invalid token");
+        JObject Send(string line) => SendBytes(Encoding.UTF8.GetBytes(line + "\n"));
+        void Rejected(JObject response, string code)
+        {
+            Check(!(bool)response["ok"] && (string)response["code"] == code
+                && (string)response["execution"] == "not_started" && !string.IsNullOrEmpty((string)response["result"])
+                && !response.ToString().Contains(token), "rejection diagnostic " + code);
+        }
+        Rejected(Send("wrong /forms"), "invalid_session");
+        Rejected(Send(token + " "), "empty_command");
+        Rejected(SendBytes(new byte[] { 0xff, 10 }), "invalid_utf8");
+        Rejected(SendBytes(Encoding.UTF8.GetBytes(token + " /forms")), "read_failed");
+        var game = GameManager.instance;
+        string before = game.curStory.desc;
+        Rejected(Send(token + " /set Story 1 desc \"timed out\""), "editor_timeout");
+        pump.Invoke(mod, null);
+        Check(!(bool)pending.GetValue(server) && game.curStory.desc == before, "no delayed write after timeout");
         JToken Request(string command, bool expected = true)
         {
             var task = Task.Run(() => Send(token + " " + command));
@@ -373,9 +389,12 @@ public static class ModStoryCmdRegression
             pump.Invoke(mod, null);
             var response = task.Result;
             Check((bool)response["ok"] == expected, command + " IPC status");
+            if (expected) Check(response["code"] == null && response["execution"] == null, "unchanged success envelope");
+            else if ((string)response["code"] == "editor_busy") Rejected(response, "editor_busy");
+            else Check((string)response["code"] == "command_failed" && (string)response["execution"] == "unknown",
+                "command failure details");
             return response["result"];
         }
-        var game = GameManager.instance;
         Check((string)Request("/help") == Do("/help"), "TCP handoff matches input panel");
         Check((string)Request("/help event") == Do("/help event"), "TCP event reference is accessible on demand");
         Check((int)Request("/find StoryTexAsset 竹丛")["total"] == 2, "TCP media lookup");
@@ -443,9 +462,12 @@ public static class ModStoryCmdRegression
         Check((string)Request("/get Story 1 desc") == "测试！", "same IPC session on return");
         using var idle = new TcpClient("127.0.0.1", port);
         byte[] queued = Encoding.UTF8.GetBytes(token + " /set Story 1 desc \"stale\"\n");
-        idle.GetStream().Write(queued, 0, queued.Length);
+        idle.ReceiveTimeout = 5000;
+        var idleStream = idle.GetStream();
+        idleStream.Write(queued, 0, queued.Length);
         Check(SpinWait.SpinUntil(() => (bool)pending.GetValue(server), 5000), "pending before close");
         mod.EndStory();
+        Rejected(JObject.Parse(new StreamReader(idleStream).ReadLine()), "session_closed");
         pump.Invoke(mod, null);
         Check(GameManager.instance.curStory.desc == "测试！", "dropped on close");
         Check(session.GetValue(null) == null, "session released");

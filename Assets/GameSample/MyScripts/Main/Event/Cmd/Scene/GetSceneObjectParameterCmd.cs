@@ -28,13 +28,16 @@ namespace Z_Code
         protected override bool ExecuteInternal(BoxDataForm.Data[] prm, InterpretAsyncTask asyncTask)
         {
             string name = prm[1].str;
-            var unit = GlobalEventHelper.ResolveSceneObjectUnit(prm[0].str);
+            // Hp change triggers pass a Character Product reference. The placement's
+            // extra.prm overrides belong to its live Unit, not the shared Product.
+            bool character = CharacterProductForm.TryGetReferenceUid(prm[0].str, out _);
+            var unit = SceneUnitCommand.Resolve(prm[0].str);
             GameParamForm.Data parameter = null;
             if (!string.IsNullOrEmpty(name))
             {
                 if (unit != null)
                     unit.paramInfo.TryGetValue(name, out parameter);
-                if (parameter == null)
+                if (parameter == null && !character)
                 {
                     var products = GlobalEventHelper.ResolveSceneObjectProducts(prm[0].str);
                     if (products.Count > 0 && products[0].paramDic != null
@@ -48,7 +51,7 @@ namespace Z_Code
                         parameter = templateParameter;
                 }
             }
-            if (parameter == null && !string.IsNullOrEmpty(name))
+            if (parameter == null && !character && !string.IsNullOrEmpty(name))
                 parameter = MapObjectParamForm.DataByName.GetDv(name, null);
             asyncTask.res = new BoxDataForm.Data[]
             {

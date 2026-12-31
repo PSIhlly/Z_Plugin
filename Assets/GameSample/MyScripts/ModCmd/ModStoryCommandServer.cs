@@ -34,19 +34,31 @@ internal sealed class ModStoryCommandServer : IDisposable
 
     public void Dispose()
     {
+        bool notifyPending;
         lock (gate)
         {
             if (stopped) return;
             stopped = true;
+            notifyPending = pending != null;
+            if (notifyPending)
+                reply = Rejected("session_closed", "编辑会话已结束或切换，请重新获取 /help。Editor session closed. Get fresh /help.");
             pending = null;
             Monitor.PulseAll(gate);
         }
         listener.Stop();
-        client?.Close();
+        // A queued command was definitely not started. Let the worker send the
+        // rejection and close its own connection under the normal send timeout.
+        if (!notifyPending) client?.Close();
     }
 
-    internal static string Reply(bool ok, JToken result) =>
-        new JObject { ["ok"] = ok, ["result"] = result }.ToString(Newtonsoft.Json.Formatting.None);
+    internal static string Success(JToken result) =>
+        new JObject { ["ok"] = true, ["result"] = result }.ToString(Newtonsoft.Json.Formatting.None);
+
+    internal static string Rejected(string code, string reason) => Failure(code, reason, "not_started");
+
+    internal static string Failure(string code, JToken reason, string execution = "unknown") =>
+        new JObject { ["ok"] = false, ["result"] = reason, ["code"] = code, ["execution"] = execution }
+            .ToString(Newtonsoft.Json.Formatting.None);
 
     internal void Pump(Func<string, string> execute)
     {
@@ -59,7 +71,7 @@ internal sealed class ModStoryCommandServer : IDisposable
         }
         string response;
         try { response = execute(command); }
-        catch (Exception error) { response = Reply(false, error.Message); }
+        catch (Exception error) { response = Failure("execution_error", error.Message); }
         lock (gate)
         {
             reply = response;
@@ -80,7 +92,7 @@ internal sealed class ModStoryCommandServer : IDisposable
                 if (!Monitor.Wait(gate, 10000) && pending != null)
                 {
                     pending = null;
-                    return Reply(false, "ModStory not responding; command not executed.");
+                    return Rejected("editor_timeout", "Unity 主线程 10 秒内未接收指令，未执行。可能处于暂停、后台挂起、加载或繁忙状态，请切回编辑器并确认运行正常。Unity did not pick up the command in 10s. Check pause, background suspension or loading.");
                 }
             }
             return reply;
@@ -105,13 +117,7 @@ internal sealed class ModStoryCommandServer : IDisposable
                         connection.ReceiveTimeout = 3000;
                         connection.SendTimeout = 5000;
                         var stream = connection.GetStream();
-                        var line = ReadLine(stream);
-                        string result;
-                        if (line == null) result = Reply(false, "Expected one UTF-8 line, max 1 MiB.");
-                        else if (!line.StartsWith(token + " ", StringComparison.Ordinal))
-                            result = Reply(false, "Invalid ModStory session.");
-                        else result = Dispatch(line.Substring(token.Length + 1).Trim());
-
+                        var result = HandleRequest(stream);
                         if (result == null) return;
                         var bytes = Utf8.GetBytes(result + "\n");
                         stream.Write(bytes, 0, bytes.Length);
@@ -128,6 +134,30 @@ internal sealed class ModStoryCommandServer : IDisposable
         catch (Exception) when (stopped) { }
         catch (SocketException) { }
         finally { Dispose(); }
+    }
+
+    private string HandleRequest(NetworkStream stream)
+    {
+        string line;
+        try { line = ReadLine(stream); }
+        catch (DecoderFallbackException)
+        {
+            return Rejected("invalid_utf8", "指令编码错误，请用 UTF-8 发送。Expected UTF-8.");
+        }
+        catch (IOException)
+        {
+            // A read timeout can leave the connection writable. A disconnected
+            // peer is handled by Serve when it attempts the single response.
+            return Rejected("read_failed", "接收指令超时或中断，请检查连接及末尾换行。Read timed out or interrupted. Check the connection and LF terminator.");
+        }
+        if (line == null)
+            return Rejected("invalid_frame", "未收到完整指令或超过 1 MiB，请用换行结束。Expected one LF-terminated line up to 1 MiB.");
+        if (!line.StartsWith(token + " ", StringComparison.Ordinal))
+            return Rejected("invalid_session", "令牌错误或会话已更换，请从当前模组重新复制 /help。Invalid session. Get fresh /help from this mod.");
+        string command = line.Substring(token.Length + 1).Trim();
+        if (command.Length == 0)
+            return Rejected("empty_command", "未提供指令。Missing command.");
+        return Dispatch(command);
     }
 
     private static string ReadLine(NetworkStream stream)

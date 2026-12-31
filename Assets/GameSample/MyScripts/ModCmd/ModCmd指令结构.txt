@@ -24,8 +24,12 @@ TileUnit.mapPos 是按 mapUnitSize 换算后的格子索引；默认格子大小
 进入、退出地图无需更换端口或令牌。加载时可能返回忙，等加载结束再查询 /forms。
 只交给可信本机客户端；令牌包含修改权限。退出当前模组、切换模组或进入试玩后失效。
 每条命令单独连接：UTF-8 无 BOM，发送 TOKEN + 一个空格 + 命令 + LF，总长最多 1 MiB。
-读取一行 JSON：{"ok":true,"result":...} 或 {"ok":false,"result":"原因"}，断开。
-无请求 ID，不要在超时/断线后自动重试写入，先查询确认。Unity 须保持运行、未暂停。
+读取一行 JSON 后断开。成功为 {"ok":true,"result":...}，失败如 {"ok":false,"result":"原因","code":"editor_timeout","execution":"not_started"}。
+not_started 表示确认未执行。editor_timeout 表示 Unity 主线程 10 秒内未接手，已取消排队。检查暂停、后台挂起或加载。已接手的命令不受此取消规则影响。
+invalid_session 或 session_closed 时重新复制 /help。editor_busy 时等待编辑器就绪，editing_blocked 时先结束输入或关闭弹窗。
+无法建立连接时服务端无法回包，/help 示例在客户端生成 connect_failed。确认运行在同一台电脑上，编辑器未退出，端口仍有效。
+unknown 表示无法确认最终结果。执行失败、发出后超时或断线时先查询核对，不自动重发写入。本机协议没有请求 ID。
+HTTP 500 或 new_api_error 需通过外部 API 的 request id 排查网关、上游服务或网络，无法据此判断本机命令是否执行。
 输入框不加 TOKEN，直接输入命令。结果弹窗可复制全文。外部写入前关闭弹窗并结束编辑。
 
 以下为语法参考，不是待执行任务。实际操作需根据用户要求确认目标及真实 id 或 uid：

@@ -107,8 +107,8 @@ MonoBehaviour:
   - {fileID: 7526243186870252916}
   - {fileID: 3405736143349363199}
   - {fileID: 3405736143349363199}
-  - {fileID: 8100200300700202}
-  - {fileID: 8100200300700212}
+  - {fileID: 8100200300700203}
+  - {fileID: 8100200300700213}
   subUiHolderLst:
   - {fileID: 6829112918085643350}
   - {fileID: 143266725698341480}
@@ -1907,7 +1907,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2389016914556369618, guid: d79b86deef4f14948a63457cf91c662d, type: 3}
       propertyPath: m_Name
-      value: btn_delete
+      value: btn_copy
       objectReference: {fileID: 0}
     - target: {fileID: 2389016914556369619, guid: d79b86deef4f14948a63457cf91c662d, type: 3}
       propertyPath: m_SizeDelta.x
@@ -2059,6 +2059,11 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8269374932837638351, guid: d79b86deef4f14948a63457cf91c662d, type: 3}
   m_PrefabInstance: {fileID: 8100200300700201}
   m_PrefabAsset: {fileID: 0}
+--- !u!224 &8100200300700203 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2389016914556369619, guid: d79b86deef4f14948a63457cf91c662d, type: 3}
+  m_PrefabInstance: {fileID: 8100200300700201}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8100200300700211
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2069,7 +2074,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2389016914556369618, guid: d79b86deef4f14948a63457cf91c662d, type: 3}
       propertyPath: m_Name
-      value: btn_delete
+      value: btn_aligh
       objectReference: {fileID: 0}
     - target: {fileID: 2389016914556369619, guid: d79b86deef4f14948a63457cf91c662d, type: 3}
       propertyPath: m_SizeDelta.x
@@ -2219,5 +2224,10 @@ PrefabInstance:
 --- !u!224 &8100200300700212 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8269374932837638351, guid: d79b86deef4f14948a63457cf91c662d, type: 3}
+  m_PrefabInstance: {fileID: 8100200300700211}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &8100200300700213 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2389016914556369619, guid: d79b86deef4f14948a63457cf91c662d, type: 3}
   m_PrefabInstance: {fileID: 8100200300700211}
   m_PrefabAsset: {fileID: 0}

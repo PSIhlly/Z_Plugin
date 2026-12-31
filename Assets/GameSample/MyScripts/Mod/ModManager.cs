@@ -135,13 +135,14 @@ public class ModManager : Z_MonoManager<ModManager>
         var scene = editingScene;
         if (story?.model?.startingTest == true || story?.model?.exporting == true
             || ui.GetUi<UiLoadingCtrl>()?.active == true || (GameManager.instance.curScene != null && scene == null))
-            return ModStoryCommandServer.Reply(false, "Mod editor busy; retry after loading.");
+            return ModStoryCommandServer.Rejected("editor_busy", "正在加载、切换场景、导出或启动试玩，请等编辑器就绪。Wait for loading, export or Play transition to finish.");
         if (!ModCmd.IsRead(command) && (UiRuntimeWidgetHelper.IsTypingInInputField()
             || UiRuntimeWidgetHelper.HasBlockingNotifyModal()
             || ui.GetUi<UiModStoryEventEditWindowCtrl>()?.active == true))
-            return ModStoryCommandServer.Reply(false, "Finish editing and close the popup before modifying.");
+            return ModStoryCommandServer.Rejected("editing_blocked", "请先结束输入、关闭提示弹窗或事件编辑窗口，再修改数据。Finish typing and close the modal or event editor before modifying.");
         bool ok = ModCmd.Run(command, out var result, out bool changed);
-        if (ok && changed)
+        if (!ok) return ModStoryCommandServer.Failure("command_failed", result);
+        if (changed)
         {
             try
             {
@@ -157,7 +158,7 @@ public class ModManager : Z_MonoManager<ModManager>
                 else result = warning;
             }
         }
-        return ModStoryCommandServer.Reply(ok, result);
+        return ModStoryCommandServer.Success(result);
     }
 
     public string GetSceneCoreFileName()

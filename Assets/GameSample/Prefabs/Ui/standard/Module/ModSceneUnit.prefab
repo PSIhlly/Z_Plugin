@@ -105,7 +105,7 @@ MonoBehaviour:
   - {fileID: 6130327125965443903}
   - {fileID: 5494153963746601858}
   - {fileID: 8154223523510634223}
-  - {fileID: 8100200300700102}
+  - {fileID: 8100200300700103}
   subUiHolderLst: []
   uiType: 0
   layer: 0
@@ -1368,7 +1368,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2389016914556369618, guid: d79b86deef4f14948a63457cf91c662d, type: 3}
       propertyPath: m_Name
-      value: btn_aligh
+      value: btn_copy
       objectReference: {fileID: 0}
     - target: {fileID: 2389016914556369619, guid: d79b86deef4f14948a63457cf91c662d, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1510,5 +1510,10 @@ PrefabInstance:
 --- !u!224 &8100200300700102 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8269374932837638351, guid: d79b86deef4f14948a63457cf91c662d, type: 3}
+  m_PrefabInstance: {fileID: 8100200300700101}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &8100200300700103 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 2389016914556369619, guid: d79b86deef4f14948a63457cf91c662d, type: 3}
   m_PrefabInstance: {fileID: 8100200300700101}
   m_PrefabAsset: {fileID: 0}

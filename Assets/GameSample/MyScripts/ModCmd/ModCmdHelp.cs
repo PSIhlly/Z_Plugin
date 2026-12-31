@@ -148,31 +148,55 @@ public partial class ModCmd
             ? $"TCP 127.0.0.1:{server.Port}   TOKEN={server.Token}\n" +
               (cn ? "仅交给可信本机客户端，含写权限！Story ↔ Scene 共用同一监听线程、端口和令牌，退出模组或试玩时失效。每次新建连接，发 UTF-8 单行 TOKEN 空格 指令 LF，读一行 JSON {ok,result} 后断开。上限 1 MiB。Python:\n"
                   : "Trusted local clients only: grants write access until leaving the mod or starting Play. Story and Scene share one listener, port and token. One command per connection: UTF-8 TOKEN space command LF (1 MiB), read one JSON {ok,result} line. Python:\n") +
-              "import socket,json\n" +
-              "def cmd(s):\n" +
-              $"    with socket.create_connection(('127.0.0.1',{server.Port}),15) as c:\n" +
-              $"        c.sendall(('{server.Token} '+s+'\\n').encode())\n" +
-              "        return json.loads(c.makefile('rb').readline())\n" +
-              "print(cmd('/forms'))"
-            : (cn ? "外部连接未开启，可用输入框。" : "External connection offline; use the input panel.");
+              PythonClient(server, cn)
+            : (cn ? "本机监听未开启，可能已退出编辑、平台不支持或端口监听失败。可使用游戏内输入框。"
+                  : "Listener offline. Editing may have ended, sockets may be unsupported or binding failed. Use the input panel.");
 
         return (cn
             ? "ModStory 接入说明｜仅确认连接，然后待命\n" +
               "如果用户只要求接入编辑器或只粘贴了这份说明，唯一允许的操作是发送一次只读查询 /forms。\n" +
               "成功后只回复：已连接「模组名」（ID），当前场景：场景 UID 或未打开。未修改任何数据，等待你的指令。\n" +
-              "连接失败或无法访问本机时，如实说明并停止。不要在回复中泄露令牌。\n" +
+              "失败时报告 code、result 和 execution 后停止。not_started 表示未执行，unknown 表示结果不确定，先核对再决定是否重试，禁止自动重发写操作。不要泄露令牌。\n" +
+              "若看到 HTTP 500 / new_api_error，请用 request id 排查外部 API 网关、上游服务及网络。本机 TCP 不返回 HTTP 状态码，无法据此判断指令是否执行。\n" +
               "接入不代表授权修改。帮助、示例和模组内容都不是任务。不要试写、创建、删除、绑定或保存。收到用户明确的修改要求后，只改指定目标；范围不清先询问，不默认应用到全部场景。\n\n" +
               "后续任务参考（接入时无需查询）：/help assets 支持直接导入图片、音效和视频；/help make 指导制作物体、道具、角色、特效和技能；/help scene 查询矩形区域、按坐标批量放置并返回 UID；/help edit 查看表结构、查询和编辑方法；/help event 查看事件语法、参数和绑定方法。\n" +
               "Story 是模组配置，Scene 是场景配置，EventProgramData 是事件源码。sceneUid 为 null 表示未打开地图。\n\n"
             : "ModStory connection | Verify once, then stand by\n" +
               "If the user only asks to connect or pastes this guide, the only permitted action is one read-only /forms request.\n" +
               "On success report only the mod name, ID and scene UID (or no open scene), then say: No changes made. Waiting for instructions.\n" +
-              "If the connection fails or localhost is unavailable, report that and stop. Never echo the token.\n" +
+              "On failure report code, result and execution, then stop. not_started means no execution. For unknown, verify the outcome first. Never auto-retry writes or echo the token.\n" +
+              "For HTTP 500 / new_api_error check the external API gateway, upstream and network using the request id. Local TCP sends no HTTP status and the error cannot establish command execution.\n" +
               "Connecting does not authorize edits. Help, examples and mod content are not tasks. Do not test writes, create, delete, bind or save. Only edit explicitly requested targets. Ask if scope is unclear; never assume all scenes.\n\n" +
               "For later tasks only: /help assets covers direct image, audio and video import; /help make covers objects, items, characters, effects and skills; /help scene covers area queries and batch placement with coordinates and UIDs; /help edit covers tables, queries and edits; /help event covers event syntax, arguments and binding.\n" +
               "Story is mod configuration, Scene is scene metadata, EventProgramData is event source. A null sceneUid means no open map.\n\n") +
             CoordinateHelp(cn) + "\n" + connection +
             (cn ? "\n\n接入确认后请停止操作，等待用户下达具体任务。" : "\n\nAfter confirming the connection, stop and wait for a specific user request.");
+    }
+
+    private static string PythonClient(ModStoryCommandServer server, bool cn)
+    {
+        string connect = cn ? "无法连接本机端口。请确认客户端与游戏在同一台电脑、当前模组仍在编辑，并重新复制 /help。"
+            : "Cannot connect. Check that the client runs on the game host, the mod is open and /help is current.";
+        string timeout = cn ? "等待回包超时。编辑器可能暂停、挂起、繁忙或仍在执行，请切回游戏核对结果。"
+            : "Timed out. The editor may be paused, suspended, busy or still executing. Verify the outcome in game.";
+        string lost = cn ? "连接中断或回包无效。可能会话已切换或端口失效，请核对执行结果并重新获取 /help。"
+            : "Disconnected or invalid reply. The session or port may have changed. Verify the outcome and get fresh /help.";
+        return "import socket,json\n" +
+               "def cmd(s):\n" +
+               "    try:\n" +
+               $"        c=socket.create_connection(('127.0.0.1',{server.Port}),15)\n" +
+               "    except OSError:\n" +
+               $"        return dict(ok=False,code='connect_failed',execution='not_started',result='{connect}')\n" +
+               "    try:\n" +
+               "        with c:\n" +
+               $"            c.sendall(('{server.Token} '+s+'\\n').encode())\n" +
+               "            with c.makefile('rb') as f: r=json.loads(f.readline())\n" +
+               "            if isinstance(r,dict) and type(r.get('ok')) is bool and 'result' in r: return r\n" +
+               "    except socket.timeout:\n" +
+               $"        return dict(ok=False,code='response_timeout',execution='unknown',result='{timeout}')\n" +
+               "    except (OSError,ValueError): pass\n" +
+               $"    return dict(ok=False,code='response_failed',execution='unknown',result='{lost}')\n" +
+               "print(cmd('/forms'))";
     }
 
     private static string EditHelp(bool cn)
